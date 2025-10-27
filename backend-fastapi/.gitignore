@@ -146,6 +146,7 @@ venv.bak/
 
 .env.local
 .env.runpod
+.env.production
 
 # Spyder project settings
 .spyderproject

@@ -1,0 +1,56 @@
+import os
+
+from dotenv import load_dotenv
+from pydantic import Field, ValidationError
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    app_name: str = Field(default="Oily AI API", description="애플리케이션 이름")
+    profile: str = Field(default="local", description="실행 환경")
+
+    cors_allow_origins: str = Field(
+        default="", description="CORS 허용 오리진 (쉼표로 구분)"
+    )
+
+    @property
+    def cors_allow_origins_list(self) -> list[str]:
+        print("CORS_ORIGINS:", self.cors_allow_origins)
+        if not self.cors_allow_origins:
+            return []
+        return [
+            origin.strip()
+            for origin in self.cors_allow_origins.split(",")
+            if origin.strip()
+        ]
+
+    model_config = {
+        "env_file": ".env",
+        "env_file_encoding": "utf-8",
+        "env_prefix": "APP_",
+        "extra": "ignore",
+    }
+
+
+def load_settings() -> Settings:
+    try:
+        load_dotenv(override=False)
+
+        profile = os.getenv("APP_PROFILE", "local").lower()
+
+        prof_env_file = f".env.{profile}"
+        if os.path.exists(prof_env_file):
+            load_dotenv(prof_env_file, override=True)
+
+        return Settings()
+    except ValidationError as e:
+        raise e
+
+
+if __name__ == "__main__":
+    settings = load_settings()
+    print("=== Settings Loaded ===")
+    print("App Name:", settings.app_name)
+    print("Profile:", settings.profile)
+    print("CORS Allow Origins:", settings.cors_allow_origins_list)
+    print("=== Settings Loaded ===")

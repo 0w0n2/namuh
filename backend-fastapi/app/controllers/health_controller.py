@@ -1,0 +1,22 @@
+from fastapi import APIRouter, Depends
+from dependency_injector.wiring import Provide, inject
+
+from app.core.containers import Container
+from ..services.health_service import HealthService
+
+
+@inject
+def health_controller(
+    repository_service: HealthService = Depends(Provide[Container.health_service]),
+) -> APIRouter:
+    router = APIRouter(prefix="/health", tags=["Health Check"])
+
+    @router.get(
+        "",
+        summary="Health Check Endpoint",
+        description="API 서버의 상태를 확인합니다.",
+    )
+    def health_check():
+        return repository_service.check_health()
+
+    return router

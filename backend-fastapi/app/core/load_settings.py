@@ -24,7 +24,7 @@ class Settings(BaseSettings):
         ]
 
     jwt_secret_key: str = Field(..., description="JWT Secret Key")
-    jwt_algorithm: str = Field(default="HS256", description="JWT 알고리즘")
+    jwt_algorithm: str = Field(..., description="JWT 알고리즘")
 
     model_config = {
         "env_file": ".env",
@@ -55,4 +55,5 @@ if __name__ == "__main__":
     print("App Name:", settings.app_name)
     print("Profile:", settings.profile)
     print("CORS Allow Origins:", settings.cors_allow_origins_list)
+    print("JWT Algorithm:", settings.jwt_algorithm)
     print("=== Settings Loaded ===")

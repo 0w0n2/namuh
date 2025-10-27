@@ -9,7 +9,7 @@ from app.core.containers import Container
 from app.middlewares import MiddlewareConfig
 
 
-def setup_openapi(app: FastAPI):
+def setup_openapi(app: FastAPI, security_config):
     def custom_openapi():
         if app.openapi_schema:
             return app.openapi_schema
@@ -20,6 +20,11 @@ def setup_openapi(app: FastAPI):
             description="Oily 프로젝트 FastAPI API 문서",
             routes=app.routes,
         )
+
+        for path, path_item in openapi_schema.get("paths", {}).items():
+            for method in list(path_item.keys()):
+                if not security_config.is_auth_excluded_path(path, method.upper()):
+                    path_item[method]["security"] = [{"BearerAuth": []}]
 
         app.openapi_schema = openapi_schema
         return app.openapi_schema
@@ -43,12 +48,14 @@ def create_app() -> FastAPI:
 
     app.container = container
 
+    security_config = container.security_config()
+
     MiddlewareConfig.configure_middlewares(app)
 
     for router in ControllerConfig.get_all_routers():
         app.include_router(router)
 
-    setup_openapi(app)
+    setup_openapi(app, security_config)
 
     return app
 

@@ -15,7 +15,6 @@ class Settings(BaseSettings):
 
     @property
     def cors_allow_origins_list(self) -> list[str]:
-        print("CORS_ORIGINS:", self.cors_allow_origins)
         if not self.cors_allow_origins:
             return []
         return [
@@ -23,6 +22,9 @@ class Settings(BaseSettings):
             for origin in self.cors_allow_origins.split(",")
             if origin.strip()
         ]
+
+    jwt_secret_key: str = Field(..., description="JWT Secret Key")
+    jwt_algorithm: str = Field(default="HS256", description="JWT 알고리즘")
 
     model_config = {
         "env_file": ".env",

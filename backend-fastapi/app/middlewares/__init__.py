@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from .cors_config_middleware import CORSConfigMiddleware
 from .logging_middleware import LoggingMiddleware
+from .jwt_middleware import JWTMiddleware
 
 
 class MiddlewareConfig:
@@ -12,3 +13,4 @@ class MiddlewareConfig:
 
         app.add_middleware(LoggingMiddleware, logger=logger)
         app.add_middleware(CORSConfigMiddleware, settings=settings)
+        app.add_middleware(JWTMiddleware, logger=logger)

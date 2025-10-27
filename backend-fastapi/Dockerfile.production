@@ -2,8 +2,9 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-  build-essential \
+RUN apt-get update && apt-get install -y \
+  gcc \
+  libpq-dev \
   && rm -rf /var/lib/apt/lists/*
 
 COPY requirements/production.txt ./requirements.txt
@@ -13,4 +14,4 @@ COPY . .
 
 EXPOSE 8000
 
-CMD ["python", "main.py"]
+CMD ["APP_PROFILE=production", "python", "main.py"]

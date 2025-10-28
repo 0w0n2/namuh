@@ -1,0 +1,9 @@
+server:
+  port: ${SERVER_PORT}
+
+swagger:
+  uri: ${SWAGGER_URI}
+
+spring:
+  application:
+    name: ${SPRING_APPLICATION_NAME}

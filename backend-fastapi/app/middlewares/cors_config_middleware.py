@@ -2,7 +2,7 @@ import json
 
 from fastapi.middleware.cors import CORSMiddleware
 
-from ..core.error_response import ErrorCode, ErrorResponse
+from ..core.exceptions.custom_exception import InternalServerException
 
 
 class CORSConfigMiddleware(CORSMiddleware):
@@ -27,11 +27,6 @@ class CORSConfigMiddleware(CORSMiddleware):
             origins = ["*"]
 
         if profile == "production" and "*" in origins:
-            raise ErrorResponse.create_http_exception(
-                error_code=ErrorCode.INTERNAL_SERVER_ERROR,
-                details={
-                    "message": "Production 환경에서는 CORS '*' 허용이 불가능합니다."
-                },
-            )
+            raise InternalServerException()
 
         return origins

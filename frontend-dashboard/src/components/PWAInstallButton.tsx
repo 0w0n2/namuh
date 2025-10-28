@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react'
-import './Button.css'
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[]
@@ -104,13 +103,13 @@ const PWAInstallButton: React.FC = () => {
       {showInstallButton && (
         <button 
           onClick={handleInstallClick}
-          className="install-button"
+          className="px-6 py-3 border-none rounded-lg text-base font-semibold cursor-pointer transition-all duration-300 ease-in-out shadow-lg hover:shadow-xl hover:-translate-y-0.5 bg-blue-500 hover:bg-blue-600 text-white dark:bg-blue-700 dark:hover:bg-blue-800"
           aria-label="앱 설치"
         >
           📱 App 설치
         </button>
       )}
-      <div style={{ fontSize: '12px', color: '#666', marginTop: '8px' }}>
+      <div className="text-xs text-gray-500 mt-2">
         {debugInfo}
       </div>
     </div>

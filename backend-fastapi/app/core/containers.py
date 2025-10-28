@@ -3,10 +3,10 @@ import logging
 from dependency_injector import containers, providers
 
 from app.core.load_settings import load_settings
-from app.services.health_service_impl import HealthServiceImpl
+from app.security.jwt_provider import JwtProvider
 from app.security.security_config import SecurityConfig
-from app.security.jwt_service_impl import JwtServiceImpl
-from app.services.auth_service_impl import AuthServiceImpl
+from app.services.implementation.health_service_impl import HealthServiceImpl
+from app.services.implementation.auth_service_impl import AuthServiceImpl
 
 
 class Container(containers.DeclarativeContainer):
@@ -22,13 +22,13 @@ class Container(containers.DeclarativeContainer):
     logger = providers.Singleton(logging.getLogger, name="oily fastapi")
 
     # Services
-    health_service = providers.Singleton(HealthServiceImpl, logger=logger)
+    jwt_service = providers.Singleton(JwtProvider, settings=settings)
 
-    jwt_service = providers.Singleton(JwtServiceImpl, settings=settings)
+    health_service = providers.Singleton(HealthServiceImpl, logger=logger)
 
     auth_service = providers.Singleton(
         AuthServiceImpl,
-        jwt_service=jwt_service,
+        jwt_provider=jwt_service,
         logger=logger,
     )
 
@@ -38,4 +38,4 @@ class Container(containers.DeclarativeContainer):
 if __name__ == "__main__":
     container = Container()
     container.wire(modules=[__name__])
-    service = container.repository_service()
+    service = container.health_service()

@@ -21,6 +21,18 @@ def setup_openapi(app: FastAPI, security_config):
             routes=app.routes,
         )
 
+        if "components" not in openapi_schema:
+            openapi_schema["components"] = {}
+
+        openapi_schema["components"]["securitySchemes"] = {
+            "BearerAuth": {
+                "type": "http",
+                "scheme": "Bearer",
+                "bearerFormat": "JWT",
+                "description": "JWT 토큰을 입력하세요.",
+            }
+        }
+
         for path, path_item in openapi_schema.get("paths", {}).items():
             for method in list(path_item.keys()):
                 if not security_config.is_auth_excluded_path(path, method.upper()):

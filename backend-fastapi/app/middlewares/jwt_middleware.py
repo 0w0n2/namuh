@@ -5,7 +5,7 @@ from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.containers import Container
-from app.core.error_response import ErrorCode, ErrorResponse
+from ..core.exceptions.custom_exception import *
 from app.security.security_config import SecurityConfig
 
 from ..services.auth_service import AuthService
@@ -34,31 +34,12 @@ class JWTMiddleware(BaseHTTPMiddleware):
         auth_header = request.headers.get("Authorization")
         if not auth_header or not auth_header.startswith("Bearer "):
             self.logger.error("Authorization header missing or invalid")
-            raise ErrorResponse.create_http_exception(error_code=ErrorCode.UNAUTHORIZED)
+            raise UnauthorizedException()
 
         token = auth_header[7:].strip()
         if not token:
             self.logger.error("Bearer token is missing")
-            raise ErrorResponse.create_http_exception(
-                error_code=ErrorCode.INVALID_TOKEN
-            )
-
-        try:
-            member = self.auth_service.validate_jwt_token(token)
-            if not member:
-                self.logger.error("Invalid JWT token")
-                raise ErrorResponse.create_http_exception(
-                    error_code=ErrorCode.INVALID_TOKEN
-                )
-
-            request.state.current_member = member
-        except Exception as e:
-            if hasattr(e, "status_code") and hasattr(e, "detail"):
-                raise
-            self.logger.error(f"Error validating JWT token: {e}")
-            raise ErrorResponse.create_http_exception(
-                error_code=ErrorCode.INVALID_TOKEN
-            )
+            raise InvalidTokenException()
 
         response = await call_next(request)
         return response

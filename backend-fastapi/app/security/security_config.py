@@ -24,6 +24,7 @@ class SecurityConfig:
         return {method.upper() for method in methods}
 
     def is_auth_excluded_path(self, path: str, method: str | None = None) -> bool:
+        """화이트리스트에 포함된 경우 인증을 제외한다 (경로 + 선택적 메서드 기준)."""
         method_upper = (method or "").upper()
         for pattern, allowed_methods in self.auth_whitelist:
             if self._path_matches(pattern, path):
@@ -42,20 +43,3 @@ class SecurityConfig:
     def clear_auth_whitelist(self) -> None:
         """화이트리스트를 모두 비운다 (테스트 용)."""
         self.auth_whitelist.clear()
-
-
-security_config = SecurityConfig()
-
-
-def is_auth_excluded_path(path: str, method: str | None = None) -> bool:
-    return security_config.is_auth_excluded_path(path, method)
-
-
-def add_auth_whitelist(
-    path_pattern: str, methods: Optional[Iterable[str]] = None
-) -> None:
-    security_config.add_auth_whitelist(path_pattern, methods)
-
-
-def clear_auth_whitelist() -> None:
-    security_config.clear_auth_whitelist()

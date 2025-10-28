@@ -42,8 +42,23 @@ export default defineConfig({
       }
     })
   ],
+  // PostCSS 설정 명시적 지정
+  css: {
+    postcss: './postcss.config.js'
+  },
   server: {
     port: 3000,
     host: true
+  },
+  // Tailwind CSS와 PWA 호환성을 위한 빌드 설정
+  build: {
+    cssCodeSplit: false, // CSS를 하나의 파일로 번들링하여 PWA 캐싱 최적화
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom']
+        }
+      }
+    }
   }
 })

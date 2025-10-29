@@ -15,9 +15,11 @@ def setup_openapi(app: FastAPI, security_config):
             return app.openapi_schema
 
         openapi_schema = get_openapi(
-            title="Oily AI API",
-            version="1.0.0",
-            description="Oily 프로젝트 FastAPI API 문서",
+            title=app.title,
+            description=app.description,
+            summary=app.summary,
+            version=app.container.version(),
+            servers=[{"url": "/"}],
             routes=app.routes,
         )
 
@@ -54,8 +56,12 @@ def create_app() -> FastAPI:
     container = Container()
 
     app = FastAPI(
-        title="Oily AI API",
-        description="Oily 프로젝트 FastAPI API 문서",
+        title="Buriburi - Oily AI",
+        summary="Oily AI의 Buriburi API 서버입니다.",
+        description="나는 언제나 강한 자의 편이다. - 부리부리몬",
+        docs_url=container.docs_url(),
+        redoc_url=container.redoc_url(),
+        openapi_url=container.openapi_url(),
     )
 
     app.container = container
@@ -65,7 +71,7 @@ def create_app() -> FastAPI:
     MiddlewareConfig.configure_middlewares(app)
 
     for router in ControllerConfig.get_all_routers():
-        app.include_router(router)
+        app.include_router(router, prefix=f"/{container.version()}")
 
     setup_openapi(app, security_config)
 
@@ -75,4 +81,4 @@ def create_app() -> FastAPI:
 app = create_app()
 
 if __name__ == "__main__":
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("main:app", host="0.0.0.0", port=8081, reload=True)

@@ -26,6 +26,11 @@ class Settings(BaseSettings):
     jwt_secret_key: str = Field(..., description="JWT Secret Key")
     jwt_algorithm: str = Field(..., description="JWT 알고리즘")
 
+    version: str = Field(default="v1", description="API 버전")
+    docs_url: str = Field(default="docs", description="Swagger UI 문서 경로")
+    redoc_url: str = Field(default="redoc", description="ReDoc 문서 경로")
+    openapi_url: str = Field(default="openapi.json", description="OpenAPI 스키마 경로")
+
     model_config = {
         "env_file": ".env",
         "env_file_encoding": "utf-8",
@@ -56,4 +61,7 @@ if __name__ == "__main__":
     print("Profile:", settings.profile)
     print("CORS Allow Origins:", settings.cors_allow_origins_list)
     print("JWT Algorithm:", settings.jwt_algorithm)
+    print("Docs URL:", settings.docs_url)
+    print("ReDoc URL:", settings.redoc_url)
+    print("OpenAPI URL:", settings.openapi_url)
     print("=== Settings Loaded ===")

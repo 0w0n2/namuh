@@ -15,6 +15,7 @@ def health_controller(
         "",
         summary="Health Check Endpoint",
         description="API 서버의 상태를 확인합니다.",
+        include_in_schema=False,
     )
     def health_check():
         return health_service.check_health()

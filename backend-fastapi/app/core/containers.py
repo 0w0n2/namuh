@@ -1,0 +1,45 @@
+import logging
+
+from dependency_injector import containers, providers
+
+from app.core.load_settings import load_settings
+from app.security.jwt_provider import JwtProvider
+from app.security.security_config import SecurityConfig
+from app.services.implementation.health_service_impl import HealthServiceImpl
+from app.services.implementation.auth_service_impl import AuthServiceImpl
+
+
+class Container(containers.DeclarativeContainer):
+    wiring_config = containers.WiringConfiguration(
+        modules=[
+            "app.controllers.health_controller",
+            "app.middlewares.jwt_middleware",
+            "app.middlewares.logging_middleware",
+        ]
+    )
+    config = providers.Configuration()
+    settings = providers.Singleton(load_settings)
+    logger = providers.Singleton(logging.getLogger, name="oily fastapi")
+    version = providers.Object(settings().version)
+    docs_url = providers.Object(f"/{settings().docs_url}")
+    redoc_url = providers.Object(f"/{settings().redoc_url}")
+    openapi_url = providers.Object(f"/{settings().openapi_url}")
+
+    # Services
+    jwt_service = providers.Singleton(JwtProvider, settings=settings)
+
+    health_service = providers.Singleton(HealthServiceImpl, logger=logger)
+
+    auth_service = providers.Singleton(
+        AuthServiceImpl,
+        jwt_provider=jwt_service,
+        logger=logger,
+    )
+
+    security_config = providers.Singleton(SecurityConfig)
+
+
+if __name__ == "__main__":
+    container = Container()
+    container.wire(modules=[__name__])
+    service = container.health_service()

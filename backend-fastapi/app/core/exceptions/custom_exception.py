@@ -1,0 +1,51 @@
+from fastapi import status
+
+from app.core.exceptions.base_exception import BaseException
+
+"""
+General Exceptions
+-1500
+"""
+
+
+class InternalServerException(BaseException):
+    def __init__(self, message: str = "서버 내부 오류가 발생했습니다."):
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            error_code=-1501,
+        )
+
+
+class InvalidInputException(BaseException):
+    def __init__(self, message: str = "입력 데이터가 올바르지 않습니다."):
+        super().__init__(
+            message=message, status_code=status.HTTP_400_BAD_REQUEST, error_code=-1502
+        )
+
+
+"""
+Authentication Exceptions
+-2500
+"""
+
+
+class UnauthorizedException(BaseException):
+    def __init__(self, message: str = "인증이 필요합니다."):
+        super().__init__(
+            message=message, status_code=status.HTTP_401_UNAUTHORIZED, error_code=-2501
+        )
+
+
+class InvalidTokenException(BaseException):
+    def __init__(self, message: str = "유효하지 않은 토큰입니다."):
+        super().__init__(
+            message=message, status_code=status.HTTP_401_UNAUTHORIZED, error_code=-2502
+        )
+
+
+class ExpiredTokenException(BaseException):
+    def __init__(self, message: str = "만료된 토큰입니다."):
+        super().__init__(
+            message=message, status_code=status.HTTP_401_UNAUTHORIZED, error_code=-2503
+        )

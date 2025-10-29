@@ -4,10 +4,11 @@ from typing import Iterable, List, Optional, Set, Tuple
 class SecurityConfig:
     def __init__(self) -> None:
         self.auth_whitelist: List[Tuple[str, Optional[Set[str]]]] = [
-            ("/docs", None),
-            ("/redoc", None),
+            ("/swagger-ui/index.html", None),
+            ("/redoc/index.html", None),
             ("/openapi.json", None),
-            ("/health", None),
+            ("/favicon.ico", None),
+            ("/v1/health", None),
         ]
 
     @staticmethod

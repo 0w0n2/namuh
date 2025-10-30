@@ -1,7 +1,6 @@
 from ..stt_tts_service import SttTtsService
 from ...utils.openai_util import OpenAIUtil
 from typing import Optional
-import io
 
 
 class SttTtsServiceImpl(SttTtsService):

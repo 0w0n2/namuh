@@ -1,0 +1,56 @@
+from fastapi import APIRouter, Depends, UploadFile, File, Body
+from dependency_injector.wiring import Provide, inject
+
+import base64
+
+from app.core.containers import Container
+from ..services.stt_tts_service import SttTtsService
+
+from app.schemas.stt_dto import STTRequestDTO, STTResponseDTO
+from app.schemas.tts_dto import TTSRequestDTO, TTSResponseDTO
+
+
+@inject
+def stt_tts_controller(
+    stt_tts_service: SttTtsService = Depends(Provide[Container.stt_tts_service]),
+) -> APIRouter:
+    router = APIRouter(prefix="/stt-tts", tags=["STT & TTS"])
+
+    @router.post(
+        "/speech-to-text",
+        summary="Speech to Text (JSON Base64)",
+        description="Base64로 전달된 오디오를 텍스트로 변환합니다.",
+        response_model=STTResponseDTO,
+    )
+    async def speech_to_text_endpoint(dto: STTRequestDTO = Body(...)):
+        audio_bytes = base64.b64decode(dto.audio_base64)
+        text = await stt_tts_service.speech_to_text(audio_bytes)
+        return STTResponseDTO(text=text)
+
+    @router.post(
+        "/speech-to-text/file",
+        summary="Speech to Text (file upload)",
+        description="파일 업로드로 오디오를 전송하여 텍스트로 변환합니다.",
+        response_model=STTResponseDTO,
+    )
+    async def speech_to_text_file_endpoint(file: UploadFile = File(...)):
+        audio_data = await file.read()
+        text = await stt_tts_service.speech_to_text(audio_data, filename=file.filename)
+        return STTResponseDTO(text=text)
+
+    @router.post(
+        "/text-to-speech",
+        summary="Text to Speech",
+        description="텍스트를 음성(Base64)으로 변환합니다.",
+        response_model=TTSResponseDTO,
+    )
+    async def text_to_speech_endpoint(dto: TTSRequestDTO = Body(...)):
+        audio_bytes = await stt_tts_service.text_to_speech(
+            dto.text, voice=getattr(dto, "voice", None)
+        )
+        audio_base64 = base64.b64encode(audio_bytes).decode("utf-8")
+        return TTSResponseDTO(
+            audio_base64=audio_base64, mime_type=getattr(dto, "mime_type", "audio/mpeg")
+        )
+
+    return router

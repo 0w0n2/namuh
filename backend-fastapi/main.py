@@ -8,6 +8,12 @@ from app.controllers import ControllerConfig
 from app.core.containers import Container
 from app.middlewares import MiddlewareConfig
 
+from app.core.exceptions.base_exception import BaseException
+from app.core.exceptions.exception_handler import (
+    app_exception_handler,
+    generic_exception_handler,
+)
+
 
 def setup_openapi(app: FastAPI, security_config):
     def custom_openapi():
@@ -74,6 +80,10 @@ def create_app() -> FastAPI:
         app.include_router(router, prefix=f"/{container.version()}")
 
     setup_openapi(app, security_config)
+
+    # 예외 핸들러 등록
+    app.add_exception_handler(BaseException, app_exception_handler)
+    app.add_exception_handler(Exception, generic_exception_handler)
 
     return app
 

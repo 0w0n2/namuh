@@ -9,6 +9,8 @@ from ..services.stt_tts_service import SttTtsService
 from app.schemas.stt_dto import STTRequestDTO, STTResponseDTO
 from app.schemas.tts_dto import TTSRequestDTO, TTSResponseDTO
 
+from app.core.exceptions.custom_exception import STTServiceException
+
 
 @inject
 def stt_tts_controller(
@@ -23,9 +25,12 @@ def stt_tts_controller(
         response_model=STTResponseDTO,
     )
     async def speech_to_text_endpoint(dto: STTRequestDTO = Body(...)):
-        audio_bytes = base64.b64decode(dto.audio_base64)
-        text = await stt_tts_service.speech_to_text(audio_bytes)
-        return STTResponseDTO(text=text)
+        try:
+            audio_bytes = base64.b64decode(dto.audio_base64)
+            text = await stt_tts_service.speech_to_text(audio_bytes)
+            return STTResponseDTO(text=text)
+        except:
+            raise STTServiceException()
 
     @router.post(
         "/speech-to-text/file",
@@ -34,9 +39,14 @@ def stt_tts_controller(
         response_model=STTResponseDTO,
     )
     async def speech_to_text_file_endpoint(file: UploadFile = File(...)):
-        audio_data = await file.read()
-        text = await stt_tts_service.speech_to_text(audio_data, filename=file.filename)
-        return STTResponseDTO(text=text)
+        try:
+            audio_data = await file.read()
+            text = await stt_tts_service.speech_to_text(
+                audio_data, filename=file.filename
+            )
+            return STTResponseDTO(text=text)
+        except:
+            raise STTServiceException()
 
     @router.post(
         "/text-to-speech",

@@ -3,6 +3,8 @@ package com.buriburi.oily.api.openvidu.controller;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Hidden;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +17,7 @@ import livekit.LivekitWebhook.WebhookEvent;
 
 @CrossOrigin(origins = "*")
 @RestController
+@Tag(name = "OpenVidu")
 @RequestMapping("/v1/openvidu")
 public class OpenViduController {
 
@@ -28,6 +31,7 @@ public class OpenViduController {
      * Body 예:
      * { "roomName": "demo-room", "participantName": "robot-001" }
      */
+    @Operation(summary = "OpenVidu Token생성", description = "세션 참가를 위한 Token을 발급합니다.")
     @PostMapping("/token")
     public ResponseEntity<Map<String, String>> createToken(@RequestBody Map<String, String> params) {
         String roomName = params.get("roomName");

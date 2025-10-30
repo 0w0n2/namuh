@@ -29,7 +29,6 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-aop'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-    implementation 'org.jetbrains.kotlin:kotlin-reflect:1.9.25'
 
     // == Developer Tools & Utilities ==
     // Lombok
@@ -51,6 +50,7 @@ dependencies {
 
     // == Openvidu ==
     implementation 'io.livekit:livekit-server:0.8.2'
+    implementation 'org.jetbrains.kotlin:kotlin-reflect:1.9.25'
 }
 
 tasks.named('test') {

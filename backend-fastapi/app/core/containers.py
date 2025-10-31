@@ -21,7 +21,7 @@ class Container(containers.DeclarativeContainer):
     )
     config = providers.Configuration()
     settings = providers.Singleton(load_settings)
-    logger = providers.Singleton(logging.getLogger, name="oily fastapi")
+    logger = providers.Singleton(logging.getLogger, name="buriburi fastapi")
     version = providers.Object(settings().version)
     docs_url = providers.Object(f"/{settings().docs_url}")
     redoc_url = providers.Object(f"/{settings().redoc_url}")

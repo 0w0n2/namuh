@@ -49,3 +49,27 @@ class ExpiredTokenException(BaseException):
         super().__init__(
             message=message, status_code=status.HTTP_401_UNAUTHORIZED, error_code=-2503
         )
+
+
+"""
+STT/TTS Exceptions
+-3500
+"""
+
+
+class STTServiceException(BaseException):
+    def __init__(self, message: str = "음성 인식 서비스에 오류가 발생했습니다."):
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            error_code=-3501,
+        )
+
+
+class TTSServiceException(BaseException):
+    def __init__(self, message: str = "텍스트 음성 변환 서비스에 오류가 발생했습니다."):
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            error_code=-3502,
+        )

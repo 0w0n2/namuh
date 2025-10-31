@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     redoc_url: str = Field(default="redoc", description="ReDoc 문서 경로")
     openapi_url: str = Field(default="openapi.json", description="OpenAPI 스키마 경로")
 
+    gms_api_key: str = Field(..., description="SSAFY GMS API Key")
+    gms_api_url: str = Field(..., description="SSAFY GMS API URL")
+
     model_config = {
         "env_file": ".env",
         "env_file_encoding": "utf-8",
@@ -64,4 +67,6 @@ if __name__ == "__main__":
     print("Docs URL:", settings.docs_url)
     print("ReDoc URL:", settings.redoc_url)
     print("OpenAPI URL:", settings.openapi_url)
+    print("GMS API Key:", settings.gms_api_key)
+    print("GMS API URL:", settings.gms_api_url)
     print("=== Settings Loaded ===")

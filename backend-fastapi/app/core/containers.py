@@ -7,19 +7,21 @@ from app.security.jwt_provider import JwtProvider
 from app.security.security_config import SecurityConfig
 from app.services.implementation.health_service_impl import HealthServiceImpl
 from app.services.implementation.auth_service_impl import AuthServiceImpl
+from app.services.implementation.stt_tts_service_impl import SttTtsServiceImpl
 
 
 class Container(containers.DeclarativeContainer):
     wiring_config = containers.WiringConfiguration(
         modules=[
             "app.controllers.health_controller",
+            "app.controllers.stt_tts_controller",
             "app.middlewares.jwt_middleware",
             "app.middlewares.logging_middleware",
         ]
     )
     config = providers.Configuration()
     settings = providers.Singleton(load_settings)
-    logger = providers.Singleton(logging.getLogger, name="oily fastapi")
+    logger = providers.Singleton(logging.getLogger, name="buriburi fastapi")
     version = providers.Object(settings().version)
     docs_url = providers.Object(f"/{settings().docs_url}")
     redoc_url = providers.Object(f"/{settings().redoc_url}")
@@ -27,8 +29,10 @@ class Container(containers.DeclarativeContainer):
 
     # Services
     jwt_service = providers.Singleton(JwtProvider, settings=settings)
-
     health_service = providers.Singleton(HealthServiceImpl, logger=logger)
+    stt_tts_service = providers.Singleton(
+        SttTtsServiceImpl, settings=settings, logger=logger
+    )
 
     auth_service = providers.Singleton(
         AuthServiceImpl,

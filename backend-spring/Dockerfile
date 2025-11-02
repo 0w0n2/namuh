@@ -24,10 +24,6 @@ RUN chmod +x gradlew && sed -i 's/\r$//' gradlew
 # BuildKit(--mount) 없이 빌드 실행
 RUN ./gradlew clean bootJar $( [ "$SKIP_TESTS" = "true" ] && echo "-x test" )
 
-# 의존성/컴파일 캐시 활용 + 테스트 스킵 옵션
-RUN --mount=type=cache,target=/root/.gradle \
-    ./gradlew clean bootJar $( [ "$SKIP_TESTS" = "true" ] && echo "-x test" )
-
 # 실행 JAR 하나만 확정해 복사 준비(*-plain.jar 제외)
 RUN set -eu; \
     JAR_FILE="$(ls build/libs/*.jar | grep -v 'plain' | head -n 1)"; \

@@ -44,6 +44,13 @@ dependencies {
     // == Test ==
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    // == MySQL ==
+    runtimeOnly 'com.mysql:mysql-connector-j'
+
+    // == Openvidu ==
+    implementation 'io.livekit:livekit-server:0.8.2'
+    implementation 'org.jetbrains.kotlin:kotlin-reflect:1.9.25'
 }
 
 tasks.named('test') {

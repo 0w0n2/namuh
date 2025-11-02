@@ -7,3 +7,26 @@ swagger:
 spring:
   application:
     name: ${SPRING_APPLICATION_NAME}
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_HIBERNATE_DDL}
+    properties:
+      hibernate:
+        format_sql: ${JPA_FORMAT_SQL}
+        dialect: ${JPA_DIALECT}
+    show-sql: ${JPA_SHOW_SQL}
+
+apis:
+  oil:
+    url: ${OIL_API_URL}
+    key: ${OIL_API_KEY}
+
+  livekit:
+    key: ${APIS_LIVEKIT_KEY}
+    secret: ${APIS_LIVEKIT_SECRET}

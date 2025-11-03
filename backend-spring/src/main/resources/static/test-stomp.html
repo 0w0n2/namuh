@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <title>STOMP Test - Robot Status</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- SockJS & STOMP -->
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <style>
+        :root { color-scheme: light dark; }
+        body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', '맑은 고딕', Arial, sans-serif; margin: 24px; }
+        h1 { margin: 0 0 12px; }
+        .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0; }
+        label { font-size: 14px; }
+        input, select, button { font-size: 14px; padding: 8px 10px; }
+        input[type="text"], input[type="number"] { width: 240px; }
+        .btn { cursor: pointer; border: 1px solid #8884; border-radius: 8px; background: transparent; }
+        .btn.primary { border-color: #4b8bff; }
+        .btn.danger { border-color: #ff5b5b; }
+        .card { border: 1px solid #aaa4; border-radius: 12px; padding: 16px; margin-top: 16px; }
+        .log { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; white-space: pre-wrap; height: 260px; overflow: auto; border: 1px solid #aaa6; border-radius: 8px; padding: 10px; background: #00000008; }
+        .pill { display: inline-block; padding: 2px 8px; border: 1px solid #8884; border-radius: 999px; font-size: 12px; margin-left: 6px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+        .muted { opacity: .7; font-size: 12px; }
+        .ok { color: #1a7f37; }
+        .warn { color: #b25b00; }
+        .err { color: #b00020; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    </style>
+</head>
+<body>
+<h1>Robot STOMP Tester <span id="connState" class="pill">DISCONNECTED</span></h1>
+
+<div class="card">
+    <div class="row">
+        <label>WebSocket Endpoint</label>
+        <input id="wsUrl" type="text" value="http://localhost:8080/ws-stomp" />
+        <button class="btn primary" id="btnConnect">Connect</button>
+        <button class="btn danger" id="btnDisconnect" disabled>Disconnect</button>
+    </div>
+    <div class="row">
+        <label>Robot ID</label>
+        <input id="robotId" type="number" value="1" min="1" />
+        <button class="btn" id="btnSubscribe">Subscribe (snapshot + realtime)</button>
+        <button class="btn" id="btnUnsubscribe" disabled>Unsubscribe</button>
+    </div>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h3>Send Status</h3>
+        <div class="row">
+            <label>New Status</label>
+            <input id="statusInput" type="text" placeholder="e.g. WORKING / IDLE / HEART ..." />
+            <button class="btn primary" id="btnSend">Send</button>
+        </div>
+        <p class="muted">서버 측에서 enum으로 처리하므로 <span class="mono">trim().toUpperCase()</span> 되어 전송됩니다.</p>
+        <p class="muted">SEND Destination: <span class="mono">/pub/robot/{id}/status</span></p>
+    </div>
+
+    <div class="card">
+        <h3>Subscriptions</h3>
+        <ul class="muted">
+            <li>Snapshot (1회 응답): <span class="mono">SUBSCRIBE /pub/robot/{id}</span></li>
+            <li>Realtime updates: <span class="mono">SUBSCRIBE /sub/robot/{id}</span></li>
+        </ul>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Console</h3>
+    <div id="log" class="log"></div>
+    <div class="row">
+        <button class="btn" id="btnClear">Clear Logs</button>
+        <label><input type="checkbox" id="debugToggle" /> STOMP Debug Log</label>
+    </div>
+</div>
+
+<script>
+    // --- State ---
+    let stomp = null;
+    let sock = null;
+    let snapshotSub = null;
+    let realtimeSub = null;
+
+    const $ = (id) => document.getElementById(id);
+    const logEl = $('log');
+    const connStateEl = $('connState');
+
+    function log(msg, level = 'info', obj) {
+        const time = new Date().toISOString().replace('T',' ').replace('Z','');
+        const prefix = level === 'error' ? '[ERR] ' : level === 'warn' ? '[WARN]' : '[INFO]';
+        logEl.textContent += `${time} ${prefix} ${msg}\n`;
+        if (obj) {
+            try { logEl.textContent += JSON.stringify(obj, null, 2) + '\n'; } catch (_) {}
+        }
+        logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function setConnectedUI(connected) {
+        $('btnConnect').disabled = connected;
+        $('btnDisconnect').disabled = !connected;
+        $('btnSubscribe').disabled = !connected;
+        $('btnUnsubscribe').disabled = !connected;
+        connStateEl.textContent = connected ? 'CONNECTED' : 'DISCONNECTED';
+        connStateEl.className = 'pill ' + (connected ? 'ok' : '');
+    }
+
+    function ensureConnected() {
+        if (!stomp || !stomp.connected) {
+            log('Not connected', 'warn');
+            return false;
+        }
+        return true;
+    }
+
+    // --- Connect / Disconnect ---
+    $('btnConnect').addEventListener('click', () => {
+        const url = $('wsUrl').value.trim();
+        if (!url) return alert('WebSocket endpoint URL을 입력하세요.');
+
+        sock = new SockJS(url);
+        stomp = Stomp.over(sock);
+
+        // Debug toggle
+        stomp.debug = $('debugToggle').checked
+            ? (str) => console.log('[STOMP]', str)
+            : null;
+
+        stomp.connect(
+            {}, // headers
+            frame => {
+                log('Connected: ' + frame);
+                setConnectedUI(true);
+            },
+            err => {
+                log('Connection error', 'error', err);
+                setConnectedUI(false);
+            }
+        );
+    });
+
+    $('btnDisconnect').addEventListener('click', () => {
+        try {
+            if (snapshotSub) { snapshotSub.unsubscribe(); snapshotSub = null; }
+            if (realtimeSub) { realtimeSub.unsubscribe(); realtimeSub = null; }
+            if (stomp && stomp.connected) stomp.disconnect(() => {
+                log('Disconnected');
+                setConnectedUI(false);
+            });
+            else setConnectedUI(false);
+        } catch (e) {
+            log('Disconnect error', 'error', e);
+            setConnectedUI(false);
+        }
+    });
+
+    // --- Subscribe / Unsubscribe ---
+    $('btnSubscribe').addEventListener('click', () => {
+        if (!ensureConnected()) return;
+        const id = +$('robotId').value || 1;
+
+        // Snapshot (one-time response via @SubscribeMapping)
+        if (!snapshotSub) {
+            const snapDest = `/pub/robot/${id}`; // SubscribeMapping("/robot/{id}") with app prefix `/pub`
+            snapshotSub = stomp.subscribe(snapDest, (frame) => {
+                try {
+                    const payload = JSON.parse(frame.body);
+                    log(`[SNAPSHOT] /pub/robot/${id}`, 'info', payload);
+                } catch {
+                    log(`[SNAPSHOT] raw: ${frame.body}`);
+                }
+            });
+            log(`Subscribed snapshot → ${snapDest}`);
+        }
+
+        // Realtime update (broker topic)
+        if (!realtimeSub) {
+            const topic = `/sub/robot/${id}`;
+            realtimeSub = stomp.subscribe(topic, (frame) => {
+                try {
+                    const payload = JSON.parse(frame.body);
+                    log(`[REALTIME] ${topic}`, 'info', payload);
+                } catch {
+                    log(`[REALTIME] raw: ${frame.body}`);
+                }
+            });
+            log(`Subscribed realtime → ${topic}`);
+        }
+    });
+
+    $('btnUnsubscribe').addEventListener('click', () => {
+        if (snapshotSub) {
+            snapshotSub.unsubscribe();
+            snapshotSub = null;
+            log('Unsubscribed: snapshot');
+        }
+        if (realtimeSub) {
+            realtimeSub.unsubscribe();
+            realtimeSub = null;
+            log('Unsubscribed: realtime');
+        }
+    });
+
+    // --- Send status ---
+    $('btnSend').addEventListener('click', () => {
+        if (!ensureConnected()) return;
+
+        const id = +$('robotId').value || 1;
+        const raw = $('statusInput').value.trim();
+        if (!raw) return alert('상태 값을 입력하세요. (예: IDLE, HEART, HI, HUG...)');
+
+        // server expects enum (uppercase)
+        const status = raw.toUpperCase();
+        const dest = `/pub/robot/${id}/status`;
+
+        try {
+            stomp.send(dest, {}, JSON.stringify({ status }));
+            log(`SEND → ${dest}  payload: ${status}`);
+        } catch (e) {
+            log('Send error', 'error', e);
+        }
+    });
+
+    // --- Misc ---
+    $('btnClear').addEventListener('click', () => { logEl.textContent = ''; });
+    $('debugToggle').addEventListener('change', (e) => {
+        if (stomp) stomp.debug = e.target.checked ? (str) => console.log('[STOMP]', str) : null;
+    });
+</script>
+</body>
+</html>

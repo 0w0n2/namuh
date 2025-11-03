@@ -18,20 +18,22 @@ public enum BaseResponseStatus {
      * 4XX: Client Error(사용자 요청 에러)
      */
     INVALID_PARAMETER(HttpStatus.BAD_REQUEST, false, 400, "잘못된 요청입니다."),
-    INVALID_INPUT_VALUES(HttpStatus.BAD_REQUEST, false, 401, "적절하지 않은 요청값입니다."),
     PAYLOAD_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, false, 413, "파일 업로드 용량 초과입니다. (파일 당 요청합계 제한을 확인하세요.)"),
     NOT_FOUND(HttpStatus.NOT_FOUND, false, 404, "요청하신 정보를 찾을 수 없습니다."),
 
     /**
      * 5XX: Server Error(서버 에러)
      */
-    INTERNAL_SERVER_ERROR(HttpStatus.CONFLICT, false, 500, "서버에서 예기치 않은 오류가 발생했습니다."),
     DATABASE_CONSTRAINT_VIOLATION(HttpStatus.CONFLICT, false, 509, "데이터베이스 제약 조건을 위반했습니다."
-            + "(유니크 키 중복, 외래 키 위반, NOT NULL 위반 등에서 발생합니다.)");
+            + "(유니크 키 중복, 외래 키 위반, NOT NULL 위반 등에서 발생합니다.)"),
 
     /**
-     * Service Related Errors
+     * General Exceptions
+     * -1500
      */
+    INTERNAL_SERVER_ERROR(HttpStatus.CONFLICT, false, -1501, "서버에서 예기치 않은 오류가 발생했습니다."),
+    INVALID_INPUT_VALUES(HttpStatus.BAD_REQUEST, false, -1502, "입력 데이터가 올바르지 않습니다.");
+
 
     private final HttpStatusCode httpStatusCode;
     private final boolean isSuccess;

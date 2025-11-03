@@ -62,12 +62,13 @@ def create_app() -> FastAPI:
     container = Container()
 
     app = FastAPI(
-        title="Buriburi - Oily AI",
-        summary="Oily AI의 Buriburi API 서버입니다.",
+        title="Buriburi - FastAPI",
+        summary="Buriburi FastAPI 서버입니다.",
         description="나는 언제나 강한 자의 편이다. - 부리부리몬",
         docs_url=container.docs_url(),
         redoc_url=container.redoc_url(),
         openapi_url=container.openapi_url(),
+        root_path="/fastapi",
     )
 
     app.container = container

@@ -48,6 +48,9 @@ dependencies {
     // == MySQL ==
     runtimeOnly 'com.mysql:mysql-connector-j'
 
+    // == Redis ==
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+
     // == Openvidu ==
     implementation 'io.livekit:livekit-server:0.8.2'
     implementation 'org.jetbrains.kotlin:kotlin-reflect:1.9.25'

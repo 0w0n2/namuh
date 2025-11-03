@@ -8,7 +8,7 @@ class SecurityConfig:
             ("/fastapi/redoc/index.html", None),
             ("/fastapi/openapi.json", None),
             ("/fastapi/favicon.ico", None),
-            ("/fastapi/v1/health", None),
+            ("/v1/health", None),
         ]
 
     @staticmethod

@@ -8,12 +8,6 @@ node_modules/
 dist/
 .output/
 
-# 로컬 환경 변수
-.env
-.env.*
-!*.env.production
-!*.env.development
-
 # 기타
 .DS_Store
 *.log

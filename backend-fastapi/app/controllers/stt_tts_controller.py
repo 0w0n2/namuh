@@ -7,7 +7,8 @@ from app.core.containers import Container
 from ..services.stt_tts_service import SttTtsService
 
 from app.schemas.stt_dto import STTRequestDTO, STTResponseDTO
-from app.schemas.tts_dto import TTSRequestDTO, TTSResponseDTO
+
+# from app.schemas.tts_dto import TTSRequestDTO, TTSResponseDTO
 
 from app.core.exceptions.custom_exception import STTServiceException
 
@@ -48,19 +49,19 @@ def stt_tts_controller(
         except:
             raise STTServiceException()
 
-    @router.post(
-        "/text-to-speech",
-        summary="Text to Speech",
-        description="텍스트를 음성(Base64)으로 변환합니다.",
-        response_model=TTSResponseDTO,
-    )
-    async def text_to_speech_endpoint(dto: TTSRequestDTO = Body(...)):
-        audio_bytes = await stt_tts_service.text_to_speech(
-            dto.text, voice=getattr(dto, "voice", None)
-        )
-        audio_base64 = base64.b64encode(audio_bytes).decode("utf-8")
-        return TTSResponseDTO(
-            audio_base64=audio_base64, mime_type=getattr(dto, "mime_type", "audio/mpeg")
-        )
+    # @router.post(
+    #     "/text-to-speech",
+    #     summary="Text to Speech",
+    #     description="텍스트를 음성(Base64)으로 변환합니다.",
+    #     response_model=TTSResponseDTO,
+    # )
+    # async def text_to_speech_endpoint(dto: TTSRequestDTO = Body(...)):
+    #     audio_bytes = await stt_tts_service.text_to_speech(
+    #         dto.text, voice=getattr(dto, "voice", None)
+    #     )
+    #     audio_base64 = base64.b64encode(audio_bytes).decode("utf-8")
+    #     return TTSResponseDTO(
+    #         audio_base64=audio_base64, mime_type=getattr(dto, "mime_type", "audio/mpeg")
+    #     )
 
     return router

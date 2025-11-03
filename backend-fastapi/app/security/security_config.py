@@ -10,7 +10,7 @@ class SecurityConfig:
             (f"{ROOT_PATH_PREFIX}/redoc/index.html", None),
             (f"{ROOT_PATH_PREFIX}/openapi.json", None),
             (f"{ROOT_PATH_PREFIX}/favicon.ico", None),
-            ("/v1/health", None),
+            (f"{ROOT_PATH_PREFIX}/v1/health", None),
         ]
 
     @staticmethod

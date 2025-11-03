@@ -25,7 +25,7 @@ def setup_openapi(app: FastAPI, security_config):
             description=app.description,
             summary=app.summary,
             version=app.container.version(),
-            servers=[{"url": "/"}],
+            servers=[{"url": "/fastapi"}],
             routes=app.routes,
         )
 

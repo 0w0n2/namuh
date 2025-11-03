@@ -1,13 +1,15 @@
 from typing import Iterable, List, Optional, Set, Tuple
 
+ROOT_PATH_PREFIX = "/fastapi"
+
 
 class SecurityConfig:
     def __init__(self) -> None:
         self.auth_whitelist: List[Tuple[str, Optional[Set[str]]]] = [
-            ("/fastapi/swagger-ui/index.html", None),
-            ("/fastapi/redoc/index.html", None),
-            ("/fastapi/openapi.json", None),
-            ("/fastapi/favicon.ico", None),
+            (f"{ROOT_PATH_PREFIX}/swagger-ui/index.html", None),
+            (f"{ROOT_PATH_PREFIX}/redoc/index.html", None),
+            (f"{ROOT_PATH_PREFIX}/openapi.json", None),
+            (f"{ROOT_PATH_PREFIX}/favicon.ico", None),
             ("/v1/health", None),
         ]
 

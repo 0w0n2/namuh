@@ -50,6 +50,7 @@ dependencies {
 
     // == Redis ==
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation 'org.springframework.boot:spring-boot-starter-cache'
 
     // == Openvidu ==
     implementation 'io.livekit:livekit-server:0.8.2'

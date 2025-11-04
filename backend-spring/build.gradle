@@ -59,6 +59,8 @@ dependencies {
     // == WebSocket ==
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
 
+    // == Mqtt ==
+    implementation 'org.springframework.integration:spring-integration-mqtt:5.5.3'
 }
 
 tasks.named('test') {

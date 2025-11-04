@@ -7,20 +7,20 @@ swagger:
   uri: ${SWAGGER_URI}
 
 spring:
+  application:
+    name: ${SPRING_APPLICATION_NAME}
   data:
     redis:
       host: ${REDIS_HOST}
       port: ${REDIS_PORT}
       password: ${REDIS_PASSWORD}
-
-  application:
-    name: ${SPRING_APPLICATION_NAME}
-
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-
+  mqtt:
+    broken-url: ${MQTT_BROKEN_URL}
+    topic: ${MQTT_TOPIC}
   jpa:
     hibernate:
       ddl-auto: ${JPA_HIBERNATE_DDL}
@@ -32,10 +32,6 @@ spring:
 
 
 apis:
-  oil:
-    url: ${OIL_API_URL}
-    key: ${OIL_API_KEY}
-
   livekit:
     key: ${APIS_LIVEKIT_KEY}
     secret: ${APIS_LIVEKIT_SECRET}

@@ -15,4 +15,5 @@ import org.springframework.stereotype.Component;
 public class OpenViduProperties {
     private String url;
     private String secret;
+    private String sessionPrefix;
 }

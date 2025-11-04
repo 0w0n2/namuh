@@ -8,5 +8,5 @@ import lombok.Getter;
 public class RobotStatusMessage {
     private Long robotId;
     private String status;
-    private long  ts;        // epoch millis (optional)
+    private Long  ts;        // epoch millis (optional)
 }

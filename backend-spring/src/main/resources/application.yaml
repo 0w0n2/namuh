@@ -7,6 +7,12 @@ swagger:
   uri: ${SWAGGER_URI}
 
 spring:
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      password: ${REDIS_PASSWORD}
+
   application:
     name: ${SPRING_APPLICATION_NAME}
 
@@ -23,6 +29,7 @@ spring:
         format_sql: ${JPA_FORMAT_SQL}
         dialect: ${JPA_DIALECT}
     show-sql: ${JPA_SHOW_SQL}
+
 
 apis:
   oil:

@@ -82,7 +82,7 @@ public class ChannelServiceImpl implements ChannelService {
     }
 
     /**
-     * 특정 사용자를 세션에서 퇴장시킴 (TODO: 멤버 자신이 세션에서 퇴장하는 코드가 되어야 함)
+     * 특정 사용자를 세션에서 퇴장시킴 (TODO: 관리자 or 방장 기능에 가까우므로 이후 권한 확인 로직이 추가되어야 함)
      */
     @Override
     public void leaveSession(String channelId, String participantId) {

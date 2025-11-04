@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 @Service
 @RequiredArgsConstructor
@@ -27,16 +28,10 @@ public class RobotWsService {
         Robot robot = robotRepository.findById(robotId)
                 .orElseThrow(() -> new BaseException(BaseResponseStatus.NOT_FOUND));
 
-        RobotStatus newStatus = RobotStatus.valueOf(newStatusRaw.trim().toUpperCase());
+        // 입력 문자열 -> enum 변환
+        RobotStatus newStatus = parseStatus(newStatusRaw);
+
         robot.updateStatus(newStatus);
-
-        try {
-            newStatus = RobotStatus.valueOf(newStatusRaw.trim().toUpperCase());
-        } catch (IllegalArgumentException e) {
-            throw new BaseException(BaseResponseStatus.INTERNAL_SERVER_ERROR);
-        }
-
-        // 실시간 전송
         RobotStatusMessage payload = new RobotStatusMessage(
                 robotId, newStatus.name(), System.currentTimeMillis());
         messagingTemplate.convertAndSend(topicOf(robotId), payload);
@@ -49,5 +44,19 @@ public class RobotWsService {
         Robot robot = robotRepository.findById(robotId)
                 .orElseThrow(() -> new BaseException(BaseResponseStatus.NOT_FOUND));
         return robot.getStatus();
+    }
+
+    /**
+     * status 문자열 변환
+     */
+    private RobotStatus parseStatus(String raw) {
+        if (!StringUtils.hasText(raw)) {
+            throw new BaseException(BaseResponseStatus.INVALID_INPUT_VALUES);
+        }
+        try {
+            return RobotStatus.valueOf(raw.trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            throw new BaseException(BaseResponseStatus.INVALID_INPUT_VALUES);
+        }
     }
 }

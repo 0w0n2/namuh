@@ -45,5 +45,4 @@ apis:
 openvidu:
   url: ${OPENVIDU_URL}
   secret: ${OPENVIDU_SECRET}
-  session:
-    prefix: ${OPENVIDU_SESSION_PREFIX}
+  session-prefix: ${OPENVIDU_SESSION_PREFIX}

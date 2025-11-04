@@ -18,18 +18,6 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-  security:
-    oauth2:
-      client:
-        registration:
-          google:
-            client-id: ${GOOGLE_CLIENT_ID}
-            client-secret: ${GOOGLE_CLIENT_SECRET}
-            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
-            scope:
-              - openid
-              - profile
-              - email
 
   jpa:
     hibernate:
@@ -40,12 +28,19 @@ spring:
         dialect: ${JPA_DIALECT}
     show-sql: ${JPA_SHOW_SQL}
 
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${OAUTH2_GOOGLE_CLIENT_ID}
+            client-secret: ${OAUTH2_GOOGLE_CLIENT_SECRET}
+            scope:
+              - email
+              - profile
+            redirect-uri: "${OAUTH2_REDIRECT_URI}"
 
 apis:
-  oil:
-    url: ${OIL_API_URL}
-    key: ${OIL_API_KEY}
-
   livekit:
     key: ${APIS_LIVEKIT_KEY}
     secret: ${APIS_LIVEKIT_SECRET}

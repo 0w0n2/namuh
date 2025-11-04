@@ -18,7 +18,6 @@ public class SocialLinkService {
 
     private final MemberRepository memberRepository;
     private final MemberSocialRepository memberSocialRepository;
-    private final PasswordEncoder passwordEncoder;
 
     /**
      * 1) (provider, providerId)로 기존 연동 존재 → 그 회원 리턴
@@ -58,11 +57,9 @@ public class SocialLinkService {
 
         // 3) 신규 회원 생성
         String nickname = makeNickname(info.getName());
-        String randomPassword = passwordEncoder.encode("SOCIAL:" + provider + ":" + System.nanoTime());
 
         Member created = memberRepository.save(Member.builder()
                 .email(email != null ? email : provider.name() + "_" + providerId + "@no-email.local")
-                .password(randomPassword)
                 .nickname(nickname)
                 .role(Role.USER)
                 .build());

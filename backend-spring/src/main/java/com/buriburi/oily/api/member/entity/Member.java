@@ -24,12 +24,6 @@ public class Member {
     private String email;
 
     /**
-     * 암호화된 비밀번호
-     */
-    @Column(nullable = false, length = 255)
-    private String password;
-
-    /**
      * 닉네임 (2~10자)
      */
     @Column(nullable = false, length = 10)

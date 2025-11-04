@@ -39,6 +39,20 @@ spring:
               - email
               - profile
             redirect-uri: "${OAUTH2_REDIRECT_URI}"
+        provider:
+          google:
+            issuer-uri: https://accounts.google.com
+
+security:
+  oauth2:
+    authorize-uri: "http://localhost:8080/oauth2/authorization/google"
+    client-redirect-uri: "http://localhost:3000/oauth2/success"
+
+jwt:
+  issuer: "oily-backend"
+  access-exp-seconds: 3600        # 1h
+  refresh-exp-seconds: 1209600    # 14d
+  secret: "${JWT_SECRET}"
 
 apis:
   livekit:

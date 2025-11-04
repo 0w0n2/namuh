@@ -1,4 +1,6 @@
-package com.buriburi.oily.api.session.dto.out;
+package com.buriburi.oily.api.channel.dto.out;
+
+import static com.buriburi.oily.global.constant.ChannelConstants.*;
 
 import com.buriburi.oily.global.support.ServerDataParser;
 import io.openvidu.java.client.Session;
@@ -33,7 +35,7 @@ public record SessionResponseDto(
                 .map(c -> {
                     var sd = ServerDataParser.parse(c.getServerData());
 
-                    return ServerDataParser.getText(sd, "participantId");
+                    return ServerDataParser.getText(sd, DATA_PARTICIPANT_ID);
                 })
                 .filter(Objects::nonNull)   // ID가 없는 연결은 제외
                 .toList();

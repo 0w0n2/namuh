@@ -1,4 +1,4 @@
-package com.buriburi.oily.api.session.dto.out;
+package com.buriburi.oily.api.channel.dto.out;
 
 public record TokenResponseDto(
         String token

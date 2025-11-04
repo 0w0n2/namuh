@@ -1,4 +1,4 @@
-package com.buriburi.oily.api.session.dto.in;
+package com.buriburi.oily.api.channel.dto.in;
 
 import jakarta.validation.constraints.NotNull;
 

@@ -49,8 +49,12 @@ dependencies {
     runtimeOnly 'com.mysql:mysql-connector-j'
 
     // == Openvidu ==
+    // TODO: 우영님, 나중에 확인하시고 필요없다싶으면 해당 의존성은 제거해주세요(아래 openvidu와 겹칠 것 같음)
     implementation 'io.livekit:livekit-server:0.8.2'
     implementation 'org.jetbrains.kotlin:kotlin-reflect:1.9.25'
+
+    // == Openvidu (2.31.0) ==
+	implementation 'io.openvidu:openvidu-java-client:2.31.0'
 }
 
 tasks.named('test') {

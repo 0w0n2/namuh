@@ -7,20 +7,20 @@ swagger:
   uri: ${SWAGGER_URI}
 
 spring:
+  application:
+    name: ${SPRING_APPLICATION_NAME}
   data:
     redis:
       host: ${REDIS_HOST}
       port: ${REDIS_PORT}
       password: ${REDIS_PASSWORD}
-
-  application:
-    name: ${SPRING_APPLICATION_NAME}
-
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-
+  mqtt:
+    broken-url: ${MQTT_BROKEN_URL}
+    topic: ${MQTT_TOPIC}
   jpa:
     hibernate:
       ddl-auto: ${JPA_HIBERNATE_DDL}
@@ -41,17 +41,6 @@ spring:
         bucket: ${AWS_S3_BUCKET}
 
 apis:
-  oil:
-    url: ${OIL_API_URL}
-    key: ${OIL_API_KEY}
-
-  # TODO: 우영님! 나중에 openvidu 하실 때 아래 livekit 변수 필요없다 싶으면 제거해주세요
-  # (바로 아래에 저희 서버와 통신하는 openvidu 변수 추가하였음)
   livekit:
     key: ${APIS_LIVEKIT_KEY}
     secret: ${APIS_LIVEKIT_SECRET}
-
-openvidu:
-  url: ${OPENVIDU_URL}
-  secret: ${OPENVIDU_SECRET}
-  session-prefix: ${OPENVIDU_SESSION_PREFIX}

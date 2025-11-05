@@ -19,7 +19,7 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
   mqtt:
-    broken-url: ${MQTT_BROKEN_URL}
+    broker-url: ${MQTT_BROKEN_URL}
     topic: ${MQTT_TOPIC}
   jpa:
     hibernate:
@@ -29,9 +29,3 @@ spring:
         format_sql: ${JPA_FORMAT_SQL}
         dialect: ${JPA_DIALECT}
     show-sql: ${JPA_SHOW_SQL}
-
-
-apis:
-  livekit:
-    key: ${APIS_LIVEKIT_KEY}
-    secret: ${APIS_LIVEKIT_SECRET}

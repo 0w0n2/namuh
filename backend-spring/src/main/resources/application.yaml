@@ -20,6 +20,8 @@ spring:
     password: ${DB_PASSWORD}
   mqtt:
     broker-url: ${MQTT_BROKEN_URL}
+    username: ${MQTT_USERNAME}
+    password: ${MQTT_PASSWORD}
     topic: ${MQTT_TOPIC}
   jpa:
     hibernate:

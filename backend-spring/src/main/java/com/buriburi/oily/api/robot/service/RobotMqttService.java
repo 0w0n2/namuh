@@ -56,10 +56,10 @@ public class RobotMqttService {
                 return RobotStatus.WORKING;
             case "hello":
                 return RobotStatus.HI;
+            case "make_heart":
+                return RobotStatus.HEART;
             case "idle":
                 return RobotStatus.IDLE;
-            case "fail":
-                return RobotStatus.ERROR;
             default:
                 return RobotStatus.UNKNOWN;
         }

@@ -27,7 +27,7 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-class CarebotAppMQTT:
+class RobotAppMQTT:
     def __init__(self, config_path: str, robot_id_override: Optional[str] = None):
         # 로깅 설정
         if not logging.getLogger().handlers:
@@ -35,7 +35,7 @@ class CarebotAppMQTT:
                 level=logging.INFO,
                 format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
             )
-        self.log = logging.getLogger("carebot.app.mqtt")
+        self.log = logging.getLogger("Robot.app.mqtt")
 
         with open(config_path, "r", encoding="utf-8") as f:
             cfg = json.load(f)
@@ -45,7 +45,7 @@ class CarebotAppMQTT:
         # MQTT 구성
         self.mqtt_host = cfg.get("mqtt_host", "192.168.91.1")
         self.mqtt_port = int(cfg.get("mqtt_port", 1883))
-        self.mqtt_base = cfg.get("mqtt_base", "carebot")
+        self.mqtt_base = cfg.get("mqtt_base", "robot")
         self.mqtt_qos = int(cfg.get("mqtt_qos", 0))
 
         # 다중 로봇 구분용 ID: CLI 인자 우선, 미제공 시 기본값 'robot_left'
@@ -60,14 +60,9 @@ class CarebotAppMQTT:
         if isinstance(self.arm_port, str):
             self.arm_port = self.arm_port.strip() or None
 
-        self.topic_frontend_rx = f"{self.mqtt_base}/frontend/rx"
-        self.topic_frontend_tx = f"{self.mqtt_base}/frontend/tx"
-        self.topic_carebot_rx = (
-            f"{self.mqtt_base}/carebot/rx"  # 백엔드에서 오는 명령 수신
-        )
-        self.topic_carebot_tx = (
-            f"{self.mqtt_base}/carebot/tx"  # 백엔드로 이벤트/결과 전송
-        )
+        # robot MQTT 토픽 (로봇앱은 백엔드와의 robot 채널만 사용)
+        self.topic_robot_rx = f"{self.mqtt_base}/robot/rx"  # 백엔드에서 오는 명령 수신
+        self.topic_robot_tx = f"{self.mqtt_base}/robot/tx"  # 백엔드로 이벤트/결과 전송
 
         # 카메라 인덱스: 로봇 좌/우에 따라 분기, 없으면 공통 camera_index 폴백
         if self.robot_id == "robot_left":
@@ -147,7 +142,7 @@ class CarebotAppMQTT:
 
         # MQTT 클라이언트 (paho-mqtt 2.x 권장 콜백 API 사용, 하위호환 처리)
         # 인스턴스마다 고유 client_id 사용 (동일 ID 중복 접속 시 기존 연결이 끊김)
-        client_id = f"carebot-app-{self.robot_id}-{os.getpid()}"
+        client_id = f"robot-app-{self.robot_id}-{os.getpid()}"
         try:
             self.client = mqtt.Client(
                 client_id=client_id,
@@ -166,6 +161,13 @@ class CarebotAppMQTT:
         self.client.on_message = self._on_message
         self.client.on_disconnect = self._on_disconnect
 
+    # -------------- Command constants (snake_case only) --------------
+    CMD_START_FT = "start_face_tracking"
+    CMD_STOP_FT = "stop_face_tracking"
+    CMD_INIT_POSE = "init_pose"
+    CMD_MAKE_HEART = "make_heart"
+    CMD_MAKE_HUG = "make_hug"
+
     # -------------- MQTT 콜백 --------------
     def _on_connect(
         self,
@@ -176,18 +178,18 @@ class CarebotAppMQTT:
         properties: Optional[Any] = None,
     ):
         self.log.info("mqtt connected rc=%s", rc)
-        client.subscribe(self.topic_carebot_rx, qos=self.mqtt_qos)
+        client.subscribe(self.topic_robot_rx, qos=self.mqtt_qos)
         # hello + capabilities 전송
         capabilities = []
         if self.face_tracking is not None:
             capabilities.append("face_tracking")
         if self.actions is not None:
-            capabilities += ["make_heart", "hug", "init_pose", "manual_control"]
+            capabilities += ["make_heart", "make_hug", "init_pose", "manual_control"]
         self._send(
             {
                 "type": "hello",
                 "ts": now_iso(),
-                "agent": "carebot",
+                "agent": "robot",
                 "robot_id": self.robot_id,
                 "capabilities": capabilities,
             }
@@ -235,6 +237,27 @@ class CarebotAppMQTT:
         if not cmd:
             self._send({"type": "error", "ts": now_iso(), "error": "missing_command"})
             return
+        # strict snake_case commands only
+        valid = {
+            self.CMD_START_FT,
+            self.CMD_STOP_FT,
+            self.CMD_INIT_POSE,
+            self.CMD_MAKE_HEART,
+            self.CMD_MAKE_HUG,
+            "set_joint",
+            "set_joints",
+            "nudge_joint",
+        }
+        if cmd not in valid:
+            self._send(
+                {
+                    "type": "error",
+                    "ts": now_iso(),
+                    "error": "unknown_command",
+                    "command": cmd,
+                }
+            )
+            return
 
         # ack 전송
         self._send(
@@ -245,36 +268,29 @@ class CarebotAppMQTT:
         self.log.info("preempt then dispatch | command=%s", cmd)
         self._preempt_current()
 
-        start_tracking_cmds = {
-            "face_tracking",
-            "face_tracking_mode",
-            "face_tracking_모드",
-        }
-        stop_tracking_cmds = {"stop_face_tracking", "stop_face_tracking_mode"}
-
-        if cmd in start_tracking_cmds:
+        if cmd == self.CMD_START_FT:
             self._cmd_start_face_tracking(cmd)
             return
-        if cmd in stop_tracking_cmds:
+        if cmd == self.CMD_STOP_FT:
             self._cmd_stop_face_tracking(cmd)
             return
-        if cmd == "make_heart":
+        if cmd == self.CMD_MAKE_HEART:
             self._cmd_make_heart(cmd)
             return
-        if cmd in {"hug", "make_hug"}:
+        if cmd == self.CMD_MAKE_HUG:
             self._cmd_hug(cmd)
             return
-        if cmd in {"init_pose", "init", "ready_pose"}:
+        if cmd == self.CMD_INIT_POSE:
             self._cmd_init_pose(cmd)
             return
         if cmd == "set_joint":
-            self._cmd_set_joint(cmd, data)
+            self._cmd_set_joint("set_joint", data)
             return
         if cmd == "set_joints":
-            self._cmd_set_joints(cmd, data)
+            self._cmd_set_joints("set_joints", data)
             return
         if cmd == "nudge_joint":
-            self._cmd_nudge_joint(cmd, data)
+            self._cmd_nudge_joint("nudge_joint", data)
             return
         self._send(
             {
@@ -613,10 +629,10 @@ class CarebotAppMQTT:
         try:
             payload = dict(obj)
             # 전송 메타: 항상 robot_id를 강제 주입하여 프런트/백엔드가 로봇을 식별 가능하게 함
-            payload["who"] = payload.get("who") or "carebot"
+            payload["who"] = payload.get("who") or "robot"
             payload["robot_id"] = self.robot_id
             self.client.publish(
-                self.topic_carebot_tx, json.dumps(payload), qos=self.mqtt_qos
+                self.topic_robot_tx, json.dumps(payload), qos=self.mqtt_qos
             )
         except Exception:
             pass
@@ -763,7 +779,7 @@ if __name__ == "__main__":
             elif vv in {"right", "robot_right"}:
                 rid_override = "robot_right"
 
-    app = CarebotAppMQTT(
+    app = RobotAppMQTT(
         config_path=os.path.join(base, "config.json"), robot_id_override=rid_override
     )
     app.run()

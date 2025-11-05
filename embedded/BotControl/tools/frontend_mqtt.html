@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Carebot MQTT Frontend</title>
+		<title>robot MQTT Frontend</title>
 		<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 		<style>
 			body {
@@ -84,13 +84,13 @@
 		</style>
 	</head>
 	<body>
-		<h1>Carebot MQTT Frontend <span id="status">disconnected</span></h1>
+		<h1>robot MQTT Frontend <span id="status">disconnected</span></h1>
 
 		<div class="row config">
 			<div class="label">Broker WS URL</div>
 			<input type="text" id="brokerUrl" value="ws://127.0.0.1:9001" />
 			<div class="label">Base Topic</div>
-			<input type="text" id="baseTopic" value="carebot" />
+			<input type="text" id="baseTopic" value="buriburi" />
 			<div class="label">Client ID</div>
 			<input type="text" id="clientId" value="frontend-web" />
 		</div>
@@ -109,7 +109,7 @@
 				<button id="cmdStopTrack">Stop Tracking</button>
 				<button id="cmdInit">Init Pose</button>
 				<button id="cmdHeart">Make Heart</button>
-				<button id="cmdHug">Hug</button>
+				<button id="cmdHug">Make Hug</button>
 			</div>
 		</div>
 
@@ -316,10 +316,10 @@
 			}
 
 			function resolveTopics() {
-				const base = $("baseTopic").value.trim() || "carebot";
-				// Carebot app listens on `${base}/carebot/rx` and publishes to `${base}/carebot/tx`
-				topics.tx = `${base}/carebot/rx`; // publish commands here
-				topics.rx = `${base}/carebot/tx`; // subscribe to results/telemetry here
+				const base = $("baseTopic").value.trim() || "robot";
+				// robot app listens on `${base}/robot/rx` and publishes to `${base}/robot/tx`
+				topics.tx = `${base}/robot/rx`; // publish commands here
+				topics.rx = `${base}/robot/tx`; // subscribe to results/telemetry here
 			}
 
 			function connect() {
@@ -436,11 +436,11 @@
 			$("btnConnect").onclick = connect;
 			$("btnDisconnect").onclick = disconnect;
 			// 공통 Command 버튼: 항상 두 로봇 모두에게 브로드캐스트(robot_id: "all")
-			$("cmdStartTrack").onclick = () => publishFor("all", { type: "command", command: "face_tracking", who: "frontend" });
+			$("cmdStartTrack").onclick = () => publishFor("all", { type: "command", command: "start_face_tracking", who: "frontend" });
 			$("cmdStopTrack").onclick = () => publishFor("all", { type: "command", command: "stop_face_tracking", who: "frontend" });
 			$("cmdInit").onclick = () => publishFor("all", { type: "command", command: "init_pose", who: "frontend" });
 			$("cmdHeart").onclick = () => publishFor("all", { type: "command", command: "make_heart", who: "frontend" });
-			$("cmdHug").onclick = () => publishFor("all", { type: "command", command: "hug", who: "frontend" });
+			$("cmdHug").onclick = () => publishFor("all", { type: "command", command: "make_hug", who: "frontend" });
 
 			// 수동 제어 헬퍼
 			globalThis.nudgeLeft = function (id, delta) {

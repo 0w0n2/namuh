@@ -5,7 +5,7 @@
 ## 기능
 
 - 백엔드(`backend_server.py`)는 `ws://0.0.0.0:8765/ws`에서 대기합니다.
-  - 프론트엔드에서 전송한 명령(예: `make_heart`, `hug`, `face_tracking`)을 수신합니다.
+  - 프론트엔드에서 전송한 명령(예: `make_heart`, `make_hug`, `start_face_tracking`)을 수신합니다.
   - 수신한 명령을 연결된 모든 Carebot 클라이언트로 중계합니다.
   - Carebot 앱에서 보내는 이벤트(진행/결과/face_tracking 업데이트)를 모든 프론트엔드로 중계합니다.
 - 프론트엔드(`frontend.html`)는 백엔드에 연결하고 버튼으로 명령을 보낼 수 있습니다.
@@ -40,7 +40,7 @@ python backend_server.py
 
 4. 프론트엔드에서:
 
-- Connect를 누른 뒤, Start Tracking / Stop Tracking / Make Heart / Hug 버튼으로 명령을 전송합니다.
+- Connect를 누른 뒤, Start Tracking / Stop Tracking / Make Heart / Make Hug 버튼으로 명령을 전송합니다.
 - Carebot 앱의 진행/결과 로그가 실시간으로 표시됩니다.
 
 ## 참고

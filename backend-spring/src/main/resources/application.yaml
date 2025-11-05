@@ -19,7 +19,7 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
   mqtt:
-    broken-url: ${MQTT_BROKEN_URL}
+    broker-url: ${MQTT_BROKEN_URL}
     topic: ${MQTT_TOPIC}
   jpa:
     hibernate:
@@ -28,6 +28,7 @@ spring:
       hibernate:
         format_sql: ${JPA_FORMAT_SQL}
         dialect: ${JPA_DIALECT}
+<<<<<<< HEAD
     show-sql: ${JPA_SHOW_SQL}
 
   cloud:
@@ -44,3 +45,6 @@ apis:
   livekit:
     key: ${APIS_LIVEKIT_KEY}
     secret: ${APIS_LIVEKIT_SECRET}
+=======
+    show-sql: ${JPA_SHOW_SQL}
+>>>>>>> 93c4753 ([BE] feat: mqtt수신 후 status갱신)

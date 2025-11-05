@@ -28,11 +28,22 @@ public class RobotMqttService {
     @Transactional
     @ServiceActivator(inputChannel = "mqttInputChannel")
     public void handleMessage(Message<?> message) {
+<<<<<<< HEAD
 //        String topic = (String) message.getHeaders().get(MqttHeaders.RECEIVED_TOPIC); // topic 확인용
         String payloadStr = String.valueOf(message.getPayload());
 
         try {
             // JSON 파싱
+=======
+        String topic = (String) message.getHeaders().get(MqttHeaders.RECEIVED_TOPIC);
+        String payloadStr = String.valueOf(message.getPayload());
+
+        log.info("✅ MQTT Received - topic: {}", topic);
+        log.info("📦 Payload: {}", payloadStr);
+
+        try {
+            // 1) JSON 파싱
+>>>>>>> 93c4753 ([BE] feat: mqtt수신 후 status갱신)
             com.fasterxml.jackson.databind.ObjectMapper om = new com.fasterxml.jackson.databind.ObjectMapper();
             com.fasterxml.jackson.databind.JsonNode json = om.readTree(payloadStr);
 
@@ -56,10 +67,17 @@ public class RobotMqttService {
                 return RobotStatus.WORKING;
             case "hello":
                 return RobotStatus.HI;
+<<<<<<< HEAD
             case "make_heart":
                 return RobotStatus.HEART;
             case "idle":
                 return RobotStatus.IDLE;
+=======
+            case "idle":
+                return RobotStatus.IDLE;
+            case "fail":
+                return RobotStatus.ERROR;
+>>>>>>> 93c4753 ([BE] feat: mqtt수신 후 status갱신)
             default:
                 return RobotStatus.UNKNOWN;
         }

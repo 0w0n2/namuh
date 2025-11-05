@@ -1,4 +1,4 @@
-package com.buriburi.oily.api.robot.dto.request;
+package com.buriburi.oily.api.robot.dto.in;
 
 import lombok.Getter;
 

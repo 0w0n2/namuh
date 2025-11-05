@@ -4,7 +4,7 @@ import os
 import sys
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import Any, Dict, Optional
 
 from commands.arm_actions.actions import ArmActions
@@ -23,8 +23,22 @@ except Exception as e:  # pragma: no cover
     ) from e
 
 
+try:  # Python 3.9+
+    from zoneinfo import ZoneInfo  # type: ignore
+except Exception:  # pragma: no cover
+    ZoneInfo = None  # type: ignore
+
+
 def now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    """Return ISO-8601 string in Asia/Seoul (UTC+09:00)."""
+    if ZoneInfo is not None:
+        try:
+            return datetime.now(ZoneInfo("Asia/Seoul")).isoformat()
+        except Exception:
+            pass
+    # Fallback to fixed offset +09:00 if zoneinfo unavailable
+    kst = timezone(timedelta(hours=9))
+    return datetime.now(kst).isoformat()
 
 
 class RobotAppMQTT:

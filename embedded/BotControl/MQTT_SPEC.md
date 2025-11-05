@@ -1,22 +1,56 @@
-# robot MQTT 통신 규격
+# Robot MQTT 통신 규격
 
 본 문서는 robot(로봇팔)과 백엔드 간 MQTT 메시지 형식을 한눈에 볼 수 있도록 정리한 명세입니다.
 
 ## 브로커/토픽
 
-- 기본 base: `robot`
-- Back → Robot(명령 발행): `{base}/robot/rx` (예: `robot/robot/rx`)
-- Robot → Back(이벤트/응답): `{base}/robot/tx` (예: `robot/robot/tx`)
+- 기본 base: `buriburi`
+- Back → Robot(명령 발행): `{base}/robot/rx` (예: `buriburi/robot/rx`)
+- Robot → Back(이벤트/응답): `{base}/robot/tx` (예: `buriburi/robot/tx`)
 
 ## 공통 규칙
 
-- `ts`: ISO-8601 UTC 문자열(예: `2024-05-13T12:34:56.789Z`)
+- `ts`: ISO-8601 KST(+09:00, Asia/Seoul) 문자열(예: `2024-05-13T21:34:56.789+09:00`)
 - `robot_id`: `robot_left` | `robot_right` | `all`
   - Back→Robot에서 `robot_id` 생략 또는 `"all"`이면 브로드캐스트
   - Robot→Back 이벤트에는 항상 포함
   - 공통(브로드캐스트) 명령은 `robot_id: "all"` 사용을 권장합니다.
 - `who`: 송신자 식별자. Robot→Back에서는 항상 `"robot"`
 - QoS: 시스템 설정값 사용(README의 `mqtt_qos` 참고)
+
+## type 목록
+
+메시지는 방향에 따라 사용하는 type이 다릅니다. 요약은 다음과 같습니다.
+
+- Back → Robot
+
+  - `"command"`: 명령 전송 전용
+    - 필수: `command`(snake_case), 선택: `robot_id`(생략/"all"은 브로드캐스트)
+
+- Robot → Back
+  - `"hello"`: 연결/시작 시 기능 광고
+    - 필수: `agent`("robot"), `capabilities`(string[])
+  - `"ack"`: 명령 수락 알림
+    - 필수: `command`, `status`("accepted")
+  - `"progress"`: 긴 동작 시작 등 중간 진행 알림
+    - 필수: `command`, `status`("started")
+  - `"result"`: 완료/취소/에러 결과
+    - 필수: `command`, `status`("completed"|"cancelled"|"error")
+    - 선택: `outcome`(성공 요약), `error`(에러 코드)
+  - `"error"`: 즉시 에러 통지
+    - 필수: `error`
+    - 선택: `command`
+  - `"joint_state"`: 주기 조인트 상태 텔레메트리
+    - 필수: `angles`(길이 6의 정수 배열)
+    - 선택: `seq`
+  - `"face_tracking"`: 얼굴 추적 상태/감지 결과
+    - 필수: `status`("running" 등), `detected`(bool)
+    - 선택: `bbox`({x,y,w,h}), `joints`([6])
+
+공통 규칙
+
+- 모든 Robot→Back 메시지에는 `robot_id`와 `who:"robot"`, `ts`(ISO-8601)가 포함됩니다.
+- Back→Robot은 오직 `type:"command"`만 사용합니다(명령 이름은 모두 snake_case).
 
 ---
 
@@ -168,7 +202,7 @@
 
 - `robot_id`: 항상 포함
 - `who`: `"robot"`
-- `ts`: ISO-8601 UTC
+- `ts`: ISO-8601 KST(+09:00)
 
 ### hello (연결/시작 시 기능 광고)
 
@@ -244,7 +278,7 @@
 ```json
 {
 	"type": "result",
-	"ts": "...",
+	"ts": "2025-11-05T11:19:41.352202+09:00",
 	"command": "make_heart",
 	"status": "completed",
 	"outcome": "ok",
@@ -258,7 +292,7 @@
 ```json
 {
 	"type": "result",
-	"ts": "...",
+	"ts": "2025-11-05T11:19:41.352202+09:00",
 	"command": "set_joint",
 	"status": "error",
 	"error": "out_of_range",
@@ -279,9 +313,9 @@
 ```json
 {
 	"type": "error",
-	"ts": "...",
+	"ts": "2025-11-05T11:19:41.352202+09:00",
 	"error": "unknown_command",
-	"command": "foo",
+	"command": "nudge_joint",
 	"robot_id": "robot_left",
 	"who": "robot"
 }
@@ -301,7 +335,7 @@
 	"type": "joint_state",
 	"angles": [90, 135, 45, 45, 90, 30],
 	"seq": 12,
-	"ts": "...",
+	"ts": "2025-11-05T11:18:59.824113+09:00",
 	"robot_id": "robot_left",
 	"who": "robot"
 }

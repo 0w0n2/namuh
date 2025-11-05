@@ -1,20 +1,26 @@
 package com.buriburi.oily.global.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.eclipse.paho.client.mqttv3.MqttAsyncClient;
+import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.integration.annotation.ServiceActivator;
 import org.springframework.integration.channel.DirectChannel;
 import org.springframework.integration.core.MessageProducer;
+import org.springframework.integration.mqtt.core.DefaultMqttPahoClientFactory;
+import org.springframework.integration.mqtt.core.MqttPahoClientFactory;
 import org.springframework.integration.mqtt.inbound.MqttPahoMessageDrivenChannelAdapter;
+import org.springframework.integration.mqtt.outbound.MqttPahoMessageHandler;
 import org.springframework.integration.mqtt.support.DefaultPahoMessageConverter;
 import org.springframework.integration.mqtt.support.MqttHeaders;
-import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessageHandler;
-import org.springframework.messaging.MessagingException;
 
+import javax.net.ssl.SSLSocketFactory;
+
+@Slf4j
 @Configuration
 public class MqttConfig {
 
@@ -24,7 +30,43 @@ public class MqttConfig {
     private String BROKER_URL; // 브로커 주소
 
     @Value("${spring.mqtt.topic}")
-    private String TOPIC; // Topic
+    private String DEFAULT_TOPIC; // Topic
+
+    @Value("${spring.mqtt.username}")
+    private String MQTT_USERNAME;
+
+    @Value("${spring.mqtt.password}")
+    private String MQTT_PASSWORD;
+
+    /**
+     * MQTT 연결 옵션 설정
+     */
+    @Bean
+    public MqttConnectOptions mqttConnectOptions() {
+        MqttConnectOptions options = new MqttConnectOptions();
+        options.setServerURIs(new String[]{BROKER_URL});
+        options.setUserName(MQTT_USERNAME);
+        options.setPassword(MQTT_PASSWORD.toCharArray());
+
+        options.setSocketFactory(SSLSocketFactory.getDefault());
+
+        options.setCleanSession(true);
+        options.setAutomaticReconnect(true);
+        options.setConnectionTimeout(10);
+        return options;
+    }
+
+    /**
+     * 연결 옵션을 사용하는 MQTT 클라이언트 팩토리
+     */
+    @Bean
+    public MqttPahoClientFactory mqttClientFactory() {
+        DefaultMqttPahoClientFactory factory = new DefaultMqttPahoClientFactory();
+        factory.setConnectionOptions(mqttConnectOptions());
+        return factory;
+    }
+
+    // --- Inbound (Mqtt -> Spring 메시지 수신)
 
     @Bean
     public MessageChannel mqttInputChannel() {
@@ -42,13 +84,43 @@ public class MqttConfig {
         // 메시지 수신을 위한 채널을 구성
         // 생성자를 통해 topic을 여러개 추가할 수 있음.
         // addTopic() 메서드도 존재함.
+        // 생성자 대신 MqttPahoClientFactory를 사용하도록 수정
         MqttPahoMessageDrivenChannelAdapter adapter =
-                new MqttPahoMessageDrivenChannelAdapter(BROKER_URL, MQTT_CLIENT_ID, TOPIC);
+                new MqttPahoMessageDrivenChannelAdapter(MQTT_CLIENT_ID + "-inbound", mqttClientFactory(), DEFAULT_TOPIC);
 
         adapter.setCompletionTimeout(5000); // 메시지 처리가 5초를 초과하면 타임아웃으로 간주
         adapter.setConverter(new DefaultPahoMessageConverter()); // MQTT 메시지를 Spring Integration 메시지로 변환
         adapter.setQos(1);  // Qos 설정
         adapter.setOutputChannel(mqttInputChannel()); // Spring Integration 채널 설정
         return adapter;
+    }
+
+     @Bean
+     @ServiceActivator(inputChannel = "mqttInputChannel")
+     public MessageHandler inboundMessageHandler() {
+        return message -> {
+            String topic = message.getHeaders().get(MqttHeaders.RECEIVED_TOPIC, String.class);
+            String payload = message.getPayload().toString();
+
+            log.debug("[MQTT] Received from Topic [{}]: {}", topic, payload);
+        };
+     }
+
+    // --- Outbound (Spring -> MQTT: 메시지 발행) ---
+
+    @Bean
+    public MessageChannel mqttOutputChannel() {
+        return new DirectChannel();
+    }
+
+    @Bean
+    @ServiceActivator(inputChannel = "mqttOutboundChannel")
+    public MessageHandler outbound() {
+        // 발행(Publish)를 위한 핸들러
+        MqttPahoMessageHandler messageHandler =
+                new MqttPahoMessageHandler(MQTT_CLIENT_ID + "-outbound", mqttClientFactory());
+        messageHandler.setAsync(true);
+        messageHandler.setDefaultTopic(DEFAULT_TOPIC);
+        return messageHandler;
     }
 }

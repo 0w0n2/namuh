@@ -76,6 +76,10 @@ dependencies {
 
     // == AWS ==
     implementation 'io.awspring.cloud:spring-cloud-aws-starter-s3'
+
+    // Image Processing
+    implementation "com.sksamuel.scrimage:scrimage-core:4.0.32"
+    implementation "com.sksamuel.scrimage:scrimage-webp:4.0.32"
 }
 
 tasks.named('test') {

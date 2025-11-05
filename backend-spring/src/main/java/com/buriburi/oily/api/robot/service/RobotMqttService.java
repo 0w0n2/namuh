@@ -28,14 +28,11 @@ public class RobotMqttService {
     @Transactional
     @ServiceActivator(inputChannel = "mqttInputChannel")
     public void handleMessage(Message<?> message) {
-        String topic = (String) message.getHeaders().get(MqttHeaders.RECEIVED_TOPIC);
+//        String topic = (String) message.getHeaders().get(MqttHeaders.RECEIVED_TOPIC); // topic 확인용
         String payloadStr = String.valueOf(message.getPayload());
 
-        log.info("✅ MQTT Received - topic: {}", topic);
-        log.info("📦 Payload: {}", payloadStr);
-
         try {
-            // 1) JSON 파싱
+            // JSON 파싱
             com.fasterxml.jackson.databind.ObjectMapper om = new com.fasterxml.jackson.databind.ObjectMapper();
             com.fasterxml.jackson.databind.JsonNode json = om.readTree(payloadStr);
 

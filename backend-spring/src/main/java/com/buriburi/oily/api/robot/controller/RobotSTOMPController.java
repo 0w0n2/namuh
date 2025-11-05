@@ -1,8 +1,8 @@
 // RobotWsController.java (기존 RobotController 대체 권장)
 package com.buriburi.oily.api.robot.controller;
 
-import com.buriburi.oily.api.robot.dto.request.RobotStatusRequest;
-import com.buriburi.oily.api.robot.dto.request.RobotStatusMessage;
+import com.buriburi.oily.api.robot.dto.in.RobotStatusRequest;
+import com.buriburi.oily.api.robot.dto.in.RobotStatusMessage;
 import com.buriburi.oily.api.robot.entity.RobotStatus;
 import com.buriburi.oily.api.robot.service.RobotSTOMPService;
 import lombok.RequiredArgsConstructor;

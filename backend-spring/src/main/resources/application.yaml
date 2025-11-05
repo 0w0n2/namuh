@@ -29,3 +29,8 @@ spring:
         format_sql: ${JPA_FORMAT_SQL}
         dialect: ${JPA_DIALECT}
     show-sql: ${JPA_SHOW_SQL}
+
+openvidu:
+  url: ${OPENVIDU_URL}
+  secret: ${OPENVIDU_SECRET}
+  session-prefix: ${OPENVIDU_SESSION_PREFIX}

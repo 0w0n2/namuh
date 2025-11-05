@@ -2,10 +2,10 @@ package com.buriburi.oily.api.robot.service;
 
 import com.buriburi.oily.api.robot.entity.RobotStatus;
 import com.buriburi.oily.api.robot.repository.RobotRepository;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.integration.annotation.ServiceActivator;
-import org.springframework.integration.mqtt.support.MqttHeaders;
 import org.springframework.messaging.Message;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,8 +33,8 @@ public class RobotMqttService {
 
         try {
             // JSON 파싱
-            com.fasterxml.jackson.databind.ObjectMapper om = new com.fasterxml.jackson.databind.ObjectMapper();
-            com.fasterxml.jackson.databind.JsonNode json = om.readTree(payloadStr);
+            ObjectMapper om = new ObjectMapper();
+            JsonNode json = om.readTree(payloadStr);
 
             String command = json.path("command").asText(null);
 

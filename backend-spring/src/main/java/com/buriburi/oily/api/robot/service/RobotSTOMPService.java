@@ -1,6 +1,6 @@
 package com.buriburi.oily.api.robot.service;
 
-import com.buriburi.oily.api.robot.dto.request.RobotStatusMessage;
+import com.buriburi.oily.api.robot.dto.in.RobotStatusMessage;
 import com.buriburi.oily.api.robot.entity.Robot;
 import com.buriburi.oily.api.robot.entity.RobotStatus;
 import com.buriburi.oily.api.robot.repository.RobotRepository;

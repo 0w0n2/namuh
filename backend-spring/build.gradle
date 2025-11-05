@@ -52,6 +52,9 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
     implementation 'org.springframework.boot:spring-boot-starter-cache'
 
+    // == Openvidu (2.31.0) ==
+    implementation 'io.openvidu:openvidu-java-client:2.31.0'
+
     // == WebSocket ==
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
 

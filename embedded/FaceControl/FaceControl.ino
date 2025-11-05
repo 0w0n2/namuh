@@ -1,6 +1,10 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <PubSubClient.h>
+// FastLED가 ESP32에서 기본 RMT 백엔드를 쓰다가 RMT 인터럽트 자원 부족 에러가 날 수 있어
+// I2S 백엔드로 강제 전환합니다. (RMT 충돌 회피)
+#define FASTLED_ESP32_I2S 1
+#define FASTLED_RMT_MAX_CHANNELS 1
 #include <FastLED.h>
 #include <ArduinoJson.h>
 

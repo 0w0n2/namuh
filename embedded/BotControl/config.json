@@ -14,5 +14,8 @@
 	"heart_hold_neutral_s": 1.2,
 	"arm_port": "",
 	"arm_port_left": "/dev/serial/by-path/pci-0000:02:00.0-usb-0:2.1:1.0-port0",
-	"arm_port_right": "/dev/serial/by-path/pci-0000:02:00.0-usb-0:2.2:1.0-port0"
+	"arm_port_right": "/dev/serial/by-path/pci-0000:02:00.0-usb-0:2.2:1.0-port0",
+	"follow_leader": "robot_left",
+	"follow_follower": "robot_right",
+	"follow_time_ms": 160
 }

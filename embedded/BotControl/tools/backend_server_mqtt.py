@@ -26,10 +26,19 @@ except Exception as e:
 class MQTTHub:
 
     def __init__(self) -> None:
-        self.host = os.getenv("robot_MQTT_HOST", "ios.kr")
-        self.port = int(os.getenv("robot_MQTT_PORT", "1883"))
-        self.base = os.getenv("robot_MQTT_BASE", "buriburi")
-        self.qos = int(os.getenv("robot_MQTT_QOS", "0"))
+        # Load config from BotControl/config.json (no getenv)
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        cfg_path = os.path.join(base_dir, "config.json")
+        try:
+            with open(cfg_path, "r", encoding="utf-8") as f:
+                cfg = json.load(f)
+        except Exception:
+            cfg = {}
+
+        self.host = str(cfg.get("mqtt_host", "ios.kr"))
+        self.port = int(cfg.get("mqtt_port", 1883))
+        self.base = str(cfg.get("mqtt_base", "buriburi"))
+        self.qos = int(cfg.get("mqtt_qos", 0))
 
         self.topic_frontend_tx = f"{self.base}/frontend/tx"
         self.topic_frontend_rx = f"{self.base}/frontend/rx"
@@ -39,7 +48,9 @@ class MQTTHub:
         # paho-mqtt 2.0 이상에서는 Callback API v2를 권장함
         try:
             self.client = mqtt.Client(
-                client_id=os.getenv("robot_MQTT_SERVER_ID", "robot-backend"),
+                client_id=str(
+                    cfg.get("mqtt_server_id", f"robot-backend-{os.getpid()}")
+                ),
                 clean_session=True,
                 protocol=getattr(mqtt, "MQTTv311", 4),
                 transport="tcp",
@@ -48,12 +59,21 @@ class MQTTHub:
         except TypeError:
             # 구버전 호환
             self.client = mqtt.Client(
-                client_id=os.getenv("robot_MQTT_SERVER_ID", "robot-backend"),
+                client_id=str(
+                    cfg.get("mqtt_server_id", f"robot-backend-{os.getpid()}")
+                ),
                 clean_session=True,
             )
         self.client.on_connect = self._on_connect
         self.client.on_message = self._on_message
         self.client.on_disconnect = self._on_disconnect
+        # Follow mode state: right arm (leader) -> left arm (follower)
+        # Assumption: user moves robot_right; robot_left mirrors angles.
+        self.follow_active = False
+        self.follow_leader = str(cfg.get("follow_leader", "robot_right"))
+        self.follow_follower = str(cfg.get("follow_follower", "robot_left"))
+        # default time_ms applied when mirroring
+        self.follow_time_ms = int(cfg.get("follow_time_ms", 160))
 
     def start(self) -> None:
         print(
@@ -160,6 +180,41 @@ class MQTTHub:
                         {"type": "error", "error": "missing_command"},
                     )
                     return
+                # Handle backend-only commands: start_follow / end_follow
+                if cmd in ("start_follow", "end_follow"):
+                    if cmd == "start_follow":
+                        self.follow_active = True
+                        # Optional overrides from payload
+                        leader = str(payload.get("leader") or self.follow_leader)
+                        follower = str(payload.get("follower") or self.follow_follower)
+                        tms = int(payload.get("time_ms") or self.follow_time_ms)
+                        self.follow_leader = leader
+                        self.follow_follower = follower
+                        self.follow_time_ms = max(0, tms)
+                        self._safe_pub(
+                            self.topic_frontend_rx,
+                            {
+                                "type": "follow_mode",
+                                "status": "started",
+                                "leader": self.follow_leader,
+                                "follower": self.follow_follower,
+                                "time_ms": self.follow_time_ms,
+                                "who_hop": "backend",
+                            },
+                        )
+                    else:
+                        self.follow_active = False
+                        self._safe_pub(
+                            self.topic_frontend_rx,
+                            {
+                                "type": "follow_mode",
+                                "status": "stopped",
+                                "who_hop": "backend",
+                            },
+                        )
+                    return
+
+                # Normal command passthrough to robots
                 out = dict(payload)
                 out.setdefault("type", "command")
                 out["command"] = cmd
@@ -188,6 +243,28 @@ class MQTTHub:
                 out["who_hop"] = "backend->frontends"
             retain = bool(out.get("type") == "joint_state")
             self._safe_pub(self.topic_frontend_rx, out, retain=retain)
+
+            # Follow mode: mirror leader's joint_state to follower via set_joints
+            try:
+                if (
+                    self.follow_active
+                    and out.get("type") == "joint_state"
+                    and out.get("robot_id") == self.follow_leader
+                    and isinstance(out.get("angles"), list)
+                    and len(out.get("angles")) == 6
+                ):
+                    cmd = {
+                        "type": "command",
+                        "command": "set_joints",
+                        "robot_id": self.follow_follower,
+                        "angles": out.get("angles"),
+                        "time_ms": self.follow_time_ms,
+                        "who": "backend-follow",
+                        "who_hop": "backend->robots",
+                    }
+                    self._safe_pub(self.topic_robot_rx, cmd)
+            except Exception as e:
+                print(f"[mqtt-backend] follow_mode error: {e}")
             return
 
 

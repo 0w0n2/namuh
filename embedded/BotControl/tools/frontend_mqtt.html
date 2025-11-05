@@ -110,6 +110,9 @@
 				<button id="cmdInit">Init Pose</button>
 				<button id="cmdHeart">Make Heart</button>
 				<button id="cmdHug">Make Hug</button>
+				<span style="width: 1px; height: 20px; background: #ddd"></span>
+				<button id="cmdStartFollow">Start Follow</button>
+				<button id="cmdEndFollow">End Follow</button>
 			</div>
 		</div>
 
@@ -455,6 +458,8 @@
 			$("cmdInit").onclick = () => publishFor("all", { type: "command", command: "init_pose", who: "frontend" });
 			$("cmdHeart").onclick = () => publishFor("all", { type: "command", command: "make_heart", who: "frontend" });
 			$("cmdHug").onclick = () => publishFor("all", { type: "command", command: "make_hug", who: "frontend" });
+			$("cmdStartFollow").onclick = () => publish({ type: "command", command: "start_follow", who: "frontend" });
+			$("cmdEndFollow").onclick = () => publish({ type: "command", command: "end_follow", who: "frontend" });
 
 			// 수동 제어 헬퍼
 			globalThis.nudgeLeft = function (id, delta) {

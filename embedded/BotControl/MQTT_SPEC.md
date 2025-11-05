@@ -132,6 +132,40 @@
 }
 ```
 
+### start_follow
+
+- 설명: 팔 미러링 모드 시작. 기본값으로 `robot_left`(리더) 각도를 `robot_right`(팔로워)가 따라갑니다. 이 명령은 백엔드 허브가 처리하며 로봇으로 전달되지 않습니다.
+- 필드: 공통 + 선택
+  - `leader`: 기본 `"robot_left"`
+  - `follower`: 기본 `"robot_right"`
+  - `time_ms`: 미러링에 사용할 이동 시간(ms), 기본 160
+
+예시
+
+```json
+{
+	"type": "command",
+	"command": "start_follow",
+	"leader": "robot_left",
+	"follower": "robot_right",
+	"time_ms": 160
+}
+```
+
+### end_follow
+
+- 설명: 팔 미러링 모드 종료. 이 명령은 백엔드 허브가 처리하며 로봇으로 전달되지 않습니다.
+- 필드: 공통만
+
+예시
+
+```json
+{
+	"type": "command",
+	"command": "end_follow"
+}
+```
+
 ### set_joint
 
 - 필드

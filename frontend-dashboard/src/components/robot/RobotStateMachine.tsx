@@ -21,6 +21,68 @@ const stateConfig: Record<RobotState, { color: string; label: string; emoji: str
   PAPER: { color: 'teal', label: 'Paper', emoji: '✋' },
 }
 
+const stateStyles: Record<string, { 
+  background: string; 
+  border: string; 
+  text: string; 
+  indicator: string 
+}> = {
+  gray: { 
+    background: 'bg-gradient-to-br from-gray-500/20 to-gray-500/5', 
+    border: 'border-gray-500/50', 
+    text: 'text-gray-400',
+    indicator: 'bg-gray-400'
+  },
+  cyan: { 
+    background: 'bg-gradient-to-br from-cyan-500/20 to-cyan-500/5', 
+    border: 'border-cyan-500/50', 
+    text: 'text-cyan-400',
+    indicator: 'bg-cyan-400'
+  },
+  pink: { 
+    background: 'bg-gradient-to-br from-pink-500/20 to-pink-500/5', 
+    border: 'border-pink-500/50', 
+    text: 'text-pink-400',
+    indicator: 'bg-pink-400'
+  },
+  purple: { 
+    background: 'bg-gradient-to-br from-purple-500/20 to-purple-500/5', 
+    border: 'border-purple-500/50', 
+    text: 'text-purple-400',
+    indicator: 'bg-purple-400'
+  },
+  green: { 
+    background: 'bg-gradient-to-br from-green-500/20 to-green-500/5', 
+    border: 'border-green-500/50', 
+    text: 'text-green-400',
+    indicator: 'bg-green-400'
+  },
+  yellow: { 
+    background: 'bg-gradient-to-br from-yellow-500/20 to-yellow-500/5', 
+    border: 'border-yellow-500/50', 
+    text: 'text-yellow-400',
+    indicator: 'bg-yellow-400'
+  },
+  blue: { 
+    background: 'bg-gradient-to-br from-blue-500/20 to-blue-500/5', 
+    border: 'border-blue-500/50', 
+    text: 'text-blue-400',
+    indicator: 'bg-blue-400'
+  },
+  orange: { 
+    background: 'bg-gradient-to-br from-orange-500/20 to-orange-500/5', 
+    border: 'border-orange-500/50', 
+    text: 'text-orange-400',
+    indicator: 'bg-orange-400'
+  },
+  teal: { 
+    background: 'bg-gradient-to-br from-teal-500/20 to-teal-500/5', 
+    border: 'border-teal-500/50', 
+    text: 'text-teal-400',
+    indicator: 'bg-teal-400'
+  },
+}
+
 export default function RobotStateMachine() {
   const [currentState, setCurrentState] = useState<RobotState>('IDLE')
   const [stateHistory, setStateHistory] = useState<StateHistory[]>([
@@ -49,15 +111,16 @@ export default function RobotStateMachine() {
   }, [currentState])
 
   const config = stateConfig[currentState]
+  const styles = stateStyles[config.color]
 
   return (
     <div className="space-y-3">
       {/* 현재 상태 */}
-      <div className={`p-4 bg-gradient-to-br from-${config.color}-500/20 to-${config.color}-500/5 border-2 border-${config.color}-500/50 rounded-lg`}>
+      <div className={`p-4 ${styles.background} border-2 ${styles.border} rounded-lg`}>
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs text-gray-400 font-semibold">CURRENT STATE</span>
           <div className="flex items-center gap-2">
-            <div className={`w-2 h-2 rounded-full bg-${config.color}-400 animate-pulse`} />
+            <div className={`w-2 h-2 rounded-full ${styles.indicator} animate-pulse`} />
             <span className="text-xs text-gray-400">Active</span>
           </div>
         </div>
@@ -65,7 +128,7 @@ export default function RobotStateMachine() {
         <div className="flex items-center gap-3">
           <div className="text-4xl">{config.emoji}</div>
           <div>
-            <div className={`text-2xl font-bold text-${config.color}-400`}>{currentState}</div>
+            <div className={`text-2xl font-bold ${styles.text}`}>{currentState}</div>
             <div className="text-xs text-gray-500">{config.label}</div>
           </div>
         </div>

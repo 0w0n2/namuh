@@ -6,39 +6,83 @@
 		<title>robot MQTT Frontend</title>
 		<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 		<style>
+			:root {
+				--bg: #f5f7fb;
+				--card: #ffffff;
+				--border: #e5e7eb;
+				--text: #111827;
+				--muted: #6b7280;
+				--primary: #2563eb;
+				--primary-600: #1d4ed8;
+				--danger: #dc2626;
+				--success: #059669;
+			}
 			body {
 				font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-				margin: 20px;
+				margin: 0;
+				background: var(--bg);
+				color: var(--text);
 			}
-			h1 {
-				font-size: 20px;
+			/* 기본 박스 모델을 경계 기준으로 계산하여 오버플로우 방지 */
+			*, *::before, *::after { box-sizing: border-box; }
+			/* 컨테이너: 화면 크기에 맞춰 유동, 상한만 두고 가로 스크롤 방지 */
+			.container { max-width: clamp(960px, 92vw, 1400px); width: 100%; margin: 0 auto; padding: 24px; }
+			.header {
+				display: flex; align-items: center; justify-content: space-between;
+				padding: 16px 0 8px;
 			}
+			h1 { font-size: 22px; margin: 0; }
+			.status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); background: #fff; color: var(--muted); }
+			.status-pill.connected { border-color: #a7f3d0; background: #ecfdf5; color: var(--success); }
+			.status-pill.disconnected { border-color: #fecaca; background: #fef2f2; color: var(--danger); }
 			.row {
 				margin: 10px 0;
 			}
-			button {
-				margin-right: 8px;
-				padding: 8px 12px;
-			}
+			button { margin-right: 8px; }
+			.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer; }
+			.btn:hover { background: #f9fafb; }
+			.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+			.btn-primary:hover { background: var(--primary-600); border-color: var(--primary-600); }
+			.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+			.btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+			.btn-ghost:hover { background: #f3f4f6; border-color: #f3f4f6; color: var(--text); }
 			input[type="text"],
 			input[type="number"] {
-				padding: 6px;
+				padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff;
 			}
-			#status {
-				display: inline-block;
-				padding: 4px 8px;
-				border-radius: 6px;
-				background: #eee;
+			#status { font-weight: 600; }
+			.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); padding: 16px; }
+			.card-title { font-weight: 600; margin: 0 0 8px; color: var(--text); }
+			/* Main split: controls (left) | logs (right) */
+			#mainSplit { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
+			/* Robot panels row inside control column */
+			.robot-panels { display: grid; grid-template-columns: repeat(2, minmax(260px, 1fr)); gap: 20px; align-items: start; }
+			.robot-card { min-width: 0; }
+			/* Logs: top send, bottom left/right */
+			#logSendWrap {
+				margin-bottom: 12px;
 			}
-			#log {
+			#logLRWrap {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+				gap: 12px;
+			}
+			.logHeader {
+				display: flex; align-items: center; justify-content: space-between;
+				font-weight: 600; margin-bottom: 6px; color: #444;
+			}
+			.logBox {
 				width: 100%;
-				height: 320px;
+				height: clamp(220px, 28vh, 360px);
 				border: 1px solid #ccc;
 				padding: 8px;
 				overflow: auto;
-				white-space: pre-wrap;
+				white-space: pre-wrap; word-break: break-word;
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 12px;
 				background: #fafafa;
 			}
+			/* 상단 Send 로그는 조금 더 크게 */
+			#logSend.logBox { height: clamp(240px, 32vh, 420px); }
 			.pill {
 				display: inline-block;
 				padding: 2px 8px;
@@ -55,6 +99,27 @@
 				background: #fff2f0;
 				color: #a8071a;
 				border: 1px solid #ffa39e;
+			}
+			.send {
+				background: #fff2f0;
+				color: #a8071a;
+				border: 1px solid #ffa39e;
+			}
+			/* Incoming types */
+			.ack {
+				background: #e6f7ff;
+				color: #0050b3;
+				border: 1px solid #91d5ff;
+			}
+			.progress {
+				background: #fff7e6;
+				color: #874d00;
+				border: 1px solid #ffd591;
+			}
+			.result {
+				background: #f9f0ff;
+				color: #531dab;
+				border: 1px solid #d3adf7;
 			}
 			.config {
 				display: grid;
@@ -81,44 +146,61 @@
 				align-items: center;
 				gap: 8px;
 			}
+
+			/* 반응형: 화면이 좁아지면 로그를 아래로 내리고, 여백/크기를 조정 */
+			@media (max-width: 1280px) {
+				#mainSplit { grid-template-columns: 1fr; }
+				/* 컨트롤-로그 세로 스택 시 여백 약간 증가 */
+				#logSendWrap { margin-top: 12px; }
+			}
+			@media (max-width: 720px) {
+				.container { padding: 16px; }
+				.slider-grid { grid-template-columns: 1fr; }
+			}
 		</style>
 	</head>
 	<body>
-		<h1>robot MQTT Frontend <span id="status">disconnected</span></h1>
+		<div class="container">
+			<div class="header">
+				<h1>robot MQTT Frontend</h1>
+				<span id="status" class="status-pill disconnected">disconnected</span>
+			</div>
 
-		<div class="row config">
+		<div id="mainSplit">
+			<div id="controlCol">
+				<div class="row config card">
 			<div class="label">Broker WS URL</div>
 			<input type="text" id="brokerUrl" value="ws://ios.kr:9001" />
 			<div class="label">Base Topic</div>
 			<input type="text" id="baseTopic" value="buriburi" />
 			<div class="label">Client ID</div>
 			<input type="text" id="clientId" value="frontend-web" />
-		</div>
+				</div>
 
-		<div class="row">
-			<button id="btnConnect">Connect</button>
-			<button id="btnDisconnect">Disconnect</button>
+				<div class="row">
+			<button id="btnConnect" class="btn btn-primary">Connect</button>
+			<button id="btnDisconnect" class="btn">Disconnect</button>
 			<span class="pill" id="role">frontend</span>
-		</div>
+				</div>
 
 		<!-- 공통 Command 패널: 버튼만 있고, 모든 로봇에게 브로드캐스트로 전송 -->
-		<div class="row" style="border: 1px solid #ddd; padding: 12px; border-radius: 8px; margin-top: 12px">
+				<div class="row card" style="margin-top: 12px">
 			<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
-				<strong>Commands (broadcast to both)</strong>
-				<button id="cmdStartTrack">Start Tracking</button>
-				<button id="cmdStopTrack">Stop Tracking</button>
-				<button id="cmdInit">Init Pose</button>
-				<button id="cmdHeart">Make Heart</button>
-				<button id="cmdHug">Make Hug</button>
+				<strong class="card-title">Commands (broadcast to both)</strong>
+				<button id="cmdStartTrack" class="btn">Start Tracking</button>
+				<button id="cmdStopTrack" class="btn">Stop Tracking</button>
+				<button id="cmdInit" class="btn">Init Pose</button>
+				<button id="cmdHeart" class="btn">Make Heart</button>
+				<button id="cmdHug" class="btn">Make Hug</button>
 				<span style="width: 1px; height: 20px; background: #ddd"></span>
-				<button id="cmdStartFollow">Start Follow</button>
-				<button id="cmdEndFollow">End Follow</button>
+				<button id="cmdStartFollow" class="btn">Start Follow</button>
+				<button id="cmdEndFollow" class="btn">End Follow</button>
 			</div>
-		</div>
+				</div>
 
 		<!-- 좌/우 패널: 실시간 각도 + 개별 수동 제어만 제공 -->
-		<div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; margin-top: 12px">
-			<div id="panelLeft" style="border: 1px solid #ddd; padding: 12px; border-radius: 8px">
+				<div class="row robot-panels" style="margin-top: 12px">
+					<div id="panelLeft" class="card robot-card">
 				<h3>Left Robot <span class="pill">robot_left</span></h3>
 				<h4>Live Joint Angles</h4>
 				<div class="row">
@@ -170,33 +252,33 @@
 				<h4>Manual Control</h4>
 				<div class="row">
 					<div>
-						<input type="number" id="l_i1" min="0" max="180" value="90" />
 						<button onclick="nudgeLeft(1,-5)">S1 -5</button>
+						<input type="number" id="l_i1" min="0" max="180" value="90" />
 						<button onclick="nudgeLeft(1,5)">S1 +5</button>
 					</div>
 					<div>
-						<input type="number" id="l_i2" min="0" max="180" value="150" />
 						<button onclick="nudgeLeft(2,-5)">S2 -5</button>
+						<input type="number" id="l_i2" min="0" max="180" value="150" />
 						<button onclick="nudgeLeft(2,5)">S2 +5</button>
 					</div>
 					<div>
-						<input type="number" id="l_i3" min="0" max="180" value="20" />
 						<button onclick="nudgeLeft(3,-5)">S3 -5</button>
+						<input type="number" id="l_i3" min="0" max="180" value="20" />
 						<button onclick="nudgeLeft(3,5)">S3 +5</button>
 					</div>
 					<div>
-						<input type="number" id="l_i4" min="0" max="180" value="20" />
 						<button onclick="nudgeLeft(4,-5)">S4 -5</button>
+						<input type="number" id="l_i4" min="0" max="180" value="20" />
 						<button onclick="nudgeLeft(4,5)">S4 +5</button>
 					</div>
 					<div>
-						<input type="number" id="l_i5" min="0" max="180" value="90" />
 						<button onclick="nudgeLeft(5,-5)">S5 -5</button>
+						<input type="number" id="l_i5" min="0" max="180" value="90" />
 						<button onclick="nudgeLeft(5,5)">S5 +5</button>
 					</div>
 					<div>
-						<input type="number" id="l_i6" min="0" max="180" value="30" />
 						<button onclick="nudgeLeft(6,-5)">S6 -5</button>
+						<input type="number" id="l_i6" min="0" max="180" value="30" />
 						<button onclick="nudgeLeft(6,5)">S6 +5</button>
 					</div>
 					<div style="margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
@@ -204,10 +286,10 @@
 						<label class="label" for="l_set_joints_ms">time_ms</label>
 						<input type="number" id="l_set_joints_ms" min="0" max="10000" value="600" style="width: 100px" />
 					</div>
-				</div>
-			</div>
+					</div>
+					</div>
 
-			<div id="panelRight" style="border: 1px solid #ddd; padding: 12px; border-radius: 8px">
+					<div id="panelRight" class="card robot-card">
 				<h3>Right Robot <span class="pill">robot_right</span></h3>
 				<h4>Live Joint Angles</h4>
 				<div class="row">
@@ -259,33 +341,33 @@
 				<h4>Manual Control</h4>
 				<div class="row">
 					<div>
-						<input type="number" id="r_i1" min="0" max="180" value="90" />
 						<button onclick="nudgeRight(1,-5)">S1 -5</button>
+						<input type="number" id="r_i1" min="0" max="180" value="90" />
 						<button onclick="nudgeRight(1,5)">S1 +5</button>
 					</div>
 					<div>
-						<input type="number" id="r_i2" min="0" max="180" value="150" />
 						<button onclick="nudgeRight(2,-5)">S2 -5</button>
+						<input type="number" id="r_i2" min="0" max="180" value="150" />
 						<button onclick="nudgeRight(2,5)">S2 +5</button>
 					</div>
 					<div>
-						<input type="number" id="r_i3" min="0" max="180" value="20" />
 						<button onclick="nudgeRight(3,-5)">S3 -5</button>
+						<input type="number" id="r_i3" min="0" max="180" value="20" />
 						<button onclick="nudgeRight(3,5)">S3 +5</button>
 					</div>
 					<div>
-						<input type="number" id="r_i4" min="0" max="180" value="20" />
 						<button onclick="nudgeRight(4,-5)">S4 -5</button>
+						<input type="number" id="r_i4" min="0" max="180" value="20" />
 						<button onclick="nudgeRight(4,5)">S4 +5</button>
 					</div>
 					<div>
-						<input type="number" id="r_i5" min="0" max="180" value="90" />
 						<button onclick="nudgeRight(5,-5)">S5 -5</button>
+						<input type="number" id="r_i5" min="0" max="180" value="90" />
 						<button onclick="nudgeRight(5,5)">S5 +5</button>
 					</div>
 					<div>
-						<input type="number" id="r_i6" min="0" max="180" value="30" />
 						<button onclick="nudgeRight(6,-5)">S6 -5</button>
+						<input type="number" id="r_i6" min="0" max="180" value="30" />
 						<button onclick="nudgeRight(6,5)">S6 +5</button>
 					</div>
 					<div style="margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
@@ -294,17 +376,49 @@
 						<input type="number" id="r_set_joints_ms" min="0" max="10000" value="600" style="width: 100px" />
 					</div>
 				</div>
-			</div>
-		</div>
+				</div>
+					</div>
+			</div><!-- /controlCol -->
+			<div id="logCol">
 
 		<div class="row" style="margin-top: 16px">
-			<div id="log"></div>
+			<div id="logSendWrap" class="card">
+				<div class="logHeader">
+					<span>Send (frontend)</span>
+					<button class="btn btn-ghost" id="btnClearSend">Clear</button>
+				</div>
+				<div id="logSend" class="logBox"></div>
+			</div>
+			<div id="logLRWrap">
+				<div class="card">
+					<div class="logHeader">
+						<span>Left (robot_left)</span>
+						<button class="btn btn-ghost" id="btnClearLeft">Clear</button>
+					</div>
+					<div id="logLeft" class="logBox"></div>
+				</div>
+				<div class="card">
+					<div class="logHeader">
+						<span>Right (robot_right)</span>
+						<button class="btn btn-ghost" id="btnClearRight">Clear</button>
+					</div>
+					<div id="logRight" class="logBox"></div>
+				</div>
+			</div>
+			</div><!-- /logCol -->
+		</div><!-- /mainSplit -->
+
+		<footer class="row" style="color: var(--muted); font-size: 12px; text-align: center; padding: 16px 0 24px;">
+			MQTT over WebSocket required for browsers • Base topic is configurable • Logs auto-scroll
+		</footer>
 		</div>
 
 		<script>
 			const $ = (id) => document.getElementById(id);
 			const statusEl = $("status");
-			const logEl = $("log");
+			const logLeftEl = $("logLeft");
+			const logSendEl = $("logSend");
+			const logRightEl = $("logRight");
 			// 듀얼 패널로 표기
 
 			let client = null;
@@ -320,23 +434,42 @@
 
 			function setStatus(text) {
 				statusEl.textContent = text;
+				statusEl.classList.remove("connected", "disconnected");
+				statusEl.classList.add(text === "connected" ? "connected" : "disconnected");
 			}
 
-			function log(msg, ok = true) {
+			function appendLog(targetEl, msg, ok, asClass) {
+				if (ok === undefined) ok = true;
 				const t = new Date().toISOString();
 				const line = `[${t}] ${msg}`;
 				const div = document.createElement("div");
 				div.textContent = line;
-				div.className = ok ? "ok" : "err";
-				logEl.appendChild(div);
-				logEl.scrollTop = logEl.scrollHeight;
+				let cls = "ok";
+				if (asClass) {
+					cls = asClass;
+				} else if (!ok) {
+					cls = "err";
+				}
+				div.className = cls;
+				targetEl.appendChild(div);
+				targetEl.scrollTop = targetEl.scrollHeight;
 			}
+			function logSend(msg, ok, asClass) { appendLog(logSendEl, msg, ok, asClass); }
+			function logLeft(msg, ok, asClass) { appendLog(logLeftEl, msg, ok, asClass); }
+			function logRight(msg, ok, asClass) { appendLog(logRightEl, msg, ok, asClass); }
+
+			// Clear buttons
+			$("btnClearSend").onclick = () => (logSendEl.innerHTML = "");
+			$("btnClearLeft").onclick = () => (logLeftEl.innerHTML = "");
+			$("btnClearRight").onclick = () => (logRightEl.innerHTML = "");
 
 			function resolveTopics() {
 				const base = $("baseTopic").value.trim() || "robot";
-				// robot app listens on `${base}/robot/rx` and publishes to `${base}/robot/tx`
-				topics.tx = `${base}/robot/rx`; // publish commands here
-				topics.rx = `${base}/robot/tx`; // subscribe to results/telemetry here
+				// Direct to robot channels (no backend).
+				// Frontend -> Robots
+				topics.tx = `${base}/robot/rx`;
+				// Robots -> Frontend
+				topics.rx = `${base}/robot/tx`;
 			}
 
 			function connect() {
@@ -347,15 +480,15 @@
 				try {
 					client = mqtt.connect(url, { clientId, keepalive: 30, reconnectPeriod: 2000 });
 				} catch (e) {
-					log("mqtt connect error: " + e.message, false);
+					logSend("mqtt connect error: " + e.message, false);
 					return;
 				}
 				client.on("connect", () => {
 					setStatus("connected");
-					log(`connected to ${url} as ${clientId}`);
+					logSend(`connected to ${url} as ${clientId}`);
 					client.subscribe(topics.rx, (err) => {
-						if (err) log("subscribe error: " + err.message, false);
-						else log("subscribed: " + topics.rx);
+						if (err) logSend("subscribe error: " + err.message, false);
+						else logSend("subscribed: " + topics.rx);
 					});
 					// hello 전송
 					publish({ type: "hello", agent: "frontend" });
@@ -363,7 +496,15 @@
 				client.on("message", (topic, payload) => {
 					try {
 						const data = JSON.parse(payload.toString());
-						log(`recv ${topic}: ${JSON.stringify(data)}`);
+						let cls;
+						if (data && data.type === "ack") cls = "ack";
+						else if (data && data.type === "progress") cls = "progress";
+						else if (data && data.type === "result") cls = "result";
+						const msgStr = `recv ${topic}: ${JSON.stringify(data)}`;
+						const rid = data && data.robot_id;
+						if (rid === "robot_left") logLeft(msgStr, true, cls);
+						else if (rid === "robot_right") logRight(msgStr, true, cls);
+						else logSend(msgStr, true, cls);
 						if (topic === topics.rx && data && data.type === "joint_state" && Array.isArray(data.angles)) {
 							const rid = data.robot_id || "unknown";
 							latestAngles.set(rid, data.angles);
@@ -400,16 +541,16 @@
 							}
 						}
 					} catch (e) {
-						log("recv non-json: " + payload, false);
+						logSend("recv non-json: " + payload, false);
 					}
 				});
 				client.on("error", (err) => {
-					log("mqtt error: " + err.message, false);
+					logSend("mqtt error: " + err.message, false);
 				});
-				client.on("reconnect", () => log("reconnecting..."));
+				client.on("reconnect", () => logSend("reconnecting..."));
 				client.on("close", () => {
 					setStatus("disconnected");
-					log("disconnected");
+					logSend("disconnected");
 				});
 			}
 
@@ -418,22 +559,25 @@
 				try {
 					client.end(true);
 				} catch (e) {
-					log("disconnect error: " + e.message, false);
+					logSend("disconnect error: " + e.message, false);
 				}
 				client = null;
 				setStatus("disconnected");
-				log("disconnected by user");
+				logSend("disconnected by user");
 			}
 
 			function publish(obj) {
 				if (!client) {
-					log("mqtt not connected", false);
+					logSend("mqtt not connected", false);
 					return;
 				}
 				try {
-					client.publish(topics.tx, JSON.stringify(obj));
+					const payload = JSON.stringify(obj);
+					client.publish(topics.tx, payload);
+					// 로그에 프론트엔드에서 보낸 메시지도 표시 (빨간색)
+					logSend(`send ${topics.tx}: ${payload}` , true, "send");
 				} catch (e) {
-					log("publish error: " + e.message, false);
+					logSend("publish error: " + e.message, false);
 				}
 			}
 
@@ -447,7 +591,7 @@
 
 			function sendCommand(command) {
 				publish({ type: "command", command, who: "frontend" });
-				log("send command: " + command);
+				logSend("send command: " + command, true, "send");
 			}
 
 			$("btnConnect").onclick = connect;
@@ -458,7 +602,19 @@
 			$("cmdInit").onclick = () => publishFor("all", { type: "command", command: "init_pose", who: "frontend" });
 			$("cmdHeart").onclick = () => publishFor("all", { type: "command", command: "make_heart", who: "frontend" });
 			$("cmdHug").onclick = () => publishFor("all", { type: "command", command: "make_hug", who: "frontend" });
-			$("cmdStartFollow").onclick = () => publish({ type: "command", command: "start_follow", who: "frontend" });
+			$("cmdStartFollow").onclick = () => {
+				// 명시적으로 리더/팔로워를 전달하여 환경 설정 불일치에도 안정 동작
+				const tRaw = document.getElementById("r_set_joint_ms")?.value;
+				const time_ms = Math.max(0, Number.parseInt(tRaw, 10) || 160);
+				publish({
+					type: "command",
+					command: "start_follow",
+					leader: "robot_left",
+					follower: "robot_right",
+					time_ms,
+					who: "frontend",
+				});
+			};
 			$("cmdEndFollow").onclick = () => publish({ type: "command", command: "end_follow", who: "frontend" });
 
 			// 수동 제어 헬퍼
@@ -494,11 +650,11 @@
 
 			function sendCommandLeft(command) {
 				publishFor("robot_left", { type: "command", command, who: "frontend" });
-				log("send command (left): " + command);
+				logSend("send command (left): " + command, true, "send");
 			}
 			function sendCommandRight(command) {
 				publishFor("robot_right", { type: "command", command, who: "frontend" });
-				log("send command (right): " + command);
+				logSend("send command (right): " + command, true, "send");
 			}
 
 			// 슬라이더 이벤트 바인딩

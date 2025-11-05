@@ -62,8 +62,8 @@ class RobotAppMQTT:
         self.mqtt_base = cfg.get("mqtt_base", "robot")
         self.mqtt_qos = int(cfg.get("mqtt_qos", 0))
 
-        # 다중 로봇 구분용 ID: CLI 인자 우선, 미제공 시 기본값 'robot_left'
-        self.robot_id = robot_id_override or "robot_left"
+        # 다중 로봇 구분용 ID: CLI 인자 우선, 미제공 시 config.json의 robot_id 사용, 없으면 'robot_left'
+        self.robot_id = robot_id_override or str(cfg.get("robot_id") or "robot_left")
 
         # Arm 시리얼 포트(by-path 권장): which_arm/robot_id에 맞춰 좌/우 우선, 없으면 공통 포트 사용
         # 예: /dev/serial/by-path/pci-0000:03:00.0-usb-0:1.2:1.0-port0
@@ -86,6 +86,15 @@ class RobotAppMQTT:
                 cfg.get("camera_index_right", cfg.get("camera_index", 0))
             )
         update_interval_ms = int(cfg.get("update_interval_ms", 200))
+
+        # Follow mode defaults (enable peer-to-peer follow without backend)
+        self._follow_default_leader = str(cfg.get("follow_leader", "robot_left"))
+        self._follow_default_follower = str(cfg.get("follow_follower", "robot_right"))
+        self._follow_default_time_ms = int(cfg.get("follow_time_ms", 160))
+        # Runtime follow state
+        self._follow_active = False
+        self._follow_leader: Optional[str] = None
+        self._follow_time_ms = self._follow_default_time_ms
 
         # 로봇팔 및 컨트롤러 초기화
         self.arm = None
@@ -193,6 +202,11 @@ class RobotAppMQTT:
     ):
         self.log.info("mqtt connected rc=%s", rc)
         client.subscribe(self.topic_robot_rx, qos=self.mqtt_qos)
+        # subscribe telemetry channel to receive leader joint_state when in follow mode (no-backend scenario)
+        try:
+            client.subscribe(self.topic_robot_tx, qos=self.mqtt_qos)
+        except Exception:
+            pass
         # hello + capabilities 전송
         capabilities = []
         if self.face_tracking is not None:
@@ -233,12 +247,37 @@ class RobotAppMQTT:
             return
         self.log.info("mqtt recv on %s: %s", msg.topic, data)
 
+        # 토픽 분기: 명령(rx) vs 텔레메트리(tx)
+        if msg.topic == self.topic_robot_tx:
+            # Handle leader telemetry for local follow mode
+            try:
+                if (
+                    self._follow_active
+                    and data.get("type") == "joint_state"
+                    and isinstance(data.get("angles"), list)
+                    and len(data.get("angles")) == 6
+                    and data.get("robot_id") == self._follow_leader
+                    and self.actions is not None
+                ):
+                    angles = data.get("angles")
+                    t = int(self._follow_time_ms)
+                    # move this robot to mirror leader
+                    try:
+                        self._last_manual_ts = time.time()
+                    except Exception:
+                        pass
+                    self.actions.set_joints(angles, t)
+            except Exception as e:
+                self.log.warning("follow mirror error: %s", e)
+            return
+
+        # 이하: 명령 처리 (robot_rx)
         # 다중 로봇: robot_id가 지정되어 있고, 내 로봇이 아니면 무시 (broadcast: 'all' 허용)
         rid = data.get("robot_id")
         if rid not in (None, "", self.robot_id, "all"):
             return
 
-        # 명령만 수락 (WS 로직과 동일)
+        # 명령만 수락
         msg_type = data.get("type")
         if msg_type is not None and msg_type != "command":
             if msg_type == "error":
@@ -261,6 +300,8 @@ class RobotAppMQTT:
             "set_joint",
             "set_joints",
             "nudge_joint",
+            "start_follow",
+            "end_follow",
         }
         if cmd not in valid:
             self._send(
@@ -305,6 +346,12 @@ class RobotAppMQTT:
             return
         if cmd == "nudge_joint":
             self._cmd_nudge_joint("nudge_joint", data)
+            return
+        if cmd == "start_follow":
+            self._cmd_start_follow(data)
+            return
+        if cmd == "end_follow":
+            self._cmd_end_follow()
             return
         self._send(
             {
@@ -577,6 +624,69 @@ class RobotAppMQTT:
                 "command": cmd,
                 "status": ("ok" if outcome == "ok" else "error"),
                 "outcome": outcome,
+            }
+        )
+
+    # ---- Local follow mode (no-backend) ----
+    def _cmd_start_follow(self, data: Dict[str, Any]):
+        # Determine roles and time
+        leader = str(data.get("leader") or self._follow_default_leader)
+        follower = str(data.get("follower") or self._follow_default_follower)
+        t = int(data.get("time_ms") or self._follow_default_time_ms)
+        # Only the follower robot activates mirroring
+        if self.robot_id != follower:
+            self.log.info(
+                "start_follow ignored: not follower | me=%s follower=%s",
+                self.robot_id,
+                follower,
+            )
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": "start_follow",
+                    "status": "ignored",
+                    "outcome": "not_follower",
+                }
+            )
+            return
+        self._follow_active = True
+        self._follow_leader = leader
+        self._follow_time_ms = max(0, t)
+        self.log.info("start_follow | leader=%s follower=%s t=%s", leader, follower, t)
+        self._send(
+            {
+                "type": "result",
+                "ts": now_iso(),
+                "command": "start_follow",
+                "status": "started",
+                "outcome": {
+                    "leader": leader,
+                    "follower": follower,
+                    "time_ms": self._follow_time_ms,
+                },
+            }
+        )
+
+    def _cmd_end_follow(self):
+        if not self._follow_active:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": "end_follow",
+                    "status": "not_running",
+                }
+            )
+            return
+        self._follow_active = False
+        self._follow_leader = None
+        self._send(
+            {
+                "type": "result",
+                "ts": now_iso(),
+                "command": "end_follow",
+                "status": "stopped",
             }
         )
 

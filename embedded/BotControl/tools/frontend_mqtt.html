@@ -26,7 +26,7 @@
 			/* 기본 박스 모델을 경계 기준으로 계산하여 오버플로우 방지 */
 			*, *::before, *::after { box-sizing: border-box; }
 			/* 컨테이너: 화면 크기에 맞춰 유동, 상한만 두고 가로 스크롤 방지 */
-			.container { max-width: clamp(960px, 92vw, 1400px); width: 100%; margin: 0 auto; padding: 24px; }
+			.container { max-width: clamp(1200px, 98vw, 1800px); width: 100%; margin: 0 auto; padding: 16px; }
 			.header {
 				display: flex; align-items: center; justify-content: space-between;
 				padding: 16px 0 8px;
@@ -54,7 +54,7 @@
 			.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); padding: 16px; }
 			.card-title { font-weight: 600; margin: 0 0 8px; color: var(--text); }
 			/* Main split: controls (left) | logs (right) */
-			#mainSplit { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
+			#mainSplit { display: grid; grid-template-columns: 1.85fr 1fr; gap: 12px; align-items: start; }
 			/* Robot panels row inside control column */
 			.robot-panels { display: grid; grid-template-columns: repeat(2, minmax(260px, 1fr)); gap: 20px; align-items: start; }
 			.robot-card { min-width: 0; }
@@ -62,18 +62,24 @@
 			#logSendWrap {
 				margin-bottom: 12px;
 			}
-			#logLRWrap {
+			/* 로그 레이아웃: 한 줄에 가로로 길게, 공간이 부족하면 가로 스크롤 */
+			#logRow {
 				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+				grid-auto-flow: column;
+				grid-auto-columns: minmax(420px, 1fr);
 				gap: 12px;
+				align-items: start;
+				overflow-x: auto;
+				padding-bottom: 2px;
 			}
+			#logLRWrap { display: contents; }
 			.logHeader {
 				display: flex; align-items: center; justify-content: space-between;
 				font-weight: 600; margin-bottom: 6px; color: #444;
 			}
 			.logBox {
 				width: 100%;
-				height: clamp(220px, 28vh, 360px);
+				height: clamp(260px, 32vh, 460px);
 				border: 1px solid #ccc;
 				padding: 8px;
 				overflow: auto;
@@ -82,7 +88,7 @@
 				background: #fafafa;
 			}
 			/* 상단 Send 로그는 조금 더 크게 */
-			#logSend.logBox { height: clamp(240px, 32vh, 420px); }
+			#logSend.logBox { height: clamp(300px, 36vh, 520px); }
 			.pill {
 				display: inline-block;
 				padding: 2px 8px;
@@ -381,7 +387,7 @@
 			</div><!-- /controlCol -->
 			<div id="logCol">
 
-		<div class="row" style="margin-top: 16px">
+		<div id="logRow" class="row" style="margin-top: 16px">
 			<div id="logSendWrap" class="card">
 				<div class="logHeader">
 					<span>Send (frontend)</span>

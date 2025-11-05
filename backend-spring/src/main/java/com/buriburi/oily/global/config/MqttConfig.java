@@ -20,7 +20,7 @@ public class MqttConfig {
 
     private static final String MQTT_CLIENT_ID = MqttAsyncClient.generateClientId(); // 클라이언트 고유식볋자
 
-    @Value("${spring.mqtt.broken-url}")
+    @Value("${spring.mqtt.broker-url}")
     private String BROKER_URL; // 브로커 주소
 
     @Value("${spring.mqtt.topic}")
@@ -50,24 +50,5 @@ public class MqttConfig {
         adapter.setQos(1);  // Qos 설정
         adapter.setOutputChannel(mqttInputChannel()); // Spring Integration 채널 설정
         return adapter;
-    }
-
-    @Bean
-    @ServiceActivator(inputChannel = "mqttInputChannel")
-    public MessageHandler messageHandler() {
-        // MQTT 클라이언트에 의해 수신된 페이로드는
-        // Broker -> inbound ➤ mqttInputChannel ➤ MessageHandler
-        // 순으로 이동되어 MessageHandle에서 메시지를 확인할 수 있음.
-
-        return new MessageHandler() {
-
-            @Override
-            public void handleMessage(Message<?> message) throws MessagingException {
-                // TODO Auto-generated method stub
-                System.out.println(message.getHeaders());
-                System.out.println("Topic: " + message.getHeaders().get(MqttHeaders.RECEIVED_TOPIC));
-                System.out.println("Payload: " + message.getPayload());
-            }
-        };
     }
 }

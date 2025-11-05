@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import UserDeleteButton from '../../components/user/UserDeleteButton'
 import UserDeleteModal from '../../components/user/UserDeleteModal'
+import FootNavbar from '../../components/footernavbar/FootNavbar'
 
 export default function MyPage() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
@@ -19,22 +20,19 @@ export default function MyPage() {
         </button>
         <h1 className="text-2xl font-bold">마이페이지</h1>
       </header>
-      <main className="flex-1 flex flex-col justify-between px-4 pb-4">
-        {/* 구글 연동 완료 박스 + 닉네임 */}
-        <div className="flex flex-col space-y-3">
-          {/* 구글 연동 완료 박스 */}
-          <div className="flex w-full space-x-2 justify-center items-center bg-white rounded-2xl p-4 border border-gray-300">
-            <img src="/icons/GoogleIcon.png" alt="GoogleIcon" className="w-5 h-5" />
-            <p>구글 연동 완료</p>
-          </div>
-
-          {/* 닉네임 */}
-          <div className="flex flex-col space-y-2 py-4">
-            <p className="pl-2 text-left text-md font-bold">닉네임</p>
-            <input type="text" className="w-full p-4 border border-gray-300 rounded-2xl bg-white" />
-          </div>
-          <UserDeleteButton onClick={() => setIsDeleteOpen(true)} />
+      <main className="flex flex-col justify-between px-4 pb-4 gap-3">
+        {/* 구글 연동 완료 박스 */}
+        <div className="flex w-full space-x-2 justify-center items-center bg-white rounded-2xl p-4 border border-gray-300">
+          <img src="/icons/GoogleIcon.png" alt="GoogleIcon" className="w-5 h-5" />
+          <p>구글 연동 완료</p>
         </div>
+
+        {/* 닉네임 */}
+        <div className="flex flex-col space-y-2 py-4">
+          <p className="pl-2 text-left text-md font-bold">닉네임</p>
+          <input type="text" className="w-full p-4 border border-gray-300 rounded-2xl bg-white" />
+        </div>
+        <UserDeleteButton onClick={() => setIsDeleteOpen(true)} />
 
         {/* 저장하기 버튼 */}
         <button
@@ -44,6 +42,7 @@ export default function MyPage() {
         </button>
       </main>
       <UserDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} />
+      <FootNavbar />
     </div>
   )
 }

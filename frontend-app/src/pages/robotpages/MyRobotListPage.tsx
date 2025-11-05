@@ -1,5 +1,6 @@
 import MyRobotAddButton from '../../components/robot/MyRobotAddButton'
 import MyRobotButton from '../../components/HomePage/MyRobotButton'
+import FootNavbar from '../../components/footernavbar/FootNavbar'
 
 export default function MyRobotListPage() {
   return (
@@ -16,6 +17,7 @@ export default function MyRobotListPage() {
         <MyRobotAddButton />
         <MyRobotButton />
       </main>
+      <FootNavbar />
     </div>
   )
 }

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 export default function MyRobotAddButton() {
   const navigate = useNavigate()
   const handleMyRobotAddClick = () => {
-    navigate('/robot/wifi')
+    navigate('/robot/finding')
   }
   return (
     <button

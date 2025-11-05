@@ -1,4 +1,3 @@
-
 export default function BrandLogo() {
   return (
     <div className="px-4 flex flex-col items-center select-none [-webkit-touch-callout:none]">

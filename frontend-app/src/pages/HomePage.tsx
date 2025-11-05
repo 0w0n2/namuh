@@ -3,21 +3,10 @@ import MyRobotButton from '../components/HomePage/MyRobotButton'
 import DiaryButton from '../components/HomePage/DiaryButton'
 import VideoButton from '../components/HomePage/VideoButton'
 import MyPageButton from '../components/HomePage/MyPageButton'
+import FootNavbar from '../components/footernavbar/FootNavbar'
 
 export default function HomePage() {
   const navigate = useNavigate()
-  // const handleRobotClick = () => {
-  //   navigate('/robot')
-  // }
-  // const handleDiaryClick = () => {
-  //   navigate('/diary')
-  // }
-  // const handleVideoClick = () => {
-  //   navigate('/video')
-  // }
-  const handleMyPageClick = () => {
-    navigate('/my-page')
-  }
   const handleMyRobotListClick = () => {
     navigate('/robot/list')
   }
@@ -32,7 +21,7 @@ export default function HomePage() {
         {/* 나의 휴머노이드 목록 버튼 */}
         <MyRobotButton />
         <button
-          className="text-white text-right w-full text-sm select-none [-webkit-touch-callout:none]"
+          className="text-white text-right w-full text-sm select-none"
           onClick={handleMyRobotListClick}>로봇 목록 <span>&gt;</span></button>
       </div>
       {/* 일기/영상/마이페이지 Button */}
@@ -48,6 +37,7 @@ export default function HomePage() {
           <MyPageButton />
         </div>
       </div>
+      <FootNavbar />
     </section>
   )
 }

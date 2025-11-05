@@ -40,3 +40,15 @@ body {
     background-color: #1a1a1a;
   }
 }
+
+/* Global scrollbar hide (keeps scrolling functionality) */
+/* Chrome, Safari, Opera */
+/* Hide Scrollbar */
+*::-webkit-scrollbar {
+  display: none;
+}
+/* Firefox */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none; /* IE and old Edge */
+}

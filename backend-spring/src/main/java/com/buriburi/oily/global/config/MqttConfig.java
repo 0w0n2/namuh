@@ -95,16 +95,16 @@ public class MqttConfig {
         return adapter;
     }
 
-     @Bean
-     @ServiceActivator(inputChannel = "mqttInputChannel")
-     public MessageHandler inboundMessageHandler() {
+    @Bean
+    @ServiceActivator(inputChannel = "mqttInputChannel")
+    public MessageHandler inboundMessageHandler() {
         return message -> {
             String topic = message.getHeaders().get(MqttHeaders.RECEIVED_TOPIC, String.class);
             String payload = message.getPayload().toString();
 
             log.debug("[MQTT] Received from Topic [{}]: {}", topic, payload);
         };
-     }
+    }
 
     // --- Outbound (Spring -> MQTT: 메시지 발행) ---
 

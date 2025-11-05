@@ -1,10 +1,9 @@
 {
-	"mqtt_host": "192.168.91.1",
+	"mqtt_host": "ios.kr",
 	"mqtt_port": 1883,
 	"mqtt_base": "buriburi",
 	"mqtt_qos": 0,
 	"robot_id": "robot_left",
-	"ws_url": "ws://127.0.0.1:8765/ws",
 	"camera_index": 0,
 	"camera_index_left": 0,
 	"camera_index_right": 2,

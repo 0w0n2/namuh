@@ -2,7 +2,7 @@ import json
 import os
 import sys
 import time
-from typing import Any
+from typing import Any, Optional
 
 try:
     import paho.mqtt.client as mqtt  # type: ignore
@@ -26,7 +26,7 @@ except Exception as e:
 class MQTTHub:
 
     def __init__(self) -> None:
-        self.host = os.getenv("robot_MQTT_HOST", "192.168.91.1")
+        self.host = os.getenv("robot_MQTT_HOST", "ios.kr")
         self.port = int(os.getenv("robot_MQTT_PORT", "1883"))
         self.base = os.getenv("robot_MQTT_BASE", "buriburi")
         self.qos = int(os.getenv("robot_MQTT_QOS", "0"))
@@ -76,7 +76,7 @@ class MQTTHub:
         userdata: Any,
         flags: dict,
         rc: int,
-        properties: Any | None = None,
+        properties: Optional[Any] = None,
     ):
         print(f"[mqtt-backend] connected rc={rc}")
         # 수신 스트림 구독
@@ -87,7 +87,11 @@ class MQTTHub:
         )
 
     def _on_disconnect(
-        self, client: mqtt.Client, userdata: Any, rc: int, properties: Any | None = None
+        self,
+        client: mqtt.Client,
+        userdata: Any,
+        rc: int,
+        properties: Optional[Any] = None,
     ):
         print(f"[mqtt-backend] disconnected rc={rc}")
 
@@ -98,7 +102,7 @@ class MQTTHub:
         except Exception as e:
             print(f"[mqtt-backend] publish error to {topic}: {e}")
 
-    def _parse(self, raw: bytes) -> dict | None:
+    def _parse(self, raw: bytes) -> Optional[dict]:
         try:
             return json.loads(raw.decode("utf-8"))
         except Exception:

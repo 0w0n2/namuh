@@ -9,6 +9,6 @@ public final class BaseConstants {
     private BaseConstants() {
     }
 
-    public static final ZoneId ZONE_ID = ZoneId.of("Asia/seoul");
+    public static final ZoneId ZONE_ID = ZoneId.of("Asia/Seoul");
 
 }

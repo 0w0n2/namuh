@@ -25,6 +25,7 @@ public enum BaseResponseStatus {
      * 5XX: Server Error(서버 에러)
      */
     INTERNAL_SERVER_ERROR(HttpStatus.CONFLICT, false, 500, "서버에서 예기치 않은 오류가 발생했습니다."),
+    OPENVIDU_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, false, 500, "OpenVidu 서버에서 예기치 않은 오류가 발생했습니다."),
     DATABASE_CONSTRAINT_VIOLATION(HttpStatus.CONFLICT, false, 509, "데이터베이스 제약 조건을 위반했습니다."
             + "(유니크 키 중복, 외래 키 위반, NOT NULL 위반 등에서 발생합니다.)"),
 
@@ -32,8 +33,14 @@ public enum BaseResponseStatus {
      * General Exceptions
      * -1500
      */
-    INVALID_INPUT_VALUES(HttpStatus.BAD_REQUEST, false, -1502, "입력 데이터가 올바르지 않습니다.");
+    INVALID_INPUT_VALUES(HttpStatus.BAD_REQUEST, false, -1502, "입력 데이터가 올바르지 않습니다."),
 
+    /**
+     * OpenVidu(WebRTC) Exceptions
+     * -1600
+     */
+    OPENVIDU_TOKEN_NOT_FOUND(HttpStatus.BAD_REQUEST, false, -1600, "세션 접근 권한이 없습니다."),
+    OPENVIDU_SESSION_NOT_FOUND(HttpStatus.NOT_FOUND, false, -1604, "존재하지 않는 세션입니다.");
 
     private final HttpStatusCode httpStatusCode;
     private final boolean isSuccess;

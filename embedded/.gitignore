@@ -1,3 +1,4 @@
 /catkin_ws
 /Dofbot
 /dofbot_ws
+*.pyc

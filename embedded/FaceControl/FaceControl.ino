@@ -31,6 +31,10 @@
 #define LED_BRIGHTNESS 10
 #endif
 
+#ifndef FPS
+#define FPS 30  // 안정적 표현을 위해 기본 30fps 권장
+#endif
+
 #define NUM_LEDS (MATRIX_W * MATRIX_H)
 CRGB leds[NUM_LEDS];
 CRGB *getLedsPtr() { return leds; }
@@ -126,6 +130,10 @@ void setup() {
   delay(100);
   FastLED.addLeds<LED_CHIPSET, LED_PIN, LED_COLOR_ORDER>(leds, NUM_LEDS).setCorrection(TypicalLEDStrip);
   FastLED.setBrightness(LED_BRIGHTNESS);
+  // WS2812B 저밝기에서 보이는 반짝임(시간적 디더링)을 줄이기 위해 디더링 비활성화
+  FastLED.setDither(false);
+  // 과도한 갱신으로 인한 잔상/깜빡임 방지를 위해 최대 리프레시 제한(Hz)
+  FastLED.setMaxRefreshRate(100);
   clearAll(); FastLED.show();
 
   connectWiFi();
@@ -144,7 +152,7 @@ void loop() {
   // 애니메이션 렌더링
   renderExpression(gExpr, gFrame++);
   FastLED.show();
-  FastLED.delay(1000 / 45); // ~45 FPS
+  FastLED.delay(1000 / FPS);
 
   // 연결 상태 경고: 오래 끊겨 있으면 에러 표정으로 전환
   static uint32_t lastCheck = 0;

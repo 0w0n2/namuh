@@ -166,3 +166,54 @@ class S3FileExistsException(BaseException):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             error_code=-5506,
         )
+
+
+"""
+MQTT Exceptions
+-6500
+"""
+
+
+class MQTTServiceException(BaseException):
+    def __init__(self, message: str = "MQTT 서비스에 오류가 발생했습니다."):
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            error_code=-6501,
+        )
+
+
+class MQTTConnectionException(BaseException):
+    def __init__(self, message: str = "MQTT 연결에 실패했습니다."):
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            error_code=-6502,
+        )
+
+
+class MQTTSubscriptionException(BaseException):
+    def __init__(self, message: str = "MQTT 토픽 구독에 실패했습니다."):
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            error_code=-6503,
+        )
+
+
+class MQTTUnsubscriptionException(BaseException):
+    def __init__(self, message: str = "MQTT 토픽 구독 해제에 실패했습니다."):
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            error_code=-6504,
+        )
+
+
+class MQTTPublishException(BaseException):
+    def __init__(self, message: str = "MQTT 메시지 발행에 실패했습니다."):
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            error_code=-6505,
+        )

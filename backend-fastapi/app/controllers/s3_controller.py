@@ -14,7 +14,7 @@ def s3_controller(
     router = APIRouter(prefix="/s3", tags=["S3"])
 
     @router.post(
-        "/upload",
+        "",
         summary="파일 업로드",
         description="파일을 S3에 업로드합니다.",
         response_model=S3UploadResponseDTO,
@@ -27,7 +27,7 @@ def s3_controller(
         return S3UploadResponseDTO(file_url=file_url)
 
     @router.delete(
-        "/delete/{file_key:path}",
+        "",
         summary="파일 삭제",
         description="S3에서 파일을 삭제합니다.",
     )

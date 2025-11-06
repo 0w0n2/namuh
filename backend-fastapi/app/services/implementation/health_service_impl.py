@@ -1,10 +1,13 @@
 from ..health_service import HealthService
 from ...core.base_response import BaseResponse
+from ...core.mysql import MySQL
+from ...core.exceptions.custom_exception import *
 
 
 class HealthServiceImpl(HealthService):
-    def __init__(self, logger):
+    def __init__(self, logger, mysql: MySQL = None):
         self.logger = logger
+        self.mysql = mysql
 
     def check_health(self) -> dict:
         self.logger.info("Health check requested")
@@ -12,3 +15,20 @@ class HealthServiceImpl(HealthService):
             message="서비스가 정상적으로 작동 중입니다.",
             data={"status": "healthy"},
         ).model_dump()
+
+    def check_health_mysql(self):
+        self.logger.info("MySQL health check requested")
+        if self.mysql is None:
+            self.logger.error("MySQL instance is not provided")
+            raise DatabaseConnectionException("MySQL instance is not available")
+
+        try:
+            self.mysql.ping()
+            self.logger.info("MySQL connection is healthy")
+            return BaseResponse.success_response(
+                message="MySQL 연결이 정상입니다.",
+                data={"mysql_status": "connected"},
+            ).model_dump()
+        except Exception as e:
+            self.logger.error(f"MySQL connection failed: {str(e)}")
+            raise DatabaseConnectionException("MySQL 연결에 실패했습니다.")

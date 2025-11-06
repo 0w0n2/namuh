@@ -3,6 +3,9 @@ import logging
 from dependency_injector import containers, providers
 
 from app.core.load_settings import load_settings
+
+from app.core import mysql as mysql_module
+from app.core.mysql import MySQL as MySQLClient
 from app.security.jwt_provider import JwtProvider
 from app.security.security_config import SecurityConfig
 from app.services.implementation.health_service_impl import HealthServiceImpl
@@ -27,9 +30,24 @@ class Container(containers.DeclarativeContainer):
     redoc_url = providers.Object(f"/{settings().redoc_url}")
     openapi_url = providers.Object(f"/{settings().openapi_url}")
 
+    # Database
+    mysql_pool = providers.Resource(
+        mysql_module.init_mysql_pool,
+        settings=settings,
+    )
+
+    mysql = providers.Singleton(
+        MySQLClient,
+        pool=mysql_pool,
+    )
+
     # Services
     jwt_service = providers.Singleton(JwtProvider, settings=settings)
-    health_service = providers.Singleton(HealthServiceImpl, logger=logger)
+    health_service = providers.Singleton(
+        HealthServiceImpl,
+        logger=logger,
+        mysql=mysql,
+    )
     stt_tts_service = providers.Singleton(
         SttTtsServiceImpl, settings=settings, logger=logger
     )

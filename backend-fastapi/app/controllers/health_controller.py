@@ -20,4 +20,12 @@ def health_controller(
     def health_check():
         return health_service.check_health()
 
+    @router.get(
+        "/mysql",
+        summary="MySQL Health Check Endpoint",
+        description="MySQL 데이터베이스의 상태를 확인합니다.",
+    )
+    def mysql_health_check():
+        return health_service.check_health_mysql()
+
     return router

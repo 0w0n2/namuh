@@ -36,4 +36,12 @@ def health_controller(
     def redis_health_check():
         return health_service.check_health_redis()
 
+    @router.get(
+        "/s3",
+        summary="S3 Health Check Endpoint",
+        description="S3 스토리지 서비스의 상태를 확인합니다.",
+    )
+    def s3_health_check():
+        return health_service.check_health_s3()
+
     return router

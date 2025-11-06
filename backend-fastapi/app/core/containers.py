@@ -13,6 +13,7 @@ from app.security.security_config import SecurityConfig
 from app.services.implementation.health_service_impl import HealthServiceImpl
 from app.services.implementation.auth_service_impl import AuthServiceImpl
 from app.services.implementation.stt_tts_service_impl import SttTtsServiceImpl
+from app.services.implementation.s3_service_impl import S3ServiceImpl
 
 
 class Container(containers.DeclarativeContainer):
@@ -20,6 +21,7 @@ class Container(containers.DeclarativeContainer):
         modules=[
             "app.controllers.health_controller",
             "app.controllers.stt_tts_controller",
+            "app.controllers.s3_controller",
             "app.middlewares.jwt_middleware",
             "app.middlewares.logging_middleware",
         ]
@@ -50,6 +52,7 @@ class Container(containers.DeclarativeContainer):
     stt_tts_service = providers.Singleton(
         SttTtsServiceImpl, settings=settings, logger=logger
     )
+    s3_service = providers.Singleton(S3ServiceImpl, s3_client=s3_client, logger=logger)
 
     auth_service = providers.Singleton(
         AuthServiceImpl,

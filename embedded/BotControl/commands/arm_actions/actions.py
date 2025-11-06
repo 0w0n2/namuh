@@ -6,6 +6,7 @@ import threading
 from .action_heart import ActionHeart
 from .action_hug import ActionHug
 from .action_init_pose import ActionInitPose
+from .action_hello import ActionHello
 
 
 class ArmActions:
@@ -79,6 +80,19 @@ class ArmActions:
         Returns 'init_completed' or 'init_cancelled'.
         """
         return ActionInitPose(self.arm).run(cancel_event=cancel_event)
+
+    def hello(self, cancel_event=None) -> str:
+        """Perform the custom 'hello' action.
+
+        - robot_right: play a 4-keyframe sequence provided by the user
+        - robot_left: move to a neutral [90,90,90,90,90,90]
+        """
+        return ActionHello(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+        ).run(cancel_event=cancel_event)
 
     # -------- Manual control helpers --------
     def set_joint(self, sid: int, angle: int, time_ms: int = 500) -> str:

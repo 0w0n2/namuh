@@ -309,7 +309,13 @@ class RobotAppMQTT:
         if self.face_tracking is not None:
             capabilities.append("face_tracking")
         if self.actions is not None:
-            capabilities += ["make_heart", "make_hug", "init_pose", "manual_control"]
+            capabilities += [
+                "make_heart",
+                "make_hug",
+                "init_pose",
+                "hello",
+                "manual_control",
+            ]
         self._send(
             {
                 "type": "hello",
@@ -394,6 +400,7 @@ class RobotAppMQTT:
             self.CMD_INIT_POSE,
             self.CMD_MAKE_HEART,
             self.CMD_MAKE_HUG,
+            "hello",
             "set_joint",
             "set_joints",
             "nudge_joint",
@@ -431,6 +438,9 @@ class RobotAppMQTT:
             return
         if cmd == self.CMD_MAKE_HUG:
             self._cmd_hug(cmd)
+            return
+        if cmd == "hello":
+            self._cmd_hello("hello")
             return
         if cmd == self.CMD_INIT_POSE:
             self._cmd_init_pose(cmd)
@@ -578,6 +588,20 @@ class RobotAppMQTT:
         self._start_action(
             cmd, lambda cancel: self.actions.init_pose(cancel_event=cancel)
         )
+
+    def _cmd_hello(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(cmd, lambda cancel: self.actions.hello(cancel_event=cancel))
 
     def _cmd_set_joint(self, cmd: str, data: Dict[str, Any]):
         if self.actions is None:

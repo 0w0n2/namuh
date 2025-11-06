@@ -66,25 +66,16 @@ def create_app() -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         mqtt_client = container.mqtt_client()
-        listener_task = None
 
         try:
-            await mqtt_client.connect()
-            listener_task = asyncio.create_task(mqtt_client.listen())
+            await mqtt_client.start()
         except Exception as e:
             logger = container.logger()
-            logger.warning(f"MQTT 연결 실패, MQTT 기능 없이 서버 시작: {e}")
+            logger.warning(f"MQTT 클라이언트 시작 중 오류 발생: {e}")
 
         yield
 
-        if listener_task:
-            listener_task.cancel()
-            try:
-                await listener_task
-            except asyncio.CancelledError:
-                pass
-
-        await mqtt_client.disconnect()
+        await mqtt_client.stop()
 
     app = FastAPI(
         title="Buriburi - FastAPI",

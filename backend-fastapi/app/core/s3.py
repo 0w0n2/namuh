@@ -2,6 +2,7 @@ import boto3
 from botocore.exceptions import ClientError
 from fastapi import File, UploadFile
 from app.core.load_settings import Settings
+from typing import Optional
 
 
 class S3Client:
@@ -22,15 +23,16 @@ class S3Client:
         except ClientError:
             return False
 
-    def upload_file(self, file: UploadFile = File(...)) -> str:
+    def upload_file(
+        self, file: UploadFile = File(...), directory: Optional[str] = "test"
+    ) -> str:
         try:
             self.s3.upload_fileobj(
                 file.file,
                 Bucket=self.settings.s3_bucket,
-                Key=file.filename,
-                ExtraArgs={"ACL": "public-read"},
+                Key=f"{directory}/{file.filename}",
             )
-            file_url = self.BASE_S3_URL + file.filename
+            file_url = self.BASE_S3_URL + f"{directory}/{file.filename}"
             return file_url
         except ClientError as e:
             raise Exception(f"S3 파일 업로드 실패: {e}")

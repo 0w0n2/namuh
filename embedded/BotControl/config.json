@@ -1,7 +1,10 @@
 {
-	"mqtt_host": "ios.kr",
-	"mqtt_port": 1883,
+	"mqtt_host": "buriburi.monster",
+	"mqtt_port": 8883,
 	"mqtt_base": "buriburi",
+	"mqtt_broken_url": "ssl://buriburi.monster:8883",
+	"mqtt_username": "buriburi",
+	"mqtt_password": "",
 	"mqtt_qos": 0,
 	"robot_id": "robot_left",
 	"camera_index": 0,

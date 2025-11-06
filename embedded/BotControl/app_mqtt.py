@@ -6,6 +6,8 @@ import threading
 import time
 from datetime import datetime, timezone, timedelta
 from typing import Any, Dict, Optional
+import ssl
+from urllib.parse import urlparse
 
 from commands.arm_actions.actions import ArmActions
 from commands.face_tracking.controller import FaceTrackingController
@@ -61,6 +63,60 @@ class RobotAppMQTT:
         self.mqtt_port = int(cfg.get("mqtt_port", 1883))
         self.mqtt_base = cfg.get("mqtt_base", "robot")
         self.mqtt_qos = int(cfg.get("mqtt_qos", 0))
+
+        # 구성 파일(URL) 기반 MQTT 설정 오버라이드 (TLS/웹소켓/계정 지원)
+        # 지원 cfg 키:
+        #  - mqtt_url 또는 mqtt_broken_url (예: ssl://host:8883, mqtts://, ws://, wss://, mqtt://)
+        #  - mqtt_topic (기본 토픽 prefix; 없다면 mqtt_base 유지)
+        #  - mqtt_username, mqtt_password
+        #  - mqtt_tls_insecure (true/false)
+        #  - mqtt_ca_certs (CA 파일 경로)
+        self._mqtt_transport = "tcp"  # 'tcp' or 'websockets'
+        self._mqtt_ws_path = str(cfg.get("mqtt_ws_path") or "/")
+        self.mqtt_username = cfg.get("mqtt_username")
+        self.mqtt_password = cfg.get("mqtt_password")
+        url_cfg = cfg.get("mqtt_url") or cfg.get("mqtt_broken_url")
+        topic_cfg = cfg.get("mqtt_topic")
+        if topic_cfg:
+            self.mqtt_base = topic_cfg
+        # 기본 TLS 설정값 (config 또는 URL 스킴으로 덮어씀)
+        self.mqtt_tls = bool(cfg.get("mqtt_tls", False))
+        self.mqtt_tls_insecure = bool(cfg.get("mqtt_tls_insecure", False))
+        self._mqtt_ca_certs = cfg.get("mqtt_ca_certs")
+        if url_cfg:
+            try:
+                u = urlparse(url_cfg)
+                scheme = (u.scheme or "").lower()
+                host = u.hostname or self.mqtt_host
+                port = u.port
+                if scheme in ("ws", "wss"):
+                    self._mqtt_transport = "websockets"
+                    self.mqtt_host = host
+                    self.mqtt_port = port or (443 if scheme == "wss" else 80)
+                    self.mqtt_tls = scheme == "wss"
+                    if u.path:
+                        self._mqtt_ws_path = u.path
+                elif scheme in ("ssl", "mqtts"):
+                    self._mqtt_transport = "tcp"
+                    self.mqtt_host = host
+                    self.mqtt_port = port or 8883
+                    self.mqtt_tls = True
+                elif scheme in ("mqtt", "tcp", ""):
+                    self._mqtt_transport = "tcp"
+                    self.mqtt_host = host
+                    self.mqtt_port = port or 1883
+                    self.mqtt_tls = False
+                else:
+                    # 알 수 없는 스킴: 기본값 유지, TLS 여부만 추론
+                    self.mqtt_host = host
+                    if port:
+                        self.mqtt_port = port
+                    self.mqtt_tls = scheme in ("ssl", "mqtts")
+            except Exception as e:
+                # URL이 잘못되어도 동작은 기존 설정으로 진행
+                logging.getLogger("Robot.app.mqtt").warning(
+                    "invalid mqtt_url in cfg '%s': %s", url_cfg, e
+                )
 
         # 다중 로봇 구분용 ID: CLI 인자 우선, 미제공 시 config.json의 robot_id 사용, 없으면 'robot_left'
         self.robot_id = robot_id_override or str(cfg.get("robot_id") or "robot_left")
@@ -171,7 +227,7 @@ class RobotAppMQTT:
                 client_id=client_id,
                 clean_session=True,
                 protocol=getattr(mqtt, "MQTTv311", 4),
-                transport="tcp",
+                transport=self._mqtt_transport,
                 callback_api_version=getattr(getattr(mqtt, "CallbackAPIVersion", None), "VERSION2", None),  # type: ignore[arg-type]
             )
         except TypeError:
@@ -183,6 +239,47 @@ class RobotAppMQTT:
         self.client.on_connect = self._on_connect
         self.client.on_message = self._on_message
         self.client.on_disconnect = self._on_disconnect
+
+        # 웹소켓 경로 옵션 (websockets 사용 시)
+        if getattr(self, "_mqtt_transport", "tcp") == "websockets":
+            try:
+                self.client.ws_set_options(path=self._mqtt_ws_path or "/")
+            except Exception:
+                pass
+
+        # 인증/보안 설정 (connect 이전에 적용)
+        try:
+            if getattr(self, "mqtt_username", None):
+                self.client.username_pw_set(self.mqtt_username, self.mqtt_password)
+        except Exception:
+            pass
+        if getattr(self, "mqtt_tls", False):
+            try:
+                # 기본 SSL 컨텍스트 구성 (CA 지정 시 사용)
+                if getattr(self, "_mqtt_ca_certs", None):
+                    context = ssl.create_default_context(cafile=self._mqtt_ca_certs)
+                else:
+                    context = ssl.create_default_context()
+                if getattr(self, "mqtt_tls_insecure", False):
+                    context.check_hostname = False
+                    context.verify_mode = ssl.CERT_NONE
+                else:
+                    # 명시적으로 안전한 기본값 고정
+                    context.check_hostname = True
+                    context.verify_mode = ssl.CERT_REQUIRED
+                # paho-mqtt 1.x/2.x 호환
+                try:
+                    self.client.tls_set_context(context)
+                except Exception:
+                    # 일부 버전은 tls_set_context 미지원 -> tls_set로 대체
+                    self.client.tls_set()
+                if getattr(self, "mqtt_tls_insecure", False):
+                    try:
+                        self.client.tls_insecure_set(True)
+                    except Exception:
+                        pass
+            except Exception as e:
+                self.log.warning("TLS setup failed: %s", e)
 
     # -------------- Command constants (snake_case only) --------------
     CMD_START_FT = "start_face_tracking"
@@ -852,11 +949,18 @@ class RobotAppMQTT:
         t.start()
 
     def run(self):
+        # 접속 스킴 문자열 구성 (로그용)
+        if getattr(self, "_mqtt_transport", "tcp") == "websockets":
+            scheme = "wss" if getattr(self, "mqtt_tls", False) else "ws"
+        else:
+            scheme = "mqtts" if getattr(self, "mqtt_tls", False) else "mqtt"
         self.log.info(
-            "connecting to mqtt://%s:%s base=%s",
+            "connecting to %s://%s:%s base=%s user=%s",
+            scheme,
             self.mqtt_host,
             self.mqtt_port,
             self.mqtt_base,
+            (self.mqtt_username or "-"),
         )
         # 브로커가 아직 준비되지 않은 경우를 대비해 재시도 루프
         while True:

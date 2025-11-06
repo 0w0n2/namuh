@@ -111,6 +111,12 @@
 				color: #a8071a;
 				border: 1px solid #ffa39e;
 			}
+			/* Generic received message color */
+			.recv {
+				background: #f6ffed;
+				color: #237804;
+				border: 1px solid #b7eb8f;
+			}
 			/* Incoming types */
 			.ack {
 				background: #e6f7ff;
@@ -181,6 +187,10 @@
 			<input type="text" id="baseTopic" value="buriburi" />
 			<div class="label">Client ID</div>
 			<input type="text" id="clientId" value="frontend-web" />
+			<div class="label">Username</div>
+			<input type="text" id="brokerUser" value="" placeholder="optional" />
+			<div class="label">Password</div>
+			<input type="password" id="brokerPass" value="" placeholder="optional" />
 				</div>
 
 				<div class="row">
@@ -481,10 +491,22 @@
 			function connect() {
 				if (client) return;
 				resolveTopics();
-				const url = $("brokerUrl").value.trim();
+				let url = $("brokerUrl").value.trim();
+				// Normalize: browsers require ws:// or wss://. If user pasted mqtts/ssl, hint conversion.
+				if (url.startsWith("ssl://") || url.startsWith("mqtts://")) {
+					// Try converting scheme to wss, keep host:port as-is.
+					const after = url.replace(/^ssl:\/\//, "wss://").replace(/^mqtts:\/\//, "wss://");
+					logSend(`info: converted broker URL to ${after} (browsers need wss://)`, true, "ok");
+					url = after;
+				}
 				const clientId = ($("clientId").value.trim() || "frontend-web") + "-" + Math.random().toString(16).slice(2);
+				const username = $("brokerUser").value.trim();
+				const password = $("brokerPass").value;
 				try {
-					client = mqtt.connect(url, { clientId, keepalive: 30, reconnectPeriod: 2000 });
+					const opts = { clientId, keepalive: 30, reconnectPeriod: 2000 };
+					if (username) Object.assign(opts, { username });
+					if (password) Object.assign(opts, { password });
+					client = mqtt.connect(url, opts);
 				} catch (e) {
 					logSend("mqtt connect error: " + e.message, false);
 					return;
@@ -502,7 +524,7 @@
 				client.on("message", (topic, payload) => {
 					try {
 						const data = JSON.parse(payload.toString());
-						let cls;
+						let cls = "recv"; // default style for inbound messages
 						if (data && data.type === "ack") cls = "ack";
 						else if (data && data.type === "progress") cls = "progress";
 						else if (data && data.type === "result") cls = "result";

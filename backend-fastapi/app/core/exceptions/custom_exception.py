@@ -73,3 +73,36 @@ class TTSServiceException(BaseException):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             error_code=-3502,
         )
+
+
+"""
+Database Exceptions
+-4500
+"""
+
+
+class DatabaseConnectionException(BaseException):
+    def __init__(self, message: str = "데이터베이스 연결에 실패했습니다."):
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            error_code=-4501,
+        )
+
+
+class DatabaseQueryException(BaseException):
+    def __init__(self, message: str = "데이터베이스 쿼리 실행에 실패했습니다."):
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            error_code=-4502,
+        )
+
+
+class DataNotFoundException(BaseException):
+    def __init__(self, message: str = "요청한 데이터를 찾을 수 없습니다."):
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_404_NOT_FOUND,
+            error_code=-4503,
+        )

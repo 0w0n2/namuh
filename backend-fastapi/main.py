@@ -1,3 +1,4 @@
+import asyncio
 import logging
 
 import uvicorn
@@ -13,6 +14,31 @@ from app.core.exceptions.exception_handler import (
     app_exception_handler,
     generic_exception_handler,
 )
+from contextlib import asynccontextmanager
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    mqtt_client = app.container.mqtt_client()
+    listener_task = None
+
+    try:
+        await mqtt_client.connect(max_retries=3, retry_delay=2)
+        listener_task = asyncio.create_task(mqtt_client.listen())
+    except Exception as e:
+        logger = app.container.logger()
+        logger.warning(f"MQTT 연결 실패, MQTT 기능 없이 서버 시작: {e}")
+
+    yield
+
+    if listener_task:
+        listener_task.cancel()
+        try:
+            await listener_task
+        except asyncio.CancelledError:
+            pass
+
+    await mqtt_client.disconnect()
 
 
 def setup_openapi(app: FastAPI, security_config):
@@ -72,6 +98,7 @@ def create_app() -> FastAPI:
     )
 
     app.container = container
+    app.lifespan = lifespan
 
     security_config = container.security_config()
 

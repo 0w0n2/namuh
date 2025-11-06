@@ -111,6 +111,12 @@
 				color: #a8071a;
 				border: 1px solid #ffa39e;
 			}
+			/* Generic received message color */
+			.recv {
+				background: #f6ffed;
+				color: #237804;
+				border: 1px solid #b7eb8f;
+			}
 			/* Incoming types */
 			.ack {
 				background: #e6f7ff;
@@ -176,11 +182,15 @@
 			<div id="controlCol">
 				<div class="row config card">
 			<div class="label">Broker WS URL</div>
-			<input type="text" id="brokerUrl" value="ws://ios.kr:9001" />
+			<input type="text" id="brokerUrl" value="wss://buriburi.monster:9001" />
 			<div class="label">Base Topic</div>
 			<input type="text" id="baseTopic" value="buriburi" />
 			<div class="label">Client ID</div>
 			<input type="text" id="clientId" value="frontend-web" />
+			<div class="label">Username</div>
+			<input type="text" id="brokerUser" value="" placeholder="optional" />
+			<div class="label">Password</div>
+			<input type="password" id="brokerPass" value="" placeholder="optional" />
 				</div>
 
 				<div class="row">
@@ -198,6 +208,10 @@
 				<button id="cmdInit" class="btn">Init Pose</button>
 				<button id="cmdHeart" class="btn">Make Heart</button>
 				<button id="cmdHug" class="btn">Make Hug</button>
+					<button id="cmdHello" class="btn">Hello</button>
+				<button id="cmdScissors" class="btn">가위</button>
+				<button id="cmdRock" class="btn">바위</button>
+				<button id="cmdPaper" class="btn">보</button>
 				<span style="width: 1px; height: 20px; background: #ddd"></span>
 				<button id="cmdStartFollow" class="btn">Start Follow</button>
 				<button id="cmdEndFollow" class="btn">End Follow</button>
@@ -481,10 +495,22 @@
 			function connect() {
 				if (client) return;
 				resolveTopics();
-				const url = $("brokerUrl").value.trim();
+				let url = $("brokerUrl").value.trim();
+				// Normalize: browsers require ws:// or wss://. If user pasted mqtts/ssl, hint conversion.
+				if (url.startsWith("ssl://") || url.startsWith("mqtts://")) {
+					// Try converting scheme to wss, keep host:port as-is.
+					const after = url.replace(/^ssl:\/\//, "wss://").replace(/^mqtts:\/\//, "wss://");
+					logSend(`info: converted broker URL to ${after} (browsers need wss://)`, true, "ok");
+					url = after;
+				}
 				const clientId = ($("clientId").value.trim() || "frontend-web") + "-" + Math.random().toString(16).slice(2);
+				const username = $("brokerUser").value.trim();
+				const password = $("brokerPass").value;
 				try {
-					client = mqtt.connect(url, { clientId, keepalive: 30, reconnectPeriod: 2000 });
+					const opts = { clientId, keepalive: 30, reconnectPeriod: 2000 };
+					if (username) Object.assign(opts, { username });
+					if (password) Object.assign(opts, { password });
+					client = mqtt.connect(url, opts);
 				} catch (e) {
 					logSend("mqtt connect error: " + e.message, false);
 					return;
@@ -502,7 +528,7 @@
 				client.on("message", (topic, payload) => {
 					try {
 						const data = JSON.parse(payload.toString());
-						let cls;
+						let cls = "recv"; // default style for inbound messages
 						if (data && data.type === "ack") cls = "ack";
 						else if (data && data.type === "progress") cls = "progress";
 						else if (data && data.type === "result") cls = "result";
@@ -608,6 +634,10 @@
 			$("cmdInit").onclick = () => publishFor("all", { type: "command", command: "init_pose", who: "frontend" });
 			$("cmdHeart").onclick = () => publishFor("all", { type: "command", command: "make_heart", who: "frontend" });
 			$("cmdHug").onclick = () => publishFor("all", { type: "command", command: "make_hug", who: "frontend" });
+			$("cmdHello").onclick = () => publishFor("all", { type: "command", command: "hello", who: "frontend" });
+			$("cmdScissors").onclick = () => publishFor("all", { type: "command", command: "scissors", who: "frontend" });
+			$("cmdRock").onclick = () => publishFor("all", { type: "command", command: "rock", who: "frontend" });
+			$("cmdPaper").onclick = () => publishFor("all", { type: "command", command: "paper", who: "frontend" });
 			$("cmdStartFollow").onclick = () => {
 				// 명시적으로 리더/팔로워를 전달하여 환경 설정 불일치에도 안정 동작
 				const tRaw = document.getElementById("r_set_joint_ms")?.value;

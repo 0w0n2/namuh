@@ -37,9 +37,6 @@ class HealthServiceImpl(HealthService):
 
     def check_health_redis(self):
         self.logger.info("Redis health check requested")
-        if self.redis is None:
-            self.logger.error("Redis instance is not provided")
-            raise DatabaseConnectionException("Redis instance is not available")
 
         try:
             self.redis.ping()

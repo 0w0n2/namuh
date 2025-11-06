@@ -2,16 +2,7 @@ import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Group } from 'three'
 import RobotArm from './RobotArm'
-
-interface JointAngles {
-  joint0: number
-  joint1: number
-  joint2: number
-  joint3: number
-  joint4: number
-  joint5: number
-  gripper: number
-}
+import { JointAngles } from '../types/robot'
 
 interface HumanoidRobotProps {
   leftArm?: JointAngles

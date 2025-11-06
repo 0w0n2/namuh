@@ -1,28 +1,5 @@
 import { useState, useEffect } from 'react'
-
-interface SmileDetection {
-  detected: boolean
-  confidence: number
-  duration: number
-  timestamp: string
-}
-
-interface HandGesture {
-  type: 'scissors' | 'rock' | 'paper' | 'none'
-  confidence: number
-}
-
-interface PersonTracking {
-  detected: boolean
-  distance: number
-  position: { x: number; y: number }
-}
-
-interface InferenceMetrics {
-  fps: number
-  avgProcessingTime: number
-  modelVersion: string
-}
+import { SmileDetection, HandGesture, PersonTracking, InferenceMetrics } from '../types/ai'
 
 export default function AIInference() {
   const [smileDetection, setSmileDetection] = useState<SmileDetection>({

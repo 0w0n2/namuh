@@ -1,9 +1,10 @@
 import time
 import threading
 from typing import Optional, Dict, Any
+from .action_base import ActionBase
 
 
-class ActionHug:
+class ActionHug(ActionBase):
     def __init__(
         self,
         arm_device,
@@ -11,53 +12,9 @@ class ActionHug:
         arm_lock: Optional[threading.Lock] = None,
         config: Optional[Dict[str, Any]] = None,
     ):
-        if arm_device is None:
-            raise RuntimeError("arm_device is required")
-        self.arm = arm_device
-        self.robot_id = robot_id
-        # Arm_Lib I/O 직렬화를 위한 잠금 (텔레메트리/다른 쓰레드와 경합 방지)
-        self._arm_lock = arm_lock or threading.Lock()
-        # 구성 전달(타이밍 등) - 없으면 기본값 사용
-        self._config = config or {}
-
-    def _write6_reliable(self, angles: list, time_ms: int):
-        """write6_array를 신뢰성 있게 전송: 1차 전송 후 아주 짧은 지연 뒤
-        잠금이 바로 가능하면 동일 명령을 한 번 더 전송(경우에 따라 첫 전송이
-        드랍되는 상황을 보완)."""
-        try:
-            with self._arm_lock:
-                self.arm.Arm_serial_servo_write6_array(angles, int(time_ms))
-        except Exception:
-            # 1차 전송 에러는 조용히 무시하고 아래 재시도에 기대
-            pass
-        # 짧은 가드 지연 (시리얼 버스 정리)
-        try:
-            time.sleep(0.03)
-        except Exception:
-            pass
-        try:
-            if self._arm_lock.acquire(timeout=0.05):
-                try:
-                    self.arm.Arm_serial_servo_write6_array(angles, int(time_ms))
-                finally:
-                    try:
-                        self._arm_lock.release()
-                    except Exception:
-                        pass
-        except Exception:
-            pass
-
-    def _sleep_interruptible(self, seconds: float, cancel_event) -> bool:
-        if cancel_event is None:
-            time.sleep(seconds)
-            return True
-        end = time.time() + seconds
-        step = 0.05
-        while time.time() < end:
-            if cancel_event.is_set():
-                return False
-            time.sleep(min(step, max(0.0, end - time.time())))
-        return True
+        super().__init__(
+            arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config
+        )
 
     def run(self, cancel_event=None) -> str:
         """포옹 동작: 왼팔 기준 시퀀스에 맞춰 수행하고, 오른팔은 좌우 미러로 수행.
@@ -81,15 +38,9 @@ class ActionHug:
 
             def mirror_for_right(p: list) -> list:
                 # 좌우 미러: S1(베이스), S5(손목 yaw)만 180 - v (90은 그대로)
-                q = list(p)
-                try:
-                    q[0] = max(0, min(180, 180 - int(q[0])))
-                    q[4] = max(0, min(180, 180 - int(q[4])))
-                except Exception:
-                    pass
-                return q
+                return self.mirror_s1_s5(p)
 
-            if self.robot_id == "robot_right":
+            if self.robot_id_lower == "robot_right":
                 open_pose = mirror_for_right(left_open)
                 close1 = mirror_for_right(left_close1)
                 close2 = mirror_for_right(left_close2)
@@ -111,40 +62,40 @@ class ActionHug:
             back_ms = int(self._config.get("hug_back_ms", 1200))
 
             # 1) 팔 벌리기
-            self._write6_reliable(open_pose, move_ms)
-            if not self._sleep_interruptible(max(0.0, move_ms / 1000.0), cancel_event):
+            self.write6_reliable(open_pose, move_ms)
+            if not self.sleep_interruptible(max(0.0, move_ms / 1000.0), cancel_event):
                 return "hug_cancelled"
 
             # 2) 끌어안기 (2단계)
-            self._write6_reliable(close1, move_ms)
-            if not self._sleep_interruptible(max(0.0, move_ms / 1000.0), cancel_event):
+            self.write6_reliable(close1, move_ms)
+            if not self.sleep_interruptible(max(0.0, move_ms / 1000.0), cancel_event):
                 return "hug_cancelled"
-            if not self._sleep_interruptible(hold_between_s, cancel_event):
+            if not self.sleep_interruptible(hold_between_s, cancel_event):
                 return "hug_cancelled"
-            self._write6_reliable(close2, move_ms)
-            if not self._sleep_interruptible(max(0.0, move_ms / 1000.0), cancel_event):
+            self.write6_reliable(close2, move_ms)
+            if not self.sleep_interruptible(max(0.0, move_ms / 1000.0), cancel_event):
                 return "hug_cancelled"
 
             # 3) 토닥토닥 2회 반복
             for _ in range(max(1, pat_repeat)):
-                self._write6_reliable(pat_a, pat_ms)
-                if not self._sleep_interruptible(
+                self.write6_reliable(pat_a, pat_ms)
+                if not self.sleep_interruptible(
                     max(0.0, pat_ms / 1000.0), cancel_event
                 ):
                     return "hug_cancelled"
-                if not self._sleep_interruptible(pat_hold_s, cancel_event):
+                if not self.sleep_interruptible(pat_hold_s, cancel_event):
                     return "hug_cancelled"
-                self._write6_reliable(pat_b, pat_ms)
-                if not self._sleep_interruptible(
+                self.write6_reliable(pat_b, pat_ms)
+                if not self.sleep_interruptible(
                     max(0.0, pat_ms / 1000.0), cancel_event
                 ):
                     return "hug_cancelled"
-                if not self._sleep_interruptible(pat_hold_s, cancel_event):
+                if not self.sleep_interruptible(pat_hold_s, cancel_event):
                     return "hug_cancelled"
 
             # 4) 복귀(뉴트럴)
-            self._write6_reliable(neutral, back_ms)
-            if not self._sleep_interruptible(max(0.0, back_ms / 1000.0), cancel_event):
+            self.write6_reliable(neutral, back_ms)
+            if not self.sleep_interruptible(max(0.0, back_ms / 1000.0), cancel_event):
                 return "hug_cancelled"
         except Exception:
             pass

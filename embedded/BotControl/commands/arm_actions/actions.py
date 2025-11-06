@@ -20,14 +20,14 @@ class ArmActions:
         robot_id: Optional[str] = None,
         config: Optional[dict] = None,
     ):
-        """Wrap high-level arm actions around an already-initialized arm device.
+        """이미 초기화된 팔(arm) 디바이스 위에 고수준 액션을 감싸는 래퍼.
 
-        arm_device should be an instance compatible with Arm_Lib.Arm_Device().
+        arm_device는 Arm_Lib.Arm_Device()와 호환되는 인스턴스여야 합니다.
         """
         if arm_device is None:
             raise RuntimeError("arm_device is required")
         self.arm = arm_device
-        # Shared lock to serialize all Arm_Lib I/O (reads and writes)
+        # Arm_Lib I/O(읽기/쓰기)를 직렬화하기 위한 공유 락
         self._arm_lock = arm_lock or threading.Lock()
         # 이 인스턴스가 제어하는 로봇 ID (robot_left / robot_right)
         self.robot_id = robot_id or os.getenv("CAREBOT_ROBOT_ID")
@@ -35,7 +35,7 @@ class ArmActions:
         self.config = config or {}
 
     def set_ready_pose(self, time_ms: int = 1500):
-        """Move arm to a neutral/ready pose."""
+        """팔을 뉴트럴/대기 자세로 이동시킵니다."""
         try:
             with self._arm_lock:
                 self.arm.Arm_serial_servo_write6_array(
@@ -43,23 +43,21 @@ class ArmActions:
                 )
             time.sleep(max(0.0, time_ms / 1000.0))
         except Exception:
-            # If hardware is not connected, allow caller to continue; command handlers can report errors
+            # 하드웨어가 없더라도 호출 측 흐름을 막지 않습니다. (에러 리포팅은 상위에서 처리)
             pass
 
     def shutdown(self):
-        """No-op for shared arm device.
+        """공유 arm 디바이스에 대해 별도 동작 없음(no-op).
 
-        ArmActions does not own the arm device; it's managed by the app and
-        shared with other components. Avoid deleting or nulling the reference
-        here to prevent interfering with other users of the same device.
+        ArmActions는 arm 디바이스의 소유자가 아닙니다. 앱에서 관리하며 다른 컴포넌트와
+        공유됩니다. 여기서 참조를 삭제/해제하면 다른 사용자의 동작을 방해할 수 있으니 피하세요.
         """
         pass
 
     def make_heart(self, cancel_event=None) -> str:
-        """
-        Perform a simple 'heart' gesture with the arm.
-        This is adapted from do_actions notebook.
-        Returns a short status string.
+        """팔로 'heart' 제스처를 수행합니다.
+
+        do_actions 노트북에서 가져온 동작을 기반으로 하며, 짧은 상태 문자열을 반환합니다.
         """
         return ActionHeart(
             self.arm,
@@ -69,7 +67,7 @@ class ArmActions:
         ).run(cancel_event=cancel_event)
 
     def hug(self, cancel_event=None) -> str:
-        """Perform a gentle 'hug' gesture with the arm and return status."""
+        """부드러운 'hug' 제스처를 수행하고 상태를 반환합니다."""
         return ActionHug(
             self.arm,
             robot_id=self.robot_id,
@@ -78,17 +76,17 @@ class ArmActions:
         ).run(cancel_event=cancel_event)
 
     def init_pose(self, cancel_event=None) -> str:
-        """Move the arm to a conservative initial/ready pose.
+        """팔을 보수적인 초기/대기 자세로 이동시킵니다.
 
-        Returns 'init_completed' or 'init_cancelled'.
+        'init_completed' 또는 'init_cancelled'를 반환합니다.
         """
         return ActionInitPose(self.arm).run(cancel_event=cancel_event)
 
     def hello(self, cancel_event=None) -> str:
-        """Perform the custom 'hello' action.
+        """커스텀 'hello' 동작을 수행합니다.
 
-        - robot_right: play a 4-keyframe sequence provided by the user
-        - robot_left: move to a neutral [90,90,90,90,90,90]
+        - robot_right: 제공된 4프레임 시퀀스를 재생
+        - robot_left: [90,90,90,90,90,90] 뉴트럴로 이동
         """
         return ActionHello(
             self.arm,
@@ -97,9 +95,9 @@ class ArmActions:
             config=self.config,
         ).run(cancel_event=cancel_event)
 
-    # -------- Manual control helpers --------
+    # -------- 수동 제어 헬퍼 --------
     def set_joint(self, sid: int, angle: int, time_ms: int = 500) -> str:
-        """Set a single joint to an angle (0-180)."""
+        """단일 관절을 지정 각도(0-180)로 이동시킵니다."""
         try:
             sid = int(sid)
             angle = max(0, min(180, int(angle)))
@@ -111,7 +109,7 @@ class ArmActions:
             return f"error:{e}"
 
     def set_joints(self, angles: list, time_ms: int = 500) -> str:
-        """Set all 6 joints at once. 'angles' must be length 6."""
+        """6개 관절을 한 번에 설정합니다. angles 길이는 반드시 6이어야 합니다."""
         try:
             if not isinstance(angles, (list, tuple)) or len(angles) != 6:
                 return "error:invalid_angles"
@@ -124,11 +122,11 @@ class ArmActions:
             return f"error:{e}"
 
     def nudge_joint(self, sid: int, delta: int, time_ms: int = 300) -> str:
-        """Increment a joint by delta degrees (clamped to 0..180)."""
+        """특정 관절을 delta 만큼 증분(0..180 범위 내 클램프)합니다."""
         try:
             sid = int(sid)
             d = int(delta)
-            # Read current angle; if unavailable, do NOT move.
+            # 현재 각도를 읽습니다. 읽지 못하면 이동하지 않습니다.
             raw = None
             try:
                 with self._arm_lock:
@@ -149,7 +147,7 @@ class ArmActions:
         except Exception as e:
             return f"error:{e}"
 
-    # -------- RPS poses (delegated to per-file actions) --------
+    # -------- 가위/바위/보 포즈(파일별 액션에 위임) --------
     def scissors(self, cancel_event=None) -> str:
         return ActionScissors(
             self.arm,

@@ -1,43 +1,29 @@
 import time
+from .action_base import ActionBase
 
 
-class ActionInitPose:
+class ActionInitPose(ActionBase):
     def __init__(self, arm_device):
-        if arm_device is None:
-            raise RuntimeError("arm_device is required")
-        self.arm = arm_device
-
-    def _sleep_interruptible(self, seconds: float, cancel_event) -> bool:
-        if cancel_event is None:
-            time.sleep(seconds)
-            return True
-        end = time.time() + seconds
-        step = 0.05
-        while time.time() < end:
-            if cancel_event.is_set():
-                return False
-            time.sleep(min(step, max(0.0, end - time.time())))
-        return True
+        super().__init__(arm_device)
 
     def run(self, cancel_event=None) -> str:
-        """Move the arm to a safe initial/ready pose.
+        """팔을 안전한 초기/대기 자세로 이동합니다.
 
-        This sequence is conservative: it moves to a neutral joint array and
-        waits for the motion to complete. If cancel_event is set during the
-        sequence, returns 'init_cancelled'. Otherwise returns 'init_completed'.
+        보수적인 시퀀스로, 뉴트럴 관절 배열로 이동한 뒤 동작이 끝날 때까지 대기합니다.
+        수행 중 cancel_event가 설정되면 'init_cancelled'를, 아니면 'init_completed'를 반환합니다.
         """
         try:
-            # Move to a neutral ready pose using the existing array from other actions
+            # 다른 액션에서 사용한 뉴트럴 배열을 이용해 대기 자세로 이동
             time_ms = 1200
             self.arm.Arm_serial_servo_write6_array([90, 90, 90, 90, 90, 90], time_ms)
-            if not self._sleep_interruptible(time_ms / 1000.0, cancel_event):
+            if not self.sleep_interruptible(time_ms / 1000.0, cancel_event):
                 return "init_cancelled"
 
-            # Optional small settle
-            if not self._sleep_interruptible(0.3, cancel_event):
+            # 선택적 짧은 안정화 대기
+            if not self.sleep_interruptible(0.3, cancel_event):
                 return "init_cancelled"
         except Exception:
-            # Hardware may be absent; still return completed to allow progress
+            # 하드웨어가 없을 수 있으므로, 상위 흐름 진행을 위해 완료로 간주
             return "init_completed"
 
         return "init_completed"

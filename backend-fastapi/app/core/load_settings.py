@@ -60,6 +60,13 @@ class Settings(BaseSettings):
     openvidu_secret: str = Field(..., description="OpenVidu 시크릿 키")
     openvidu_session_prefix: str = Field(..., description="OpenVidu 세션 접두사")
 
+    # MQTT 설정
+    mqtt_host: str = Field(..., description="MQTT 브로커 URL")
+    mqtt_port: int = Field(..., description="MQTT 브로커 포트")
+    mqtt_username: str = Field(..., description="MQTT 사용자 이름")
+    mqtt_password: str = Field(..., description="MQTT 비밀번호")
+    mqtt_keepalive: int = Field(default=60, description="MQTT Keepalive 시간")
+
     model_config = {
         "env_file": ".env",
         "env_file_encoding": "utf-8",

@@ -1,40 +1,12 @@
-import { useState } from 'react'
 import Scene3D from '../3d/Scene3D'
 import RobotPOV from '../monitoring/RobotPOV'
 import TopPanel from './TopPanel'
 import LeftPanel from './LeftPanel'
 import RightPanel from './RightPanel'
-
-import { JointAngles } from '../types/robot'
+import { useMqttRobot } from '../../hooks/useMqttRobot'
 
 export default function Dashboard() {
-  const [leftArm, setLeftArm] = useState<JointAngles>({
-    joint0: 90,
-    joint1: 90,
-    joint2: 90,
-    joint3: 90,
-    joint4: 90,
-    joint5: 90,
-    gripper: 90
-  })
-
-  const [rightArm, setRightArm] = useState<JointAngles>({
-    joint0: 90,
-    joint1: 90,
-    joint2: 90,
-    joint3: 90,
-    joint4: 90,
-    joint5: 90,
-    gripper: 90
-  })
-
-  const handleLeftArmChange = (joint: string, value: number) => {
-    setLeftArm(prev => ({ ...prev, [joint]: value }))
-  }
-
-  const handleRightArmChange = (joint: string, value: number) => {
-    setRightArm(prev => ({ ...prev, [joint]: value }))
-  }
+  const { leftArm, rightArm } = useMqttRobot()
 
   return (
     <div className="w-full h-screen bg-black relative overflow-hidden">
@@ -43,12 +15,7 @@ export default function Dashboard() {
 
       {/* UI 패널들 */}
       <TopPanel />
-      <LeftPanel
-        leftArm={leftArm}
-        rightArm={rightArm}
-        onLeftArmChange={handleLeftArmChange}
-        onRightArmChange={handleRightArmChange}
-      />
+      <LeftPanel />
       <RightPanel />
 
       {/* 중앙 콘텐츠 영역 */}

@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <PubSubClient.h>
 // FastLED가 ESP32에서 기본 RMT 백엔드를 쓰다가 RMT 인터럽트 자원 부족 에러가 날 수 있어
 // I2S 백엔드로 강제 전환합니다. (RMT 충돌 회피)
@@ -42,7 +43,11 @@ CRGB ledsAlias[1]; // dummy to silence -Wweak-vtables on some toolchains
 CRGB * __attribute__((weak)) ledsExtern = leds; // referenced by expressions.h via extern
 
 // ===== WiFi/MQTT =====
+#if defined(MQTT_TLS) && MQTT_TLS
+WiFiClientSecure espClient;
+#else
 WiFiClient espClient;
+#endif
 PubSubClient mqttClient(espClient);
 
 // 구독 토픽: 기본은 로봇 명령 채널 사용
@@ -123,6 +128,14 @@ void connectWiFi() {
 void ensureMqttConnected() {
   if (mqttClient.connected()) return;
   mqttClient.setServer(MQTT_HOST, MQTT_PORT);
+  // TLS 보안 설정 (ESP32)
+#if defined(MQTT_TLS) && MQTT_TLS
+  #if defined(MQTT_TLS_INSECURE) && MQTT_TLS_INSECURE
+    espClient.setInsecure(); // 개발/테스트용. 운영환경에선 CA를 설정하세요.
+  #elif defined(MQTT_CA_CERT)
+    espClient.setCACert(MQTT_CA_CERT);
+  #endif
+#endif
   mqttClient.setCallback([](char *topic, byte *payload, unsigned int length){
     // MQTT message handler
     StaticJsonDocument<512> doc;
@@ -165,7 +178,13 @@ void ensureMqttConnected() {
   Serial.print("MQTT connecting");
   while (!mqttClient.connected()) {
     String cid = String("face-esp32-") + String((uint32_t)ESP.getEfuseMac(), HEX);
-    if (mqttClient.connect(cid.c_str())) {
+    bool ok = false;
+#if defined(MQTT_USERNAME)
+    ok = mqttClient.connect(cid.c_str(), MQTT_USERNAME, MQTT_PASSWORD);
+#else
+    ok = mqttClient.connect(cid.c_str());
+#endif
+    if (ok) {
       mqttClient.subscribe(kSubTopic);
       Serial.print("\nsubscribed: "); Serial.println(kSubTopic);
       break;

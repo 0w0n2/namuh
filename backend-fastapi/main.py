@@ -17,30 +17,6 @@ from app.core.exceptions.exception_handler import (
 from contextlib import asynccontextmanager
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    mqtt_client = app.container.mqtt_client()
-    listener_task = None
-
-    try:
-        await mqtt_client.connect(max_retries=3, retry_delay=2)
-        listener_task = asyncio.create_task(mqtt_client.listen())
-    except Exception as e:
-        logger = app.container.logger()
-        logger.warning(f"MQTT 연결 실패, MQTT 기능 없이 서버 시작: {e}")
-
-    yield
-
-    if listener_task:
-        listener_task.cancel()
-        try:
-            await listener_task
-        except asyncio.CancelledError:
-            pass
-
-    await mqtt_client.disconnect()
-
-
 def setup_openapi(app: FastAPI, security_config):
     def custom_openapi():
         if app.openapi_schema:
@@ -87,6 +63,29 @@ def create_app() -> FastAPI:
 
     container = Container()
 
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        mqtt_client = container.mqtt_client()
+        listener_task = None
+
+        try:
+            await mqtt_client.connect()
+            listener_task = asyncio.create_task(mqtt_client.listen())
+        except Exception as e:
+            logger = container.logger()
+            logger.warning(f"MQTT 연결 실패, MQTT 기능 없이 서버 시작: {e}")
+
+        yield
+
+        if listener_task:
+            listener_task.cancel()
+            try:
+                await listener_task
+            except asyncio.CancelledError:
+                pass
+
+        await mqtt_client.disconnect()
+
     app = FastAPI(
         title="Buriburi - FastAPI",
         summary="Buriburi FastAPI 서버입니다.",
@@ -95,10 +94,10 @@ def create_app() -> FastAPI:
         redoc_url=container.redoc_url(),
         openapi_url=container.openapi_url(),
         root_path="/fastapi",
+        lifespan=lifespan,
     )
 
     app.container = container
-    app.lifespan = lifespan
 
     security_config = container.security_config()
 

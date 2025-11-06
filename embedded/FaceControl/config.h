@@ -1,8 +1,8 @@
 #pragma once
 
 // ===== WiFi =====
-#define WIFI_SSID        "iptime Mesh"
-#define WIFI_PASS        "0553213247"
+#define WIFI_SSID        "E108"
+#define WIFI_PASS        "08080808"
 
 // ===== MQTT =====
 #define MQTT_HOST        "ios.kr"     // 브로커 호스트명/IP

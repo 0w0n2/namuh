@@ -28,4 +28,12 @@ def health_controller(
     def mysql_health_check():
         return health_service.check_health_mysql()
 
+    @router.get(
+        "/redis",
+        summary="Redis Health Check Endpoint",
+        description="Redis 캐시 서버의 상태를 확인합니다.",
+    )
+    def redis_health_check():
+        return health_service.check_health_redis()
+
     return router

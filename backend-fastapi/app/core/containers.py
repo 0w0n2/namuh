@@ -6,6 +6,7 @@ from app.core.load_settings import load_settings
 
 from app.core import mysql as mysql_module
 from app.core.mysql import MySQL as MySQLClient
+from app.core.redis import Redis
 from app.security.jwt_provider import JwtProvider
 from app.security.security_config import SecurityConfig
 from app.services.implementation.health_service_impl import HealthServiceImpl
@@ -41,12 +42,15 @@ class Container(containers.DeclarativeContainer):
         pool=mysql_pool,
     )
 
+    redis = providers.Singleton(Redis, settings=settings)
+
     # Services
     jwt_service = providers.Singleton(JwtProvider, settings=settings)
     health_service = providers.Singleton(
         HealthServiceImpl,
         logger=logger,
         mysql=mysql,
+        redis=redis,
     )
     stt_tts_service = providers.Singleton(
         SttTtsServiceImpl, settings=settings, logger=logger

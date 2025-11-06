@@ -9,3 +9,7 @@ class HealthService(ABC):
     @abstractmethod
     def check_health_mysql(self) -> dict:
         pass
+
+    @abstractmethod
+    def check_health_redis(self) -> dict:
+        pass

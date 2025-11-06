@@ -4,16 +4,7 @@ import RobotArmController from '../robot/RobotArmController'
 import SystemStatus from '../monitoring/SystemStatus'
 import TodayStatistics from '../monitoring/TodayStatistics'
 import QuickActionButtons from '../ui/QuickActionButtons'
-
-interface JointAngles {
-  joint0: number
-  joint1: number
-  joint2: number
-  joint3: number
-  joint4: number
-  joint5: number
-  gripper: number
-}
+import { JointAngles } from '../types/robot'
 
 interface LeftPanelProps {
   leftArm: JointAngles

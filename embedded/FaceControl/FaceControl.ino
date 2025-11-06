@@ -53,10 +53,53 @@ volatile uint8_t gExpr = EXPR_NEUTRAL;
 uint32_t gLastExprAt = 0;
 uint32_t gFrame = 0;
 
+// 눈 깜빡임(blink) 상태
+static uint32_t gNextBlinkAt = 0;     // 다음 깜빡임 시작 시각(ms)
+static uint8_t  gBlinkStep = 0;       // 0: 비활성, 1~3: 단계 애니메이션
+static uint32_t gBlinkLastStepAt = 0; // 최근 단계 전환 시각(ms)
+static const uint16_t BLINK_STEP_MS = 60; // 각 단계 지속 시간
+
+static inline bool isBlinkingExpr(uint8_t expr) {
+  // 초기화 이후의 기본 표정에서만 깜빡임 반복 (NEUTRAL/HAPPY)
+  return (expr == EXPR_NEUTRAL) || (expr == EXPR_HAPPY);
+}
+
+static void scheduleNextBlink() {
+  // 2.0s ~ 6.0s 사이 랜덤 간격
+  gNextBlinkAt = millis() + random(2000, 6001);
+}
+
+static void overlayBlink(uint8_t step) {
+  // 눈 좌표 기준: drawEye가 사용하는 4x4 박스의 중앙 부근에 검은 선을 그려 닫히는 느낌 구현
+  // 좌안(4..7, 5..8), 우안(10..13, 5..8)
+  // step 1: 반쯤, step 2: 완전 닫힘, step 3: 반쯤 (열림)
+  if (step == 0) return;
+  uint8_t y1 = 7; // 중앙 라인
+  uint8_t y0 = 6; // 한 줄 위
+  // 왼쪽 눈
+  for (uint8_t x = 4; x <= 7; ++x) {
+    if (step >= 1) setPixel(x, y1, CRGB::Black);
+    if (step >= 2) setPixel(x, y0, CRGB::Black);
+  }
+  // 오른쪽 눈
+  for (uint8_t x = 10; x <= 13; ++x) {
+    if (step >= 1) setPixel(x, y1, CRGB::Black);
+    if (step >= 2) setPixel(x, y0, CRGB::Black);
+  }
+}
+
 // ===== Helpers =====
 void setExpression(uint8_t expr) {
   gExpr = expr;
   gLastExprAt = millis();
+  // 깜빡임 상태 초기화/스케줄링
+  if (isBlinkingExpr(gExpr)) {
+    gBlinkStep = 0;
+    scheduleNextBlink();
+  } else {
+    gBlinkStep = 0;
+    gNextBlinkAt = 0;
+  }
 }
 
 void connectWiFi() {
@@ -102,6 +145,14 @@ void ensureMqttConnected() {
       setExpression(EXPR_HEART);
     } else if (strcmp(cmd, "make_hug") == 0) {
       setExpression(EXPR_HUG);
+    } else if (strcmp(cmd, "hello") == 0) {
+      setExpression(EXPR_HELLO);
+    } else if (strcmp(cmd, "scissors") == 0) {
+      setExpression(EXPR_SCISSORS);
+    } else if (strcmp(cmd, "rock") == 0) {
+      setExpression(EXPR_ROCK);
+    } else if (strcmp(cmd, "paper") == 0) {
+      setExpression(EXPR_PAPER);
     } else if (strcmp(cmd, "set_joint") == 0 || strcmp(cmd, "set_joints") == 0 || strcmp(cmd, "nudge_joint") == 0) {
       setExpression(EXPR_THINKING);
     } else if (strcmp(cmd, "start_follow") == 0) {
@@ -138,6 +189,10 @@ void setup() {
 
   connectWiFi();
   ensureMqttConnected();
+
+  // 랜덤 시드 초기화 (ESP32 하드웨어 난수)
+  randomSeed(esp_random());
+  if (isBlinkingExpr(gExpr)) scheduleNextBlink();
 }
 
 void loop() {
@@ -151,6 +206,26 @@ void loop() {
 
   // 애니메이션 렌더링
   renderExpression(gExpr, gFrame++);
+  // 깜빡임 오버레이: NEUTRAL/HAPPY에서만 동작
+  if (isBlinkingExpr(gExpr)) {
+    uint32_t now = millis();
+    if (gBlinkStep == 0) {
+      if (gNextBlinkAt != 0 && now >= gNextBlinkAt) {
+        gBlinkStep = 1;
+        gBlinkLastStepAt = now;
+      }
+    } else {
+      if (now - gBlinkLastStepAt >= BLINK_STEP_MS) {
+        gBlinkLastStepAt = now;
+        gBlinkStep++;
+        if (gBlinkStep > 3) {
+          gBlinkStep = 0;
+          scheduleNextBlink();
+        }
+      }
+    }
+    if (gBlinkStep > 0) overlayBlink(gBlinkStep);
+  }
   FastLED.show();
   FastLED.delay(1000 / FPS);
 

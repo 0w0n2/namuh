@@ -94,7 +94,12 @@ enum ExprId {
   EXPR_TRACKING,
   EXPR_THINKING,
   EXPR_FOLLOW_ON,
-  EXPR_ERROR
+  EXPR_ERROR,
+  // 추가 액션: hello / scissors / rock / paper
+  EXPR_HELLO,
+  EXPR_SCISSORS,
+  EXPR_ROCK,
+  EXPR_PAPER
 };
 
 static inline void renderNeutral(uint32_t frame) {
@@ -169,6 +174,52 @@ static inline void renderError(uint32_t frame) {
   drawMouth(12, CRGB::Red);
 }
 
+// ---- 추가 표정 렌더러 ----
+static inline void renderHello(uint32_t frame) {
+  clearAll();
+  // 깜빡이는 눈 + 볼에 하트 점
+  bool wink = ((frame / 10) % 2) == 0;
+  drawEye(4, 5, wink ? 1 : 0, 0, CRGB::White, wink ? CRGB::Black : CRGB::Black);
+  drawEye(10,5, wink ? 0 : 1, 0, CRGB::White, CRGB::Black);
+  smallHeart(2, 11, CRGB(255,120,180));
+  smallHeart(11, 11, CRGB(255,120,180));
+  // 살짝 웃는 입
+  for (uint8_t x=5;x<=10;x++) setPixel(x, 12, CRGB(255,200,80));
+}
+
+static inline void renderScissors(uint32_t frame) {
+  clearAll();
+  // 가위: 보라색 V 모양을 깜빡이며 표시
+  drawEye(4, 5, 0, 0, CRGB::White, CRGB::Purple);
+  drawEye(10,5, 0, 0, CRGB::White, CRGB::Purple);
+  uint8_t phase = (frame / 6) % 2; // 0/1 토글
+  CRGB c = CHSV(200, 200, phase ? 220 : 140);
+  // V mouth
+  setPixel(7, 11, c); setPixel(8, 12, c); setPixel(9, 11, c);
+  setPixel(6, 10, c); setPixel(10,10, c);
+}
+
+static inline void renderRock(uint32_t frame) {
+  clearAll();
+  // 바위: 단단한 블록형 입 + 진한 눈썹
+  drawEye(4, 5, 0, 0, CRGB::White, CRGB::Black);
+  drawEye(10,5, 0, 0, CRGB::White, CRGB::Black);
+  // 눈썹
+  for (uint8_t x=3;x<=7;x++) setPixel(x, 4, CRGB(180, 60, 40));
+  for (uint8_t x=9;x<=13;x++) setPixel(x, 4, CRGB(180, 60, 40));
+  // 네모난 입(주기적으로 살짝 밝기 변화)
+  uint8_t v = (frame % 10) < 5 ? 140 : 100;
+  for (uint8_t y=11;y<=12;y++) for (uint8_t x=5;x<=10;x++) setPixel(x, y, CRGB(v, v/2, 0));
+}
+
+static inline void renderPaper(uint32_t frame) {
+  clearAll();
+  // 보: 평평한 입 + 환한 눈동자
+  drawEye(4, 5, (frame/8)%2, 0, CRGB::White, CRGB::Blue);
+  drawEye(10,5, (frame/8)%2, 0, CRGB::White, CRGB::Blue);
+  for (uint8_t x=4;x<=11;x++) setPixel(x, 12, CRGB(200, 220, 255));
+}
+
 // Render router
 static inline void renderExpression(uint8_t expr, uint32_t frame) {
   switch (expr) {
@@ -180,6 +231,10 @@ static inline void renderExpression(uint8_t expr, uint32_t frame) {
     case EXPR_THINKING:   renderThinking(frame); break;
     case EXPR_FOLLOW_ON:  renderFollowOn(frame); break;
     case EXPR_ERROR:      renderError(frame); break;
+    case EXPR_HELLO:      renderHello(frame); break;
+    case EXPR_SCISSORS:   renderScissors(frame); break;
+    case EXPR_ROCK:       renderRock(frame); break;
+    case EXPR_PAPER:      renderPaper(frame); break;
     default:              renderNeutral(frame); break;
   }
 }

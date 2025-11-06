@@ -59,8 +59,6 @@ class S3Client:
             return False
 
     def download_file(self, file_key: str) -> bytes:
-        if not self.file_exists(file_key):
-            raise S3DownloadException(message=f"파일을 찾을 수 없습니다: {file_key}")
         try:
             response = self.s3.get_object(Bucket=self.settings.s3_bucket, Key=file_key)
             return response["Body"].read()
@@ -81,8 +79,6 @@ class S3Client:
             )
 
     def delete_file(self, file_key: str) -> bool:
-        if not self.file_exists(file_key):
-            raise S3DeleteException(message=f"파일을 찾을 수 없습니다: {file_key}")
         try:
             self.s3.delete_object(Bucket=self.settings.s3_bucket, Key=file_key)
             return True

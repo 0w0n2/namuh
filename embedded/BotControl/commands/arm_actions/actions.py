@@ -7,6 +7,9 @@ from .action_heart import ActionHeart
 from .action_hug import ActionHug
 from .action_init_pose import ActionInitPose
 from .action_hello import ActionHello
+from .action_scissors import ActionScissors
+from .action_rock import ActionRock
+from .action_paper import ActionPaper
 
 
 class ArmActions:
@@ -145,3 +148,28 @@ class ArmActions:
             return "ok"
         except Exception as e:
             return f"error:{e}"
+
+    # -------- RPS poses (delegated to per-file actions) --------
+    def scissors(self, cancel_event=None) -> str:
+        return ActionScissors(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+        ).run(cancel_event=cancel_event)
+
+    def rock(self, cancel_event=None) -> str:
+        return ActionRock(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+        ).run(cancel_event=cancel_event)
+
+    def paper(self, cancel_event=None) -> str:
+        return ActionPaper(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+        ).run(cancel_event=cancel_event)

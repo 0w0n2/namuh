@@ -314,6 +314,9 @@ class RobotAppMQTT:
                 "make_hug",
                 "init_pose",
                 "hello",
+                "scissors",
+                "rock",
+                "paper",
                 "manual_control",
             ]
         self._send(
@@ -401,6 +404,9 @@ class RobotAppMQTT:
             self.CMD_MAKE_HEART,
             self.CMD_MAKE_HUG,
             "hello",
+            "scissors",
+            "rock",
+            "paper",
             "set_joint",
             "set_joints",
             "nudge_joint",
@@ -441,6 +447,15 @@ class RobotAppMQTT:
             return
         if cmd == "hello":
             self._cmd_hello("hello")
+            return
+        if cmd == "scissors":
+            self._cmd_scissors("scissors")
+            return
+        if cmd == "rock":
+            self._cmd_rock("rock")
+            return
+        if cmd == "paper":
+            self._cmd_paper("paper")
             return
         if cmd == self.CMD_INIT_POSE:
             self._cmd_init_pose(cmd)
@@ -602,6 +617,50 @@ class RobotAppMQTT:
             )
             return
         self._start_action(cmd, lambda cancel: self.actions.hello(cancel_event=cancel))
+
+    def _cmd_scissors(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(
+            cmd, lambda cancel: self.actions.scissors(cancel_event=cancel)
+        )
+
+    def _cmd_rock(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(cmd, lambda cancel: self.actions.rock(cancel_event=cancel))
+
+    def _cmd_paper(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(cmd, lambda cancel: self.actions.paper(cancel_event=cancel))
 
     def _cmd_set_joint(self, cmd: str, data: Dict[str, Any]):
         if self.actions is None:

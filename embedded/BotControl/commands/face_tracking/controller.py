@@ -8,13 +8,13 @@ from . import PID
 
 class FaceTrackingController:
     """
-    Face tracking controller that detects a face and moves the arm to follow it.
+    얼굴을 검출하고 팔을 움직여 따라가도록 제어하는 페이스 트래킹 컨트롤러.
 
-    It uses a PID controller similar to the reference implementation and publishes
-    periodic updates via callback.
+    레퍼런스 구현과 유사한 PID 제어기를 사용하며, 콜백을 통해 주기적으로
+    상태 업데이트를 발행합니다.
 
-    Callback signature: callback(event: dict)
-    Example event: {
+    콜백 시그니처: callback(event: dict)
+    이벤트 예시: {
         "type": "face_tracking", "detected": bool, "bbox": {x,y,w,h}?,
         "joints": [s1..s6], "ts": "..."
     }
@@ -32,18 +32,18 @@ class FaceTrackingController:
         self._thread: Optional[threading.Thread] = None
         self._stop_event = threading.Event()
         self._lock = threading.Lock()
-        # External shared Arm I/O lock can be injected later via setter; default to internal lock if not provided
+        # 외부에서 Arm I/O 공유 락을 주입(setter)할 수 있습니다. 미제공 시 내부 락 사용.
         self._arm_lock: Optional[threading.Lock] = None
         self._callback: Optional[Callable[[dict], None]] = None
 
-        # PID and target states
+        # PID 및 타깃 상태값
         self._target_servox = 90
         self._target_servoy = 45
-        # Use shared PID implementation (consistent with face_follow.py)
+        # 공용 PID 구현 사용(face_follow.py와 일관)
         self._pid_x = PID.PositionalPID(0.25, 0.1, 0.05)
         self._pid_y = PID.PositionalPID(0.25, 0.1, 0.05)
 
-        # Load cascade from the same folder as this controller first, fallback to cv2 default
+        # 이 컨트롤러와 같은 폴더의 캐스케이드를 우선 로드하고, 없으면 cv2 기본 경로 사용
         local_dir = os.path.dirname(os.path.abspath(__file__))
         local_cascade = os.path.join(local_dir, "haarcascade_frontalface_default.xml")
         if os.path.isfile(local_cascade):
@@ -57,7 +57,7 @@ class FaceTrackingController:
         self._callback = callback
 
     def set_arm_io_lock(self, lock: threading.Lock):
-        """Inject a shared Arm I/O lock to serialize Arm_Lib access across components."""
+        """컴포넌트 간 Arm_Lib 접근을 직렬화하기 위해 공유 Arm I/O 락을 주입합니다."""
         self._arm_lock = lock
 
     def start(self) -> bool:
@@ -109,8 +109,8 @@ class FaceTrackingController:
             last_cmd = 0.0
             last_servox: Optional[int] = None
             last_servoy: Optional[int] = None
-            min_cmd_interval = 0.15  # seconds, limit how often we command servos
-            min_angle_delta = 1  # degrees, ignore tiny adjustments
+            min_cmd_interval = 0.15  # 초 단위. 서보 명령 빈도를 제한
+            min_angle_delta = 1  # 도(degree) 단위. 미세 조정은 무시
             interval_s = self._update_interval_ms / 1000.0
 
             while not self._stop_event.is_set():
@@ -129,15 +129,15 @@ class FaceTrackingController:
                     x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
                     if w >= 10 and h >= 10:
                         bbox = (int(x), int(y), int(w), int(h))
-                        # Face center
+                        # 얼굴 중심 좌표
                         cx = x + w / 2.0
                         cy = y + h / 2.0
 
-                        # Deadzone around center
+                        # 중심 주변 데드존(dead zone)
                         dead_x = (260, 380)
                         dead_y = (180, 300)
 
-                        # Update X (pan)
+                        # X축(팬) 갱신
                         if not (
                             (self._target_servox >= 180 and cx <= 320)
                             or (self._target_servox <= 0 and cx >= 320)
@@ -153,7 +153,7 @@ class FaceTrackingController:
                                 if self._target_servox < 0:
                                     self._target_servox = 0
 
-                        # Update Y (tilt)
+                        # Y축(틸트) 갱신
                         if not (
                             (self._target_servoy >= 180 and cy <= 240)
                             or (self._target_servoy <= 0 and cy >= 240)
@@ -179,12 +179,10 @@ class FaceTrackingController:
                             90,
                             30,
                         ]
-                        # Rate-limit servo commands and ignore tiny changes to reduce jitter
+                        # 서보 명령에 레이트 리밋을 적용하고, 미세한 변경은 무시하여 떨림(jitter) 방지
                         now_cmd = time.time()
                         sx = int(joints[0])
-                        sy = (
-                            int(joints[2]) * 2
-                        )  # approximate original servoy before halving
+                        sy = int(joints[2]) * 2  # 절반 적용 전의 원래 servoy를 근사
                         should_send = False
                         if last_servox is None or last_servoy is None:
                             should_send = True

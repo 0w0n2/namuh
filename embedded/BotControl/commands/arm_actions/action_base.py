@@ -69,6 +69,24 @@ class ActionBase:
         except Exception:
             pass
 
+    def write6_with_overlap(
+        self, angles: List[int], move_ms: int, overlap_ms: int, cancel_event
+    ) -> bool:
+        """연속 프레임을 자연스럽게 연결하기 위한 보조 함수.
+
+        - 현재 프레임을 write6_reliable로 시작하고,
+        - (move_ms - overlap_ms) 만큼만 대기한 뒤 호출자에게 제어를 반환합니다.
+          호출자는 즉시 다음 프레임을 전송하여 끊김 없이 이어지게 할 수 있습니다.
+
+        반환값: 취소되지 않으면 True, cancel_event로 중단되면 False.
+        """
+        try:
+            self.write6_reliable(angles, move_ms)
+        except Exception:
+            pass
+        wait_s = max(0.0, (int(move_ms) - max(0, int(overlap_ms))) / 1000.0)
+        return self.sleep_interruptible(wait_s, cancel_event)
+
     # ---- 취소 지원 대기 ----
     def sleep_interruptible(self, seconds: float, cancel_event) -> bool:
         if cancel_event is None:

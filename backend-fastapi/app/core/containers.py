@@ -8,12 +8,14 @@ from app.core import mysql as mysql_module
 from app.core.mysql import MySQL as MySQLClient
 from app.core.redis import Redis
 from app.core.s3 import S3Client
+from app.core.mqtt import MQTTClient
 from app.security.jwt_provider import JwtProvider
 from app.security.security_config import SecurityConfig
 from app.services.implementation.health_service_impl import HealthServiceImpl
 from app.services.implementation.auth_service_impl import AuthServiceImpl
 from app.services.implementation.stt_tts_service_impl import SttTtsServiceImpl
 from app.services.implementation.s3_service_impl import S3ServiceImpl
+from app.services.implementation.mqtt_service_impl import MQTTServiceImpl
 
 
 class Container(containers.DeclarativeContainer):
@@ -22,6 +24,7 @@ class Container(containers.DeclarativeContainer):
             "app.controllers.health_controller",
             "app.controllers.stt_tts_controller",
             "app.controllers.s3_controller",
+            "app.controllers.mqtt_controller",
             "app.middlewares.jwt_middleware",
             "app.middlewares.logging_middleware",
         ]
@@ -40,6 +43,9 @@ class Container(containers.DeclarativeContainer):
     redis = providers.Singleton(Redis, settings=settings)
     s3_client = providers.Singleton(S3Client, settings=settings)
 
+    # MQTT Client
+    mqtt_client = providers.Singleton(MQTTClient, settings=settings, logger=logger)
+
     # Services
     jwt_service = providers.Singleton(JwtProvider, settings=settings)
     health_service = providers.Singleton(
@@ -53,6 +59,9 @@ class Container(containers.DeclarativeContainer):
         SttTtsServiceImpl, settings=settings, logger=logger
     )
     s3_service = providers.Singleton(S3ServiceImpl, s3_client=s3_client, logger=logger)
+    mqtt_service = providers.Singleton(
+        MQTTServiceImpl, mqtt_client=mqtt_client, logger=logger
+    )
 
     auth_service = providers.Singleton(
         AuthServiceImpl,

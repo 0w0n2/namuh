@@ -1,3 +1,4 @@
+import asyncio
 import logging
 
 import uvicorn
@@ -13,6 +14,7 @@ from app.core.exceptions.exception_handler import (
     app_exception_handler,
     generic_exception_handler,
 )
+from contextlib import asynccontextmanager
 
 
 def setup_openapi(app: FastAPI, security_config):
@@ -61,6 +63,20 @@ def create_app() -> FastAPI:
 
     container = Container()
 
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        mqtt_client = container.mqtt_client()
+
+        try:
+            await mqtt_client.start()
+        except Exception as e:
+            logger = container.logger()
+            logger.warning(f"MQTT 클라이언트 시작 중 오류 발생: {e}")
+
+        yield
+
+        await mqtt_client.stop()
+
     app = FastAPI(
         title="Buriburi - FastAPI",
         summary="Buriburi FastAPI 서버입니다.",
@@ -69,6 +85,7 @@ def create_app() -> FastAPI:
         redoc_url=container.redoc_url(),
         openapi_url=container.openapi_url(),
         root_path="/fastapi",
+        lifespan=lifespan,
     )
 
     app.container = container

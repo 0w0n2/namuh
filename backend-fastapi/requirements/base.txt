@@ -13,3 +13,5 @@ aiomysql
 sqlalchemy
 redis
 boto3
+paho-mqtt
+aiomqtt

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 
-type RobotState = 'IDLE' | 'WORKING' | 'HEART' | 'HUG' | 'HI' | 'GAME' | 'SCISSORS' | 'ROCK' | 'PAPER'
+type RobotState = 'IDLE' | 'HEART' | 'HUG' | 'HI' | 'GAME' | 'SCISSORS' | 'ROCK' | 'PAPER'
 
 interface StateHistory {
   timestamp: string
@@ -11,7 +11,6 @@ interface StateHistory {
 
 const stateConfig: Record<RobotState, { color: string; label: string; emoji: string }> = {
   IDLE: { color: 'gray', label: 'Idle', emoji: '😴' },
-  WORKING: { color: 'cyan', label: 'Working', emoji: '🤖' },
   HEART: { color: 'pink', label: 'Heart', emoji: '💖' },
   HUG: { color: 'purple', label: 'Hug', emoji: '🤗' },
   HI: { color: 'green', label: 'Hi', emoji: '👋' },
@@ -86,9 +85,9 @@ const stateStyles: Record<string, {
 export default function RobotStateMachine() {
   const [currentState, setCurrentState] = useState<RobotState>('IDLE')
   const [stateHistory, setStateHistory] = useState<StateHistory[]>([
-    { timestamp: '14:30:12', from: 'IDLE', to: 'WORKING', reason: 'Wake word detected' },
-    { timestamp: '14:30:45', from: 'WORKING', to: 'HEART', reason: 'STT: "사랑해"' },
-    { timestamp: '14:30:50', from: 'HEART', to: 'IDLE', reason: 'Action completed' },
+    { timestamp: '14:30:12', from: 'IDLE', to: 'HEART', reason: 'STT: "사랑해"' },
+    { timestamp: '14:30:45', from: 'HEART', to: 'HI', reason: 'Gesture detected' },
+    { timestamp: '14:30:50', from: 'HI', to: 'IDLE', reason: 'Action completed' },
   ])
 
   // 시뮬레이션: 5초마다 랜덤 상태 변경

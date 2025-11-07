@@ -10,6 +10,10 @@ from .action_hello import ActionHello
 from .action_scissors import ActionScissors
 from .action_rock import ActionRock
 from .action_paper import ActionPaper
+from .action_good_morning import ActionGoodMorning
+from .action_good_night import ActionGoodNight
+from .action_hungry import ActionHungry
+from .action_ate_all import ActionAteAll
 
 
 class ArmActions:
@@ -166,6 +170,39 @@ class ArmActions:
 
     def paper(self, cancel_event=None) -> str:
         return ActionPaper(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+        ).run(cancel_event=cancel_event)
+
+    # -------- 신규 액션들 --------
+    def good_morning(self, cancel_event=None) -> str:
+        return ActionGoodMorning(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+        ).run(cancel_event=cancel_event)
+
+    def good_night(self, cancel_event=None) -> str:
+        return ActionGoodNight(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+        ).run(cancel_event=cancel_event)
+
+    def hungry(self, cancel_event=None) -> str:
+        return ActionHungry(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+        ).run(cancel_event=cancel_event)
+
+    def ate_all(self, cancel_event=None) -> str:
+        return ActionAteAll(
             self.arm,
             robot_id=self.robot_id,
             arm_lock=self._arm_lock,

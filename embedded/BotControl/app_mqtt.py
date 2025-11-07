@@ -281,12 +281,26 @@ class RobotAppMQTT:
             except Exception as e:
                 self.log.warning("TLS setup failed: %s", e)
 
-    # -------------- Command constants (snake_case only) --------------
-    CMD_START_FT = "start_face_tracking"
-    CMD_STOP_FT = "stop_face_tracking"
-    CMD_INIT_POSE = "init_pose"
-    CMD_MAKE_HEART = "make_heart"
-    CMD_MAKE_HUG = "make_hug"
+    # -------------- 명령어 constants (snake_case) --------------
+    CMD_INIT_POSE = "init_pose"           # 초기 자세로 이동
+    CMD_MAKE_HEART = "make_heart"         # 하트 제스처
+    CMD_MAKE_HUG = "make_hug"             # 포옹(허그) 제스처
+    CMD_MAKE_HELLO = "make_hello"         # 안녕(손인사) 제스처
+    CMD_SCISSORS = "scissors"             # 가위 제스처
+    CMD_ROCK = "rock"                     # 바위 제스처
+    CMD_PAPER = "paper"                   # 보 제스처
+    CMD_GOOD_MORNING = "good_morning"     # 좋은 아침 제스처
+    CMD_GOOD_NIGHT = "good_night"         # 잘 자요 제스처
+    CMD_ATE_ALL = "ate_all"               # 다 먹었어 제스처
+    CMD_HUNGRY = "hungry"                 # 배고파 제스처
+    # ----------------------- 테스트용 명령어 -----------------------
+    CMD_START_FT = "start_face_tracking"  # 얼굴 추적 시작
+    CMD_STOP_FT = "stop_face_tracking"    # 얼굴 추적 중지
+    CMD_SET_JOINT = "set_joint"           # 단일 관절 각도 설정
+    CMD_SET_JOINTS = "set_joints"         # 6개 관절 각도 일괄 설정
+    CMD_NUDGE_JOINT = "nudge_joint"       # 단일 관절 미세 이동
+    CMD_START_FOLLOW = "start_follow"     # 따라하기 시작(리더 미러링)
+    CMD_END_FOLLOW = "end_follow"         # 따라하기 종료
 
     # -------------- MQTT 콜백 --------------
     def _on_connect(
@@ -310,13 +324,17 @@ class RobotAppMQTT:
             capabilities.append("face_tracking")
         if self.actions is not None:
             capabilities += [
-                "make_heart",
-                "make_hug",
-                "init_pose",
-                "hello",
-                "scissors",
-                "rock",
-                "paper",
+                self.CMD_MAKE_HEART,
+                self.CMD_MAKE_HUG,
+                self.CMD_INIT_POSE,
+                self.CMD_MAKE_HELLO,
+                self.CMD_SCISSORS,
+                self.CMD_ROCK,
+                self.CMD_PAPER,
+                self.CMD_GOOD_MORNING,
+                self.CMD_GOOD_NIGHT,
+                self.CMD_HUNGRY,
+                self.CMD_ATE_ALL,
                 "manual_control",
             ]
         self._send(
@@ -403,15 +421,19 @@ class RobotAppMQTT:
             self.CMD_INIT_POSE,
             self.CMD_MAKE_HEART,
             self.CMD_MAKE_HUG,
-            "hello",
-            "scissors",
-            "rock",
-            "paper",
-            "set_joint",
-            "set_joints",
-            "nudge_joint",
-            "start_follow",
-            "end_follow",
+            self.CMD_MAKE_HELLO,
+            self.CMD_SCISSORS,
+            self.CMD_ROCK,
+            self.CMD_PAPER,
+            self.CMD_GOOD_MORNING,
+            self.CMD_GOOD_NIGHT,
+            self.CMD_HUNGRY,
+            self.CMD_ATE_ALL,
+            self.CMD_SET_JOINT,
+            self.CMD_SET_JOINTS,
+            self.CMD_NUDGE_JOINT,
+            self.CMD_START_FOLLOW,
+            self.CMD_END_FOLLOW,
         }
         if cmd not in valid:
             self._send(
@@ -445,34 +467,46 @@ class RobotAppMQTT:
         if cmd == self.CMD_MAKE_HUG:
             self._cmd_hug(cmd)
             return
-        if cmd == "hello":
-            self._cmd_hello("hello")
+        if cmd == self.CMD_MAKE_HELLO:
+            self._cmd_hello(cmd)
             return
-        if cmd == "scissors":
-            self._cmd_scissors("scissors")
+        if cmd == self.CMD_SCISSORS:
+            self._cmd_scissors(cmd)
             return
-        if cmd == "rock":
-            self._cmd_rock("rock")
+        if cmd == self.CMD_ROCK:
+            self._cmd_rock(cmd)
             return
-        if cmd == "paper":
-            self._cmd_paper("paper")
+        if cmd == self.CMD_PAPER:
+            self._cmd_paper(cmd)
             return
         if cmd == self.CMD_INIT_POSE:
             self._cmd_init_pose(cmd)
             return
-        if cmd == "set_joint":
-            self._cmd_set_joint("set_joint", data)
+        if cmd == self.CMD_GOOD_MORNING:
+            self._cmd_good_morning(cmd)
             return
-        if cmd == "set_joints":
-            self._cmd_set_joints("set_joints", data)
+        if cmd == self.CMD_GOOD_NIGHT:
+            self._cmd_good_night(cmd)
             return
-        if cmd == "nudge_joint":
-            self._cmd_nudge_joint("nudge_joint", data)
+        if cmd == self.CMD_HUNGRY:
+            self._cmd_hungry(cmd)
             return
-        if cmd == "start_follow":
+        if cmd == self.CMD_ATE_ALL:
+            self._cmd_ate_all(cmd)
+            return
+        if cmd == self.CMD_SET_JOINT:
+            self._cmd_set_joint(self.CMD_SET_JOINT, data)
+            return
+        if cmd == self.CMD_SET_JOINTS:
+            self._cmd_set_joints(self.CMD_SET_JOINTS, data)
+            return
+        if cmd == self.CMD_NUDGE_JOINT:
+            self._cmd_nudge_joint(self.CMD_NUDGE_JOINT, data)
+            return
+        if cmd == self.CMD_START_FOLLOW:
             self._cmd_start_follow(data)
             return
-        if cmd == "end_follow":
+        if cmd == self.CMD_END_FOLLOW:
             self._cmd_end_follow()
             return
         self._send(
@@ -617,6 +651,62 @@ class RobotAppMQTT:
             )
             return
         self._start_action(cmd, lambda cancel: self.actions.hello(cancel_event=cancel))
+
+    def _cmd_good_morning(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(cmd, lambda cancel: self.actions.good_morning(cancel_event=cancel))
+
+    def _cmd_good_night(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(cmd, lambda cancel: self.actions.good_night(cancel_event=cancel))
+
+    def _cmd_hungry(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(cmd, lambda cancel: self.actions.hungry(cancel_event=cancel))
+
+    def _cmd_ate_all(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(cmd, lambda cancel: self.actions.ate_all(cancel_event=cancel))
 
     def _cmd_scissors(self, cmd: str):
         if self.actions is None:
@@ -824,7 +914,7 @@ class RobotAppMQTT:
                 {
                     "type": "result",
                     "ts": now_iso(),
-                    "command": "start_follow",
+                    "command": self.CMD_START_FOLLOW,
                     "status": "ignored",
                     "outcome": "not_follower",
                 }
@@ -838,7 +928,7 @@ class RobotAppMQTT:
             {
                 "type": "result",
                 "ts": now_iso(),
-                "command": "start_follow",
+                "command": self.CMD_START_FOLLOW,
                 "status": "started",
                 "outcome": {
                     "leader": leader,
@@ -854,7 +944,7 @@ class RobotAppMQTT:
                 {
                     "type": "result",
                     "ts": now_iso(),
-                    "command": "end_follow",
+                    "command": self.CMD_END_FOLLOW,
                     "status": "not_running",
                 }
             )
@@ -865,7 +955,7 @@ class RobotAppMQTT:
             {
                 "type": "result",
                 "ts": now_iso(),
-                "command": "end_follow",
+                "command": self.CMD_END_FOLLOW,
                 "status": "stopped",
             }
         )

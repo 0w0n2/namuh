@@ -208,10 +208,14 @@
 				<button id="cmdInit" class="btn">Init Pose</button>
 				<button id="cmdHeart" class="btn">Make Heart</button>
 				<button id="cmdHug" class="btn">Make Hug</button>
-					<button id="cmdHello" class="btn">Hello</button>
+						<button id="cmdHello" class="btn">안녕?</button>
 				<button id="cmdScissors" class="btn">가위</button>
 				<button id="cmdRock" class="btn">바위</button>
 				<button id="cmdPaper" class="btn">보</button>
+					<button id="cmdGoodMorning" class="btn">굿모닝</button>
+					<button id="cmdGoodNight" class="btn">굿나잇</button>
+					<button id="cmdHungry" class="btn">배고파</button>
+					<button id="cmdAteAll" class="btn">다먹었어!</button>
 				<span style="width: 1px; height: 20px; background: #ddd"></span>
 				<button id="cmdStartFollow" class="btn">Start Follow</button>
 				<button id="cmdEndFollow" class="btn">End Follow</button>
@@ -634,10 +638,14 @@
 			$("cmdInit").onclick = () => publishFor("all", { type: "command", command: "init_pose", who: "frontend" });
 			$("cmdHeart").onclick = () => publishFor("all", { type: "command", command: "make_heart", who: "frontend" });
 			$("cmdHug").onclick = () => publishFor("all", { type: "command", command: "make_hug", who: "frontend" });
-			$("cmdHello").onclick = () => publishFor("all", { type: "command", command: "hello", who: "frontend" });
+			$("cmdHello").onclick = () => publishFor("all", { type: "command", command: "make_hello", who: "frontend" });
 			$("cmdScissors").onclick = () => publishFor("all", { type: "command", command: "scissors", who: "frontend" });
 			$("cmdRock").onclick = () => publishFor("all", { type: "command", command: "rock", who: "frontend" });
 			$("cmdPaper").onclick = () => publishFor("all", { type: "command", command: "paper", who: "frontend" });
+			$("cmdGoodMorning").onclick = () => publishFor("all", { type: "command", command: "good_morning", who: "frontend" });
+			$("cmdGoodNight").onclick = () => publishFor("all", { type: "command", command: "good_night", who: "frontend" });
+			$("cmdHungry").onclick = () => publishFor("all", { type: "command", command: "hungry", who: "frontend" });
+			$("cmdAteAll").onclick = () => publishFor("all", { type: "command", command: "ate_all", who: "frontend" });
 			$("cmdStartFollow").onclick = () => {
 				// 명시적으로 리더/팔로워를 전달하여 환경 설정 불일치에도 안정 동작
 				const tRaw = document.getElementById("r_set_joint_ms")?.value;

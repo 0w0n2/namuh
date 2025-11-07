@@ -287,6 +287,11 @@ class RobotAppMQTT:
     CMD_INIT_POSE = "init_pose"
     CMD_MAKE_HEART = "make_heart"
     CMD_MAKE_HUG = "make_hug"
+    CMD_MAKE_HELLO = "make_hello"  # alias for hello
+    CMD_GOOD_MORNING = "good_morning"
+    CMD_GOOD_NIGHT = "good_night"
+    CMD_HUNGRY = "hungry"
+    CMD_ATE_ALL = "ate_all"
 
     # -------------- MQTT 콜백 --------------
     def _on_connect(
@@ -314,9 +319,14 @@ class RobotAppMQTT:
                 "make_hug",
                 "init_pose",
                 "hello",
+                "make_hello",
                 "scissors",
                 "rock",
                 "paper",
+                "good_morning",
+                "good_night",
+                "hungry",
+                "ate_all",
                 "manual_control",
             ]
         self._send(
@@ -404,9 +414,14 @@ class RobotAppMQTT:
             self.CMD_MAKE_HEART,
             self.CMD_MAKE_HUG,
             "hello",
+            self.CMD_MAKE_HELLO,
             "scissors",
             "rock",
             "paper",
+            self.CMD_GOOD_MORNING,
+            self.CMD_GOOD_NIGHT,
+            self.CMD_HUNGRY,
+            self.CMD_ATE_ALL,
             "set_joint",
             "set_joints",
             "nudge_joint",
@@ -445,7 +460,7 @@ class RobotAppMQTT:
         if cmd == self.CMD_MAKE_HUG:
             self._cmd_hug(cmd)
             return
-        if cmd == "hello":
+        if cmd in {"hello", self.CMD_MAKE_HELLO}:
             self._cmd_hello("hello")
             return
         if cmd == "scissors":
@@ -459,6 +474,18 @@ class RobotAppMQTT:
             return
         if cmd == self.CMD_INIT_POSE:
             self._cmd_init_pose(cmd)
+            return
+        if cmd == self.CMD_GOOD_MORNING:
+            self._cmd_good_morning(cmd)
+            return
+        if cmd == self.CMD_GOOD_NIGHT:
+            self._cmd_good_night(cmd)
+            return
+        if cmd == self.CMD_HUNGRY:
+            self._cmd_hungry(cmd)
+            return
+        if cmd == self.CMD_ATE_ALL:
+            self._cmd_ate_all(cmd)
             return
         if cmd == "set_joint":
             self._cmd_set_joint("set_joint", data)
@@ -617,6 +644,62 @@ class RobotAppMQTT:
             )
             return
         self._start_action(cmd, lambda cancel: self.actions.hello(cancel_event=cancel))
+
+    def _cmd_good_morning(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(cmd, lambda cancel: self.actions.good_morning(cancel_event=cancel))
+
+    def _cmd_good_night(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(cmd, lambda cancel: self.actions.good_night(cancel_event=cancel))
+
+    def _cmd_hungry(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(cmd, lambda cancel: self.actions.hungry(cancel_event=cancel))
+
+    def _cmd_ate_all(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(cmd, lambda cancel: self.actions.ate_all(cancel_event=cancel))
 
     def _cmd_scissors(self, cmd: str):
         if self.actions is None:

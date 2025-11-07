@@ -46,3 +46,12 @@ openvidu:
   url: ${OPENVIDU_URL}
   secret: ${OPENVIDU_SECRET}
   session-prefix: ${OPENVIDU_SESSION_PREFIX}
+
+security:
+  cors:
+    allowed-origins: ${ALLOWED_ORIGINS}
+    allowed-methods: ${ALLOWED_METHODS}
+    allowed-headers: ${ALLOWED_HEADERS}
+    allow-credentials: ${ALLOWED_ALLOW_CREDENTIALS}
+    exposed-headers: ${ALLOWED_EXPOSED_HEADERS}
+    max-age: ${ALLOWED_MAX_AGE}

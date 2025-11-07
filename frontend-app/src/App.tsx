@@ -13,6 +13,7 @@ import WiFiFindingPage from './pages/robotpages/WiFiFindingPage'
 import WiFiListPage from './pages/robotpages/WiFiListPage'
 import HomePage from './pages/HomePage'
 import MyPage from './pages/user/MyPage'
+import CallbackPage from './pages/callback/CallbackPage'
 
 function App() {
   return (
@@ -21,6 +22,9 @@ function App() {
         <Route path="/" element={<WelcomePage />} />
         <Route path="/signin" element={<SignInPage />} />
         <Route path="/home" element={<HomePage />} />
+
+        {/* Login Callback */}
+        <Route path="/callback" element={<CallbackPage />} />
 
         {/* Func. Video */}
         <Route path="/video" element={<VideoListPage />} />

@@ -1,6 +1,6 @@
 package com.buriburi.oily.api.robot.service;
 
-import com.buriburi.oily.api.robot.dto.RobotStatusMessage;
+import com.buriburi.oily.api.robot.dto.in.RobotStatusMessage;
 import com.buriburi.oily.api.robot.entity.Robot;
 import com.buriburi.oily.api.robot.entity.RobotStatus;
 import com.buriburi.oily.api.robot.repository.RobotRepository;
@@ -14,7 +14,7 @@ import org.springframework.util.StringUtils;
 
 @Service
 @RequiredArgsConstructor
-public class RobotWsService {
+public class RobotSTOMPService {
 
     private final RobotRepository robotRepository;
     private final SimpMessagingTemplate messagingTemplate;

@@ -40,7 +40,13 @@ public enum BaseResponseStatus {
      * -1600
      */
     OPENVIDU_TOKEN_NOT_FOUND(HttpStatus.BAD_REQUEST, false, -1600, "세션 접근 권한이 없습니다."),
-    OPENVIDU_SESSION_NOT_FOUND(HttpStatus.NOT_FOUND, false, -1604, "존재하지 않는 세션입니다.");
+    OPENVIDU_SESSION_NOT_FOUND(HttpStatus.NOT_FOUND, false, -1604, "존재하지 않는 세션입니다."),
+
+    /**
+     * AWS 에러
+     * -1700
+     */
+    S3_FILE_UPLOAD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, false, -1700, "파일 업로드에 실패했습니다.");
 
     private final HttpStatusCode httpStatusCode;
     private final boolean isSuccess;

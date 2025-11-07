@@ -1,4 +1,4 @@
-package com.buriburi.oily.api.robot.dto;
+package com.buriburi.oily.api.robot.dto.in;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

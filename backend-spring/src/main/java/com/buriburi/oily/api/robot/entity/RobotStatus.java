@@ -10,4 +10,6 @@ public enum RobotStatus {
     ROCK,
     SCISSORS,
     PAPER,
+    ERROR,
+    UNKNOWN;
 }

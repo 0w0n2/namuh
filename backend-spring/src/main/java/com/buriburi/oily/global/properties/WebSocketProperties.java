@@ -10,7 +10,7 @@ import java.util.List;
 @Getter
 @Setter
 @Configuration
-@ConfigurationProperties(prefix = "websocket")
+@ConfigurationProperties(prefix = "security")
 public class WebSocketProperties {
     private List<String> allowedOrigins;
 }

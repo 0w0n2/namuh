@@ -16,6 +16,7 @@
   "type": "commonjs",
   "dependencies": {
     "@lottiefiles/dotlottie-react": "^0.17.6",
+    "axios": "^1.13.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.5",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.16",
+    "@types/node": "^24.10.0",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "@types/tailwindcss": "^3.0.11",

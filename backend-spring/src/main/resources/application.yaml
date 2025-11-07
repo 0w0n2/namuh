@@ -30,7 +30,6 @@ spring:
       hibernate:
         format_sql: ${JPA_FORMAT_SQL}
         dialect: ${JPA_DIALECT}
-<<<<<<< HEAD
     show-sql: ${JPA_SHOW_SQL}
 
   cloud:
@@ -43,10 +42,7 @@ spring:
       s3:
         bucket: ${AWS_S3_BUCKET}
 
-apis:
-  livekit:
-    key: ${APIS_LIVEKIT_KEY}
-    secret: ${APIS_LIVEKIT_SECRET}
-=======
-    show-sql: ${JPA_SHOW_SQL}
->>>>>>> 93c4753 ([BE] feat: mqtt수신 후 status갱신)
+openvidu:
+  url: ${OPENVIDU_URL}
+  secret: ${OPENVIDU_SECRET}
+  session-prefix: ${OPENVIDU_SESSION_PREFIX}

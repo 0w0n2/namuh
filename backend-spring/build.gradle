@@ -64,13 +64,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
     implementation 'org.springframework.boot:spring-boot-starter-cache'
 
-<<<<<<< HEAD
-    // == Openvidu ==
-    implementation 'io.livekit:livekit-server:0.8.2'
-    implementation 'org.jetbrains.kotlin:kotlin-reflect:1.9.25'
-
     // == Openvidu (2.31.0) ==
-	implementation 'io.openvidu:openvidu-java-client:2.31.0'
+    implementation 'io.openvidu:openvidu-java-client:2.31.0'
 
     // == WebSocket ==
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
@@ -81,14 +76,10 @@ dependencies {
     // Image Processing
     implementation "com.sksamuel.scrimage:scrimage-core:4.0.32"
     implementation "com.sksamuel.scrimage:scrimage-webp:4.0.32"
-=======
-    // == WebSocket ==
-    implementation 'org.springframework.boot:spring-boot-starter-websocket'
 
     // == Mqtt ==
     implementation 'org.springframework.integration:spring-integration-mqtt:5.5.3'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.2'
->>>>>>> 93c4753 ([BE] feat: mqtt수신 후 status갱신)
 }
 
 tasks.named('test') {

@@ -99,7 +99,12 @@ enum ExprId {
   EXPR_HELLO,
   EXPR_SCISSORS,
   EXPR_ROCK,
-  EXPR_PAPER
+  EXPR_PAPER,
+  // 신규 액션 표정들
+  EXPR_GOOD_MORNING,
+  EXPR_GOOD_NIGHT,
+  EXPR_HUNGRY,
+  EXPR_ATE_ALL
 };
 
 static inline void renderNeutral(uint32_t frame) {
@@ -220,6 +225,75 @@ static inline void renderPaper(uint32_t frame) {
   for (uint8_t x=4;x<=11;x++) setPixel(x, 12, CRGB(200, 220, 255));
 }
 
+static inline void renderGoodMorning(uint32_t frame) {
+  clearAll();
+  // 해가 떠오르는 느낌: 상단 노란/오렌지 그라디언트 + 눈 반짝임
+  for (uint8_t y=0;y<4;y++) {
+    for (uint8_t x=0;x<MATRIX_W;x++) {
+      uint8_t v = 180 - y*30;
+      setPixel(x,y, CRGB(v, 140 + y*10, 20));
+    }
+  }
+  drawEye(4,5, (frame/6)%3, 0, CRGB::White, CRGB::Black);
+  drawEye(10,5, (frame/6)%3, 0, CRGB::White, CRGB::Black);
+  // 밝아지는 미소
+  uint8_t phase = (frame/10)%3; // 0..2
+  for (uint8_t x=5;x<=10;x++) setPixel(x, 12, CHSV(30 + phase*10, 200, 200));
+}
+
+static inline void renderGoodNight(uint32_t frame) {
+  clearAll();
+  // 달과 별: 좌측 위 달, 주변 점멸 별
+  circle(3,3,2, CRGB(200,200,120));
+  for (uint8_t i=0;i<6;i++) {
+    uint8_t sx = (i*3 + frame) % MATRIX_W;
+    uint8_t sy = 2 + (i*5) % 6;
+    setPixel(sx, sy, (frame/4 + i)%2 ? CRGB(40,40,80) : CRGB(120,120,160));
+  }
+  // 졸린 눈: 반쯤 감김
+  drawEye(4,5,1,1, CRGB::White, CRGB(10,10,40));
+  drawEye(10,5,1,1, CRGB::White, CRGB(10,10,40));
+  // 잔잔한 입
+  for (uint8_t x=6;x<=9;x++) setPixel(x, 12, CRGB(60,40,80));
+}
+
+static inline void renderHungry(uint32_t frame) {
+  clearAll();
+  // 배고픔: 가운데 접시 + 움직이는 포크/숟가락 아이콘
+  circle(8,9,4, CRGB(50,50,50));
+  circle(8,9,3, CRGB(10,10,10));
+  // 눈은 기대감으로 위쪽
+  drawEye(4,5,0,0, CRGB::White, CRGB::Black);
+  drawEye(10,5,0,0, CRGB::White, CRGB::Black);
+  // 포크/숟가락 교대
+  bool fork = ((frame/15)%2)==0;
+  if (fork) {
+    // 포크: 오른쪽
+    for (uint8_t y=6;y<=11;y++) setPixel(13,y, CRGB(150,150,160));
+    setPixel(12,6, CRGB(150,150,160)); setPixel(14,6, CRGB(150,150,160));
+  } else {
+    // 숟가락: 왼쪽
+    for (uint8_t y=6;y<=11;y++) setPixel(2,y, CRGB(150,150,160));
+    circle(2,6,1, CRGB(150,150,160));
+  }
+  // 입: 살짝 벌어진
+  for (uint8_t x=6;x<=9;x++) setPixel(x, 12, CHSV(0,150, 120 + (frame%10<5?40:0)));
+}
+
+static inline void renderAteAll(uint32_t frame) {
+  clearAll();
+  // 접시 비워짐 + 만족스러운 얼굴
+  circle(8,9,4, CRGB(90,90,20));
+  drawEye(4,5,(frame/8)%2,0, CRGB::White, CRGB::Black);
+  drawEye(10,5,(frame/8)%2,0, CRGB::White, CRGB::Black);
+  // 만족 미소
+  for (uint8_t x=5;x<=10;x++) setPixel(x, 12, CRGB(220,180,80));
+  setPixel(4,11, CRGB(200,160,70)); setPixel(11,11, CRGB(200,160,70));
+  // 반짝이는 별 둘
+  uint8_t tw = (frame/5)%3; // 0..2
+  if (tw==0) { setPixel(1,14, CRGB::Yellow); setPixel(14,14, CRGB::Yellow);} else if (tw==1) { setPixel(1,14, CRGB(120,120,0)); setPixel(14,14, CRGB(120,120,0)); }
+}
+
 // Render router
 static inline void renderExpression(uint8_t expr, uint32_t frame) {
   switch (expr) {
@@ -235,6 +309,10 @@ static inline void renderExpression(uint8_t expr, uint32_t frame) {
     case EXPR_SCISSORS:   renderScissors(frame); break;
     case EXPR_ROCK:       renderRock(frame); break;
     case EXPR_PAPER:      renderPaper(frame); break;
+  case EXPR_GOOD_MORNING: renderGoodMorning(frame); break;
+  case EXPR_GOOD_NIGHT:   renderGoodNight(frame); break;
+  case EXPR_HUNGRY:       renderHungry(frame); break;
+  case EXPR_ATE_ALL:      renderAteAll(frame); break;
     default:              renderNeutral(frame); break;
   }
 }

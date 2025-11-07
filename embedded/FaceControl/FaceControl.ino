@@ -158,7 +158,7 @@ void ensureMqttConnected() {
       setExpression(EXPR_HEART);
     } else if (strcmp(cmd, "make_hug") == 0) {
       setExpression(EXPR_HUG);
-    } else if (strcmp(cmd, "hello") == 0) {
+    } else if (strcmp(cmd, "hello") == 0 || strcmp(cmd, "make_hello") == 0) {
       setExpression(EXPR_HELLO);
     } else if (strcmp(cmd, "scissors") == 0) {
       setExpression(EXPR_SCISSORS);
@@ -166,6 +166,14 @@ void ensureMqttConnected() {
       setExpression(EXPR_ROCK);
     } else if (strcmp(cmd, "paper") == 0) {
       setExpression(EXPR_PAPER);
+    } else if (strcmp(cmd, "good_morning") == 0) {
+      setExpression(EXPR_GOOD_MORNING);
+    } else if (strcmp(cmd, "good_night") == 0) {
+      setExpression(EXPR_GOOD_NIGHT);
+    } else if (strcmp(cmd, "hungry") == 0) {
+      setExpression(EXPR_HUNGRY);
+    } else if (strcmp(cmd, "ate_all") == 0) {
+      setExpression(EXPR_ATE_ALL);
     } else if (strcmp(cmd, "set_joint") == 0 || strcmp(cmd, "set_joints") == 0 || strcmp(cmd, "nudge_joint") == 0) {
       setExpression(EXPR_THINKING);
     } else if (strcmp(cmd, "start_follow") == 0) {

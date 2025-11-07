@@ -1,0 +1,39 @@
+package com.buriburi.oily.api.member.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Member {
+
+    /**
+     * PK
+     */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    /**
+     * 이메일 (로그인 ID)
+     */
+    @Column(nullable = false, length = 100)
+    private String email;
+
+    /**
+     * 닉네임 (2~10자)
+     */
+    @Column(nullable = false, length = 10)
+    private String nickname;
+
+    /**
+     * 권한
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    private Role role;
+
+}

@@ -23,9 +23,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry
                 .addEndpoint("/ws-stomp")
-                .setAllowedOriginPatterns(
-                        securityProperties.allowedOrigins().toArray(new String[0])
-                )
+                .setAllowedOriginPatterns("*")
                 .withSockJS();
     }
 }

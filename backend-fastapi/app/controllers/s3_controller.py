@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, UploadFile, File
 from dependency_injector.wiring import Provide, inject
 
+from app.core.base_response import BaseResponse
 from app.core.containers import Container
 from app.services.s3_service import S3Service
 
@@ -21,10 +22,10 @@ def s3_controller(
     )
     async def upload_file(
         file: UploadFile = File(..., description="업로드할 파일"),
-        directory: str = "test",
+        directory: str = "smile_videos",
     ):
-        file_url = s3_service.upload_file(file=file, directory=directory)
-        return S3UploadResponseDTO(file_url=file_url)
+        file_url, thumbnail_url = s3_service.upload_file(file=file, directory=directory)
+        return S3UploadResponseDTO(file_url=file_url, thumbnail_url=thumbnail_url)
 
     @router.delete(
         "",

@@ -48,6 +48,4 @@ openvidu:
   session-prefix: ${OPENVIDU_SESSION_PREFIX}
 
 websocket:
-  allowed-origins:
-    - http://localhost:3001
-    - https://oily.buriburi.com
+  allowed-origins: ${APP_WEBSOCKET_ALLOWED_ORIGINS}

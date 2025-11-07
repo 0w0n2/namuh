@@ -17,7 +17,7 @@ import static com.buriburi.oily.global.constant.SecurityConstants.*;
 @Configuration
 public class SwaggerConfig {
 
-    @Value("${swagger.uri}")
+    @Value("${server.servlet.context-path}")
     private String swaggerUri;
 
     @Bean

@@ -1,18 +1,33 @@
 package com.buriburi.oily.api.media.service;
 
+import com.buriburi.oily.api.media.dto.response.SmileThumbnailResponse;
+import com.buriburi.oily.api.media.entity.MediaType;
+import com.buriburi.oily.api.media.repository.MediaRepository;
 import com.buriburi.oily.global.support.S3Uploader;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class MediaServiceImpl implements MediaService {
     private final S3Uploader s3Uploader;
+    private final MediaRepository mediaRepository;
 
     @Override
     @Transactional(readOnly = true)
     public boolean healthCheck() {
         return s3Uploader.healthCheck();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SmileThumbnailResponse> findAllSmileVideoThumbnails() {
+        return mediaRepository.findAllByTypeOrderByCreatedAtDesc(MediaType.ROBOT_VIDEO_TUMBNAIL)
+                .stream()
+                .map(SmileThumbnailResponse::from)
+                .toList();
     }
 }

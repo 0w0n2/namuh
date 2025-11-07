@@ -24,7 +24,7 @@ public class AuthController {
     private final JwtTokenProvider tokenProvider;
     private final RefreshTokenService refreshTokenService;
 
-    @PostMapping("/redirect")
+    @GetMapping("/redirect")
     public ResponseEntity<Void> redirectToGoogle() {
         return ResponseEntity.status(302)
                 .header(HttpHeaders.LOCATION, googleAuthorizeUri)

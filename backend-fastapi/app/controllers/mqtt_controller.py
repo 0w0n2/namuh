@@ -17,7 +17,6 @@ def mqtt_controller(
     async def publish_message(request: MQTTPublishRequest):
         await mqtt_service.publish_message(
             payload=request.payload,
-            topic=request.topic,
         )
         return BaseResponse.success_response(
             message="메시지 발행 성공",

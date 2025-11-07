@@ -19,7 +19,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         registry
                 .addEndpoint("/ws-stomp")
                 .setAllowedOriginPatterns(
-                        "http://localhost:3000",
+                        "http://localhost:3001",
                         "https://buriburi.monster"
                 )
                 .withSockJS();

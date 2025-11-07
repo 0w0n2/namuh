@@ -9,12 +9,12 @@ class MQTTServiceImpl(MQTTService):
         self.mqtt_client = mqtt_client
         self.logger = logger
 
-    async def publish_message(self, payload: str, topic: str = "buriburi") -> bool:
+    async def publish_message(self, payload: str) -> bool:
         try:
-            await self.mqtt_client.publish(payload, topic)
-            self.logger.info(f"Published message to topic {topic}: {payload}")
+            await self.mqtt_client.publish(payload, "buriburi")
+            self.logger.info(f"Published message to topic buriburi: {payload}")
         except Exception as e:
-            self.logger.error(f"Failed to publish message to topic {topic}: {e}")
+            self.logger.error(f"Failed to publish message to topic buriburi: {e}")
             raise MQTTPublishException(f"Failed to publish message: {e}")
         return True
 

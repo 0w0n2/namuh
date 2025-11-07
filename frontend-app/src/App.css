@@ -2,7 +2,6 @@
   text-align: center;
   min-height: 100vh;
   background-color: #F5F6FA;
-  color: #333;
 }
 
 .App-header {
@@ -15,15 +14,11 @@
 }
 
 .App-header h1 {
-  color: #3288ff;
   margin-bottom: 1rem;
-  font-size: 2.5rem;
 }
 
 .App-header p {
-  color: #666;
   margin-bottom: 2rem;
-  font-size: 1.2rem;
 }
 
 .button-container {
@@ -36,14 +31,5 @@
 @media (prefers-color-scheme: dark) {
   .App {
     background-color: #1a1a1a;
-    color: #fff;
-  }
-  
-  .App-header h1 {
-    color: #0049AD;
-  }
-  
-  .App-header p {
-    color: #ccc;
   }
 }

@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 
 class MQTTService(ABC):
     @abstractmethod
-    async def publish_message(self, payload: str, topic: str = "buriburi") -> bool:
+    async def publish_message(self, payload: str) -> bool:
         pass
 
     @abstractmethod

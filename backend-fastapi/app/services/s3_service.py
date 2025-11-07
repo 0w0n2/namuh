@@ -6,7 +6,11 @@ from fastapi import UploadFile, File
 class S3Service(ABC):
     @abstractmethod
     def upload_file(
-        self, file: UploadFile = File(...), directory: Optional[str] = "test"
+        self,
+        file: UploadFile = File(...),
+        directory: Optional[str] = "test",
+        owner_id: int = 1,
+        seq_no: int = 1,
     ) -> str:
         pass
 

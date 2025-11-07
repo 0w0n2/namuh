@@ -50,21 +50,8 @@ openvidu:
 security:
   cors:
     allowed-origins: ${ALLOWED_ORIGINS}
-
-    allowed-methods:
-      - GET
-      - POST
-      - PUT
-      - DELETE
-      - PATCH
-      - OPTIONS
-    allowed-headers:
-      # - "*"
-      - Authorization
-      - Content-Type
-      - Accept
-    allow-credentials: true
-    exposed-headers:
-      - Set-Cookie
-      - Authorization
-    max-age: 3600
+    allowed-methods: ${ALLOWED_METHODS}
+    allowed-headers: ${ALLOWED_HEADERS}
+    allow-credentials: ${ALLOWED_ALLOW_CREDENTIALS}
+    exposed-headers: ${ALLOWED_EXPOSED_HEADERS}
+    max-age: ${ALLOWED_MAX_AGE}

@@ -1,8 +1,7 @@
 package com.buriburi.oily.global.security.config;
 
-import com.buriburi.oily.global.properties.SecurityCorsProperties;
 import com.buriburi.oily.global.properties.SecurityOAuth2Properties;
-import com.buriburi.oily.global.properties.SecurityProperties;
+import com.buriburi.oily.global.properties.SecurityCorsProperties;
 import com.buriburi.oily.global.security.jwt.JwtAuthenticationFilter;
 import com.buriburi.oily.global.security.jwt.JwtTokenProvider;
 import com.buriburi.oily.global.security.oauth.CustomOAuth2UserService;
@@ -21,8 +20,6 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.*;
 
-import java.util.List;
-
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -30,7 +27,7 @@ import java.util.List;
 @EnableConfigurationProperties({SecurityCorsProperties.class, SecurityOAuth2Properties.class})
 public class SecurityConfig {
 
-    private final SecurityProperties corsProperties;
+    private final SecurityCorsProperties corsProperties;
     private final CustomOAuth2UserService oAuth2UserService;
     private final OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
     private final JwtTokenProvider jwtTokenProvider;
@@ -46,8 +43,9 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.csrf(AbstractHttpConfigurer::disable)
-                .cors(c -> c.configurationSource(corsConfigurationSource()))
+        http
+                .csrf(AbstractHttpConfigurer::disable)
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
@@ -66,24 +64,30 @@ public class SecurityConfig {
                         .successHandler(oAuth2LoginSuccessHandler)
                 );
 
-        http.addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider), UsernamePasswordAuthenticationFilter.class);
+        // JWT 필터 추가
+        http.addFilterBefore(
+                new JwtAuthenticationFilter(jwtTokenProvider),
+                UsernamePasswordAuthenticationFilter.class
+        );
+
         return http.build();
     }
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
+
         configuration.setAllowedOrigins(corsProperties.allowedOrigins());
+
         configuration.setAllowedMethods(corsProperties.allowedMethods());
         configuration.setAllowedHeaders(corsProperties.allowedHeaders());
-        configuration.setAllowCredentials(
-                corsProperties.allowCredentials() != null && corsProperties.allowCredentials()
-        );
+        configuration.setAllowCredentials(corsProperties.allowCredentials());
         configuration.setExposedHeaders(corsProperties.exposedHeaders());
         configuration.setMaxAge(corsProperties.maxAge());
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
+
         return source;
     }
 }

@@ -22,7 +22,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     private final JwtTokenProvider tokenProvider;
     private final RefreshTokenService refreshTokenService;
 
-    @Value("${security.oauth2.client-redirect-uri}")
+    @Value("${spring.security.oauth2.client-redirect-uri}")
     private String clientRedirectUri;
 
     @Value("${jwt.refresh-exp-seconds}")

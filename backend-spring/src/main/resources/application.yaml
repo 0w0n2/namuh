@@ -7,18 +7,22 @@ swagger:
   uri: ${SWAGGER_URI}
 
 spring:
+  application:
+    name: ${SPRING_APPLICATION_NAME}
   data:
     redis:
       host: ${REDIS_HOST}
       port: ${REDIS_PORT}
       password: ${REDIS_PASSWORD}
-  application:
-    name: ${SPRING_APPLICATION_NAME}
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-
+  mqtt:
+    broker-url: ${MQTT_BROKEN_URL}
+    username: ${MQTT_USERNAME}
+    password: ${MQTT_PASSWORD}
+    topic: ${MQTT_TOPIC}
   jpa:
     hibernate:
       ddl-auto: ${JPA_HIBERNATE_DDL}
@@ -28,8 +32,20 @@ spring:
         dialect: ${JPA_DIALECT}
     show-sql: ${JPA_SHOW_SQL}
 
+  cloud:
+    aws:
+      credentials:
+        access-key: ${AWS_ACCESS_KEY}
+        secret-key: ${AWS_SECRET_KEY}
+      region:
+        static: ${AWS_REGION_STATIC}
+      s3:
+        bucket: ${AWS_S3_BUCKET}
+
   security:
     oauth2:
+      authorize-uri: ${OAUTH2_REDIRECT_URI}
+      client-redirect-uri: ${OAUTH2_SUCCESS_URI}
       client:
         registration:
           google:
@@ -43,18 +59,22 @@ spring:
           google:
             issuer-uri: https://accounts.google.com
 
+openvidu:
+  url: ${OPENVIDU_URL}
+  secret: ${OPENVIDU_SECRET}
+  session-prefix: ${OPENVIDU_SESSION_PREFIX}
+
 security:
-  oauth2:
-    authorize-uri: "http://localhost:8080/oauth2/authorization/google"
-    client-redirect-uri: "http://localhost:3000/oauth2/success"
+  cors:
+    allowed-origins: ${ALLOWED_ORIGINS}
+    allowed-methods: ${ALLOWED_METHODS}
+    allowed-headers: ${ALLOWED_HEADERS}
+    allow-credentials: ${ALLOWED_ALLOW_CREDENTIALS}
+    exposed-headers: ${ALLOWED_EXPOSED_HEADERS}
+    max-age: ${ALLOWED_MAX_AGE}
 
 jwt:
   issuer: "oily-backend"
   access-exp-seconds: 3600        # 1h
   refresh-exp-seconds: 1209600    # 14d
   secret: "${JWT_SECRET}"
-
-apis:
-  livekit:
-    key: ${APIS_LIVEKIT_KEY}
-    secret: ${APIS_LIVEKIT_SECRET}

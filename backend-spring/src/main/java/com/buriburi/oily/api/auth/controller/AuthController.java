@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/v1/auth")
 public class AuthController {
 
-    @Value("${security.oauth2.authorize-uri}")
+    @Value("${spring.security.oauth2.authorize-uri}")
     private String googleAuthorizeUri;
 
     private final JwtTokenProvider tokenProvider;

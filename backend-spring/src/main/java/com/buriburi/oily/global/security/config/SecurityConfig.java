@@ -2,6 +2,7 @@ package com.buriburi.oily.global.security.config;
 
 import com.buriburi.oily.global.properties.SecurityCorsProperties;
 import com.buriburi.oily.global.properties.SecurityOAuth2Properties;
+import com.buriburi.oily.global.properties.SecurityProperties;
 import com.buriburi.oily.global.security.jwt.JwtAuthenticationFilter;
 import com.buriburi.oily.global.security.jwt.JwtTokenProvider;
 import com.buriburi.oily.global.security.oauth.CustomOAuth2UserService;
@@ -29,7 +30,7 @@ import java.util.List;
 @EnableConfigurationProperties({SecurityCorsProperties.class, SecurityOAuth2Properties.class})
 public class SecurityConfig {
 
-    private final SecurityCorsProperties corsProperties;
+    private final SecurityProperties corsProperties;
     private final CustomOAuth2UserService oAuth2UserService;
     private final OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
     private final JwtTokenProvider jwtTokenProvider;
@@ -60,6 +61,7 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .oauth2Login(oauth -> oauth
+                        .loginPage("/oauth2/authorization/google")
                         .userInfoEndpoint(u -> u.userService(oAuth2UserService))
                         .successHandler(oAuth2LoginSuccessHandler)
                 );
@@ -74,7 +76,9 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(corsProperties.allowedOrigins());
         configuration.setAllowedMethods(corsProperties.allowedMethods());
         configuration.setAllowedHeaders(corsProperties.allowedHeaders());
-        configuration.setAllowCredentials(corsProperties.allowCredentials());
+        configuration.setAllowCredentials(
+                corsProperties.allowCredentials() != null && corsProperties.allowCredentials()
+        );
         configuration.setExposedHeaders(corsProperties.exposedHeaders());
         configuration.setMaxAge(corsProperties.maxAge());
 

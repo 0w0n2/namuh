@@ -1,5 +1,6 @@
 package com.buriburi.oily.api.media.controller;
 
+import com.buriburi.oily.api.media.dto.response.SmileOwnerVideoResponse;
 import com.buriburi.oily.api.media.dto.response.SmileThumbnailResponse;
 import com.buriburi.oily.api.media.service.MediaService;
 import com.buriburi.oily.global.response.BaseResponse;
@@ -8,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -34,5 +36,13 @@ public class MediaController {
     @GetMapping("/smile-videos")
     public BaseResponse<List<SmileThumbnailResponse>> getSmileVideos() {
         return BaseResponse.onSuccess(mediaService.findAllSmileVideoThumbnails());
+    }
+
+    @Operation(summary = "특정 소유자의 웃음 영상 썸네일 조회")
+    @GetMapping("/smile-videos/{owner_id}")
+    public BaseResponse<List<SmileOwnerVideoResponse>> getSmileVideosByOwner(
+            @PathVariable("owner_id") Long ownerId
+    ) {
+        return BaseResponse.onSuccess(mediaService.findSmileVideoThumbnailsByOwnerId(ownerId));
     }
 }

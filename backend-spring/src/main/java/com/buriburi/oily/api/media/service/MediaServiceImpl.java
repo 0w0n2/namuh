@@ -1,5 +1,6 @@
 package com.buriburi.oily.api.media.service;
 
+import com.buriburi.oily.api.media.dto.response.SmileOwnerVideoResponse;
 import com.buriburi.oily.api.media.dto.response.SmileThumbnailResponse;
 import com.buriburi.oily.api.media.entity.MediaType;
 import com.buriburi.oily.api.media.repository.MediaRepository;
@@ -9,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+
+import static com.buriburi.oily.api.media.entity.MediaType.ROBOT_VIDEO;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +31,15 @@ public class MediaServiceImpl implements MediaService {
         return mediaRepository.findAllByTypeOrderByCreatedAtDesc(MediaType.ROBOT_VIDEO_TUMBNAIL)
                 .stream()
                 .map(SmileThumbnailResponse::from)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SmileOwnerVideoResponse> findSmileVideoThumbnailsByOwnerId(Long ownerId) {
+        return mediaRepository.findAllByTypeAndOwnerIdOrderByCreatedAtDesc(MediaType.ROBOT_VIDEO, ownerId)
+                .stream()
+                .map(SmileOwnerVideoResponse::from)
                 .toList();
     }
 }

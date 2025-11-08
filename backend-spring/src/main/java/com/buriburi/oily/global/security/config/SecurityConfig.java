@@ -2,7 +2,6 @@ package com.buriburi.oily.global.security.config;
 
 import com.buriburi.oily.global.properties.SecurityCorsProperties;
 import com.buriburi.oily.global.properties.SecurityOAuth2Properties;
-import com.buriburi.oily.global.properties.SecurityProperties;
 import com.buriburi.oily.global.security.jwt.JwtAuthenticationFilter;
 import com.buriburi.oily.global.security.jwt.JwtTokenProvider;
 import com.buriburi.oily.global.security.oauth.CustomOAuth2UserService;
@@ -21,8 +20,6 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.*;
 
-import java.util.List;
-
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -30,7 +27,7 @@ import java.util.List;
 @EnableConfigurationProperties({SecurityCorsProperties.class, SecurityOAuth2Properties.class})
 public class SecurityConfig {
 
-    private final SecurityProperties corsProperties;
+    private final SecurityCorsProperties corsProperties;
     private final CustomOAuth2UserService oAuth2UserService;
     private final OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
     private final JwtTokenProvider jwtTokenProvider;

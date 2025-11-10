@@ -132,10 +132,11 @@ class RobotAppMQTT_SeparatedTopics:
         if isinstance(self.arm_port, str):
             self.arm_port = self.arm_port.strip() or None
 
-        # 분리된 MQTT 토픽
-        self.topic_command = f"{self.mqtt_base}/robot/all/command"  # 명령 수신
-        self.topic_event = f"{self.mqtt_base}/robot/event"          # 이벤트/결과/ACK
-        self.topic_joint = f"{self.mqtt_base}/robot/joint"          # 관절 텔레메트리
+        # 분리된 MQTT 토픽 (instance attributes)
+        self.topic_command = f"{self.mqtt_base}/robot/all/command"          # 브로드캐스트 명령
+        self.topic_command_direct = f"{self.mqtt_base}/robot/{self.robot_id}/command"  # 개별 로봇 명령
+        self.topic_event = f"{self.mqtt_base}/robot/event"                  # 이벤트/결과/ACK
+        self.topic_joint = f"{self.mqtt_base}/robot/joint"                  # 관절 텔레메트리
 
         # 카메라 인덱스
         if self.robot_id == "robot_left":
@@ -305,8 +306,12 @@ class RobotAppMQTT_SeparatedTopics:
         properties: Optional[Any] = None,
     ):
         self.log.info("mqtt connected(sep) rc=%s", rc)
-        # 명령 수신 채널 (브로드캐스트)
+        # 명령 수신 채널 (브로드캐스트 + 개별 로봇)
         client.subscribe(self.topic_command, qos=self.mqtt_qos)
+        try:
+            client.subscribe(self.topic_command_direct, qos=self.mqtt_qos)
+        except Exception:
+            pass
         # 팔로우 모드용 모든 로봇의 joint 수신
         try:
             client.subscribe(self.topic_joint, qos=self.mqtt_qos)
@@ -398,8 +403,8 @@ class RobotAppMQTT_SeparatedTopics:
                 self.log.warning("follow mirror error: %s", e)
             return
 
-        # 명령 처리: 브로드캐스트 토픽
-        if msg.topic != self.topic_command:
+        # 명령 처리: 브로드캐스트/개별 토픽
+        if msg.topic not in (self.topic_command, getattr(self, "topic_command_direct", None)):
             return
 
         # 다중 로봇: robot_id가 지정되어 있고, 내 로봇이 아니면 무시 (broadcast: 'all' 허용)

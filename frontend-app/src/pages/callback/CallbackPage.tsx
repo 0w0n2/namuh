@@ -14,6 +14,7 @@ export default function CallbackPage() {
       navigate('/home', { replace: true })
     } else {
       console.warn('⚠️ accessToken이 쿼리에 없습니다.')
+      navigate('/signin', { replace: true })
     }
   }, [navigate])
 

@@ -1,5 +1,6 @@
 package com.buriburi.oily.api.robot.service;
 
+import com.buriburi.oily.api.robot.constant.RobotCommandMap;
 import com.buriburi.oily.api.robot.entity.RobotStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -51,10 +52,11 @@ public class RobotMqttPublisherService {
                     command, robotId, DEFAULT_TOPIC, payload);
 
             // 3) Redis & STOMP 상태 갱신
-            RobotStatus status = CMD_TO_STATUS.get(command);
+            RobotStatus status = RobotCommandMap.getStatus(command);
             Long targetRobotId = 1L; // 단일 로봇 기준
             if (status == null) {
                 robotSTOMPService.updateStatus(targetRobotId, "UNKNOWN");
+                return;
             }
             robotSTOMPService.updateStatus(targetRobotId, status.name());
 

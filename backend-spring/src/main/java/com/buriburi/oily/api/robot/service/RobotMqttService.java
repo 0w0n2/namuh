@@ -38,7 +38,7 @@ public class RobotMqttService {
     @ServiceActivator(inputChannel = "mqttInputChannel")
     public void handleMqttMessage(Message<?> message) {
         String payloadStr = String.valueOf(message.getPayload());
-        log.info("📥 MQTT payload: {}", payloadStr);
+//        log.info("📥 MQTT payload: {}", payloadStr);
 
         try {
             JsonNode root = objectMapper.readTree(payloadStr);

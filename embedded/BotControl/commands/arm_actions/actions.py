@@ -84,7 +84,12 @@ class ArmActions:
 
         'init_completed' 또는 'init_cancelled'를 반환합니다.
         """
-        return ActionInitPose(self.arm).run(cancel_event=cancel_event)
+        return ActionInitPose(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+        ).run(cancel_event=cancel_event)
 
     def hello(self, cancel_event=None) -> str:
         """커스텀 'hello' 동작을 수행합니다.

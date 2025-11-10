@@ -1,10 +1,11 @@
 import time
+from typing import Optional
 from .action_base import ActionBase
 
 
 class ActionInitPose(ActionBase):
-    def __init__(self, arm_device):
-        super().__init__(arm_device)
+    def __init__(self, arm_device, robot_id: Optional[str] = None, arm_lock=None, config: Optional[dict] = None):
+        super().__init__(arm_device, arm_lock=arm_lock, robot_id=robot_id, config=config)
 
     def run(self, cancel_event=None) -> str:
         """팔을 안전한 초기/대기 자세로 이동합니다.
@@ -13,9 +14,31 @@ class ActionInitPose(ActionBase):
         수행 중 cancel_event가 설정되면 'init_cancelled'를, 아니면 'init_completed'를 반환합니다.
         """
         try:
-            # 다른 액션에서 사용한 뉴트럴 배열을 이용해 대기 자세로 이동
-            time_ms = 1200
-            self.arm.Arm_serial_servo_write6_array([90, 90, 90, 90, 90, 90], time_ms)
+            # 로봇 좌/우에 따라 초기 자세를 분기
+            # - 왼팔: S1:180 S2:0 S3:90 S4:90 S5:90 S6:90
+            # - 오른팔: S1:0   S2:0 S3:90 S4:90 S5:90 S6:90
+            # 이동 시간: 1000ms
+            rid = (self.robot_id or "").strip()
+            if rid == "robot_left":
+                target = [180, 0, 90, 90, 90, 90]
+            else:
+                # 기본은 오른팔 포즈로 취급 (robot_right 또는 미지정)
+                target = [0, 0, 90, 90, 90, 90]
+
+            time_ms = 1000
+            # 쓰기 시 Arm I/O 락 사용 (가능 시)
+            if self._arm_lock is not None:
+                acquired = self._arm_lock.acquire(timeout=0.5)
+            else:
+                acquired = False
+            try:
+                self.arm.Arm_serial_servo_write6_array(target, time_ms)
+            finally:
+                if acquired:
+                    try:
+                        self._arm_lock.release()
+                    except Exception:
+                        pass
             if not self.sleep_interruptible(time_ms / 1000.0, cancel_event):
                 return "init_cancelled"
 

@@ -1,9 +1,10 @@
 from abc import ABC, abstractmethod
+from app.schemas.mqtt_dto import MQTTPayload
 
 
 class MQTTService(ABC):
     @abstractmethod
-    async def publish_message(self, payload: str) -> bool:
+    async def publish_message(self, payload: MQTTPayload) -> bool:
         pass
 
     @abstractmethod

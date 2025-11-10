@@ -12,3 +12,7 @@ class STTRequestDTO(BaseModel):
 
 class STTResponseDTO(BaseModel):
     text: str = Field(..., description="변환된 텍스트")
+
+
+class TTSRequestDTO(BaseModel):
+    text: str = Field(..., description="음성으로 변환할 텍스트")

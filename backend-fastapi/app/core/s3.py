@@ -1,4 +1,7 @@
 import boto3
+import subprocess
+import tempfile
+import os
 from botocore.exceptions import ClientError
 from fastapi import File, UploadFile
 from app.core.load_settings import Settings
@@ -26,26 +29,93 @@ class S3Client:
             error_code = e.response.get("Error", {}).get("Code", "Unknown")
             raise S3ServiceException(message=f"S3 버킷 접근 실패: {error_code}")
 
+    def _extract_thumbnail(
+        self, video_file: UploadFile = File(...), thumbnail_time: int = 1
+    ) -> bytes:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as temp_video:
+            video_bytes = video_file.file.read()
+            temp_video.write(video_bytes)
+            temp_video_path = temp_video.name
+
+        thumbnail_path = temp_video_path.replace(".mp4", "_thumbnail.png")
+
+        try:
+            command = [
+                "ffmpeg",
+                "-ss",
+                str(thumbnail_time),  # 시작 시간
+                "-i",
+                temp_video_path,  # 입력 파일
+                "-vframes",
+                "1",  # 1프레임만 추출
+                "-f",
+                "image2",  # 이미지 포맷
+                "-y",  # 덮어쓰기
+                thumbnail_path,
+            ]
+
+            result = subprocess.run(command, capture_output=True, text=True, timeout=30)
+
+            if result.returncode != 0:
+                raise ValueError(f"FFmpeg 오류: {result.stderr}")
+
+            if not os.path.exists(thumbnail_path):
+                raise ValueError("썸네일 파일이 생성되지 않았습니다.")
+
+            with open(thumbnail_path, "rb") as f:
+                thumbnail_bytes = f.read()
+
+            return thumbnail_bytes
+
+        except subprocess.TimeoutExpired:
+            raise ValueError("썸네일 추출 시간이 초과되었습니다.")
+        except Exception as e:
+            raise ValueError(f"썸네일 추출에 실패했습니다: {str(e)}")
+        finally:
+            if os.path.exists(temp_video_path):
+                os.unlink(temp_video_path)
+            if os.path.exists(thumbnail_path):
+                os.unlink(thumbnail_path)
+            video_file.file.seek(0)
+
     def upload_file(
-        self, file: UploadFile = File(...), directory: Optional[str] = "test"
+        self, file: UploadFile = File(...), directory: Optional[str] = "smile_videos"
     ) -> str:
         try:
             file_extension = (
                 file.filename.split(".")[-1] if "." in file.filename else ""
             )
-            unique_filename = (
-                f"{uuid.uuid4()}.{file_extension}"
-                if file_extension
-                else str(uuid.uuid4())
-            )
-            file_key = f"{directory}/{unique_filename}"
+            unique_filename = str(uuid.uuid4())
+            file_key = f"{directory}/{unique_filename}.{file_extension}"
+
+            file_content = file.file.read()
+            file.file.seek(0)
+
+            from io import BytesIO
+
+            file_obj = BytesIO(file_content)
+
             self.s3.upload_fileobj(
-                file.file,
+                file_obj,
                 Bucket=self.settings.s3_bucket,
                 Key=file_key,
             )
+
+            file.file = BytesIO(file_content)
+
+            thumbnail_bytes = self._extract_thumbnail(video_file=file)
+            thumbnail_key = f"{directory}/thumbnail_{unique_filename}.png"
+            self.s3.put_object(
+                Bucket=self.settings.s3_bucket,
+                Key=thumbnail_key,
+                Body=thumbnail_bytes,
+                ContentType="image/png",
+            )
+
+            file_thumbnail_url = self.BASE_S3_URL + thumbnail_key
             file_url = self.BASE_S3_URL + file_key
-            return file_url
+
+            return [file_url, file_thumbnail_url]
         except ClientError as e:
             raise S3UploadException(message=f"S3 파일 업로드 실패: {e}")
         except Exception as e:

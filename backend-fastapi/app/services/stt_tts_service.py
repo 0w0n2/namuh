@@ -8,5 +8,5 @@ class SttTtsService(ABC):
         pass
 
     @abstractmethod
-    def text_to_speech(self, text: str, voice: Optional[str] = None) -> bytes:
+    def text_to_speech(self, text: str) -> bytes:
         pass

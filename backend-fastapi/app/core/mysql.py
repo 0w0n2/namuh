@@ -1,27 +1,37 @@
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker, Session
+from contextlib import contextmanager
 import pymysql
 
 
 class MySQL:
-    def __init__(self, pool: pymysql.Connection):
-        self.pool = pool
+    def __init__(self, engine):
+        self.engine = engine
+        self.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-    def get_connection(self) -> pymysql.Connection:
-        return self.pool
+    def get_session(self) -> Session:
+        return self.SessionLocal()
+
+    @contextmanager
+    def session_scope(self):
+        session = self.SessionLocal()
+
+        try:
+            yield session
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+        finally:
+            session.close()
 
     def ping(self) -> bool:
         try:
-            with self.pool.cursor() as cur:
-                cur.execute("SELECT 1")
+            with self.engine.connect() as connection:
+                connection.execute("SELECT 1")
             return True
-        except pymysql.MySQLError:
+        except Exception:
             return False
-
-    def execute_query(self, query: str, params: tuple = ()):
-        with self.pool.acquire() as conn:
-            with conn.cursor(pymysql.cursors.DictCursor) as cur:
-                cur.execute(query, params)
-                result = cur.fetchall()
-                return result
 
 
 def init_mysql_pool(settings):
@@ -31,18 +41,14 @@ def init_mysql_pool(settings):
         else settings.mysql_url
     )
 
-    pool = pymysql.Connection(
-        host=host,
-        user=settings.mysql_username,
-        password=settings.mysql_password,
-        db=settings.mysql_db_name,
-        port=settings.mysql_port,
-        cursorclass=pymysql.cursors.DictCursor,
-        autocommit=True,
+    database_url = f"mysql+pymysql://{settings.mysql_username}:{settings.mysql_password}@{host}:{settings.mysql_port}/{settings.mysql_db_name}"
+
+    engine = create_engine(
+        database_url, pool_pre_ping=True, pool_size=10, max_overflow=20, echo=False
     )
-    return pool
+
+    return engine
 
 
-def close_mysql_pool(pool: pymysql.Connection):
-    pool.close()
-    pool.wait_closed()
+def close_mysql_pool(engine):
+    engine.dispose()

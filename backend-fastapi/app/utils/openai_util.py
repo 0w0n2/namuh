@@ -21,9 +21,8 @@ class OpenAIUtil:
         return response.text
 
     def tts(
-        self, text: str, model: str = "gpt-4o-mini-tts", voice: str = "alloy"
+        self, text: str, model: str = "gpt-4o-mini-tts", voice: str = "sage"
     ) -> bytes:
         response = self.client.audio.speech.create(model=model, voice=voice, input=text)
-        audio_base64 = response["audio"]
-        audio_data = base64.b64decode(audio_base64)
-        return audio_data
+
+        return response.content

@@ -8,16 +8,17 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}']
+        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024 // 5MB로 제한 증가
       },
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
       manifest: {
         name: 'Frontend App',
         short_name: 'FrontendApp',
         description: 'React PWA Application',
-        theme_color: '#3288ff',
+        theme_color: '#F5F6FA',
         background_color: '#F5F6FA',
-        theme_color_light: '#3288ff',
+        theme_color_light: '#F5F6FA',
         theme_color_dark: '#0049AD',
         display: 'standalone',
         orientation: 'portrait',

@@ -3,19 +3,25 @@ import logging
 from dependency_injector import containers, providers
 
 from app.core.load_settings import load_settings
-
 from app.core import mysql as mysql_module
 from app.core.mysql import MySQL as MySQLClient
 from app.core.redis import Redis
 from app.core.s3 import S3Client
 from app.core.mqtt import MQTTClient
+
+
 from app.security.jwt_provider import JwtProvider
 from app.security.security_config import SecurityConfig
+
+
 from app.services.implementation.health_service_impl import HealthServiceImpl
 from app.services.implementation.auth_service_impl import AuthServiceImpl
 from app.services.implementation.stt_tts_service_impl import SttTtsServiceImpl
 from app.services.implementation.s3_service_impl import S3ServiceImpl
 from app.services.implementation.mqtt_service_impl import MQTTServiceImpl
+
+
+from app.repositories.media_repository import MediaRepository
 
 
 class Container(containers.DeclarativeContainer):
@@ -38,13 +44,24 @@ class Container(containers.DeclarativeContainer):
     openapi_url = providers.Object(f"/{settings().openapi_url}")
 
     # Database
-    mysql_pool = providers.Resource(mysql_module.init_mysql_pool, settings=settings)
-    mysql = providers.Singleton(MySQLClient, pool=mysql_pool)
+    mysql_engine = providers.Singleton(mysql_module.init_mysql_pool, settings=settings)
+    mysql = providers.Singleton(MySQLClient, engine=mysql_engine)
     redis = providers.Singleton(Redis, settings=settings)
     s3_client = providers.Singleton(S3Client, settings=settings)
 
     # MQTT Client
     mqtt_client = providers.Singleton(MQTTClient, settings=settings, logger=logger)
+
+    # Session Factory
+    db_session = providers.Factory(
+        lambda mysql_instance: mysql_instance.get_session(), mysql_instance=mysql
+    )
+
+    # Repositories
+    media_repository = providers.Factory(
+        MediaRepository,
+        session=db_session,
+    )
 
     # Services
     jwt_service = providers.Singleton(JwtProvider, settings=settings)
@@ -58,7 +75,12 @@ class Container(containers.DeclarativeContainer):
     stt_tts_service = providers.Singleton(
         SttTtsServiceImpl, settings=settings, logger=logger
     )
-    s3_service = providers.Singleton(S3ServiceImpl, s3_client=s3_client, logger=logger)
+    s3_service = providers.Singleton(
+        S3ServiceImpl,
+        s3_client=s3_client,
+        logger=logger,
+        media_repository=media_repository,
+    )
     mqtt_service = providers.Singleton(
         MQTTServiceImpl, mqtt_client=mqtt_client, logger=logger
     )

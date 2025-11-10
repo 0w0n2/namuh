@@ -42,7 +42,7 @@ public class NicknameServiceImpl implements NicknameService {
                 String numberSuffix = String.format("%04d", random.nextInt(10000));
                 String nickname = adjective + noun + numberSuffix;
 
-                if (nickname.length() > MAX_NICKNAME_LENGTH && Patterns.NICKNAME_PATTERN.matcher(nickname).matches()) {
+                if (nickname.length() <= MAX_NICKNAME_LENGTH && Patterns.NICKNAME_PATTERN.matcher(nickname).matches()) {
                     return nickname;
                 }
             }

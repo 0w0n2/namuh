@@ -22,9 +22,10 @@ class ActionHello(ActionBase):
             raise_ms = int(self.config.get("hello_raise_ms", 900))
             wave_ms = int(self.config.get("hello_wave_ms", 420))
             overlap_ms = int(self.config.get("hello_overlap_ms", 140))
-            wave_repeat = int(self.config.get("hello_wave_repeat", 6))
+            wave_repeat = int(self.config.get("hello_wave_repeat", 10))
             jitter_deg = int(self.config.get("hello_wave_jitter", 6))  # 각도 랜덤 변형 폭
             hold_neutral_s = float(self.config.get("hello_hold_neutral_s", 0.0))
+            return_ms = int(self.config.get("hello_return_ms", max(1200, raise_ms)))
 
             # 왼팔 기준 포즈 정의
             left_raise = [0, 25, 60, 90, 0, 90]
@@ -61,12 +62,13 @@ class ActionHello(ActionBase):
                 if not self.write6_with_overlap(pick(pose), wave_ms, min(overlap_ms, max(0, wave_ms - 20)), cancel_event):
                     return "hello_cancelled"
 
-            # 3) 뉴트럴 복귀 (사이드별)
+            # 3) 뉴트럴 복귀 (사이드별) - 조금 더 천천히 복귀
             neutral = self.neutral_pose()
-            if not self.write6_with_overlap(neutral, raise_ms, overlap_ms, cancel_event):
-                return "hello_cancelled"
-            # 오버랩 잔여 대기
-            if not self.sleep_interruptible(max(0.0, (raise_ms - overlap_ms) / 1000.0), cancel_event):
+            try:
+                self.write6_reliable(neutral, return_ms)
+            except Exception:
+                pass
+            if not self.sleep_interruptible(return_ms / 1000.0, cancel_event):
                 return "hello_cancelled"
             if hold_neutral_s > 0:
                 if not self.sleep_interruptible(hold_neutral_s, cancel_event):

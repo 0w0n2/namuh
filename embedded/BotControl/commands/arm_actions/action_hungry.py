@@ -60,7 +60,11 @@ class ActionHungry(ActionBase):
                     if not self.sleep_interruptible(hold_between_rub_s, cancel_event):
                         return "hungry_cancelled"
 
-            # 3) 뉴트럴 복귀 (오버랩) 후 선택적 추가 유지
+            # 3) 다시 팔 올리기 포즈로 복귀 (지정 시퀀스: raise -> [rub_a, rub_b] -> raise -> neutral)
+            if not self.write6_with_overlap(pick(left_raise), raise_ms, overlap_ms, cancel_event):
+                return "hungry_cancelled"
+
+            # 4) 뉴트럴 복귀 (오버랩) 후 선택적 추가 유지
             neutral = self.neutral_pose()
             if not self.write6_with_overlap(neutral, raise_ms, overlap_ms, cancel_event):
                 return "hungry_cancelled"

@@ -383,14 +383,34 @@ class RobotAppMQTT:
                     and data.get("robot_id") == self._follow_leader
                     and self.actions is not None
                 ):
-                    angles = data.get("angles")
+                    angles_in = data.get("angles")
                     t = int(self._follow_time_ms)
+                    # leader(발신자)와 follower(현재 로봇) 사이 좌/우에 따라 일부 관절 미러링
+                    a = list(angles_in)
+                    try:
+                        leader_id = str(self._follow_leader or "").lower()
+                        follower_id = str(self.robot_id or "").lower()
+                        # 요구사항: 왼팔 -> 오른팔 전달 시 S1/S5 반전(180-각도)
+                        # 선택: 오른팔 -> 왼팔 시에도 동일 규칙 적용 (대칭)
+                        if (leader_id, follower_id) in (
+                            ("robot_left", "robot_right"),
+                            ("robot_right", "robot_left"),
+                        ):
+                            for idx in (0, 4):
+                                try:
+                                    v = a[idx]
+                                    if v is not None:
+                                        a[idx] = max(0, min(180, 180 - int(v)))
+                                except Exception:
+                                    pass
+                    except Exception:
+                        pass
                     # move this robot to mirror leader
                     try:
                         self._last_manual_ts = time.time()
                     except Exception:
                         pass
-                    self.actions.set_joints(angles, t)
+                    self.actions.set_joints(a, t)
             except Exception as e:
                 self.log.warning("follow mirror error: %s", e)
             return

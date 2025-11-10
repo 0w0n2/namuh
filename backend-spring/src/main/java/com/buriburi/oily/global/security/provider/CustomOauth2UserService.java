@@ -1,4 +1,4 @@
-package com.buriburi.oily.global.security.handler;
+package com.buriburi.oily.global.security.provider;
 
 import com.buriburi.oily.api.member.entity.MemberSocial;
 import com.buriburi.oily.api.member.entity.SocialProvider;
@@ -8,7 +8,6 @@ import com.buriburi.oily.global.response.BaseResponseStatus;
 import com.buriburi.oily.global.security.dto.GuestOAuth2UserDto;
 import com.buriburi.oily.global.security.dto.OAuth2UserInfo;
 import com.buriburi.oily.global.security.dto.UserDetailsDto;
-import com.buriburi.oily.global.security.provider.OAuth2UserInfoFactory;
 import com.buriburi.oily.global.util.OAuth2Utils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,7 +33,7 @@ public class CustomOauth2UserService extends DefaultOAuth2UserService {
     /**
      * 소셜 정보 또는 멤버 정보를 담은 OAuth2User(UserDetails) 객체를 생성
      * - 요청 성공 (CustomOAuth2SuccessHandler 에서 처리)
-     * - 요청 실패 (CustomOAuth2FailureHandler 에서 처리)
+     * - 요청 실패 (CustomAuthenticationEntryPoint 에서 처리(JWT 필터로 내려감))
      */
     @Override
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
@@ -58,11 +57,8 @@ public class CustomOauth2UserService extends DefaultOAuth2UserService {
 
             return new GuestOAuth2UserDto(oAuth2UserInfo); // 최초 소셜 로그인 사용자 -> 해당 이메일 주소로 일반 회원가입 진행
         } catch (BaseException e) {
-            log.warn("loadUser failed with BaseException: {}", e.getStatus().getMessage());
+            log.warn("[Security] loadUser failed with BaseException: {}", e.getStatus().getMessage());
             throw oAuth2Utils.oauth2Exception(e.getStatus());
-        } catch (Exception e) {
-            log.error("loadUser FAILED with unhandled exception!", e);
-            throw new OAuth2AuthenticationException(new OAuth2Error("load_user_failed"), "Failed to load user: " + e.getMessage(), e);
         }
     }
 }

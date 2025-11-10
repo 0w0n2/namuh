@@ -1,7 +1,7 @@
-package com.buriburi.oily.global.security.oauth;
+package com.buriburi.oily.global.security.handler;
 
 import com.buriburi.oily.global.exception.BaseException;
-import com.buriburi.oily.global.security.oauth.strategy.OAuth2SuccessHandlerStrategy;
+import com.buriburi.oily.global.security.handler.strategy.OAuth2SuccessHandlerStrategy;
 
 import com.buriburi.oily.global.util.OAuth2Utils;
 import jakarta.servlet.ServletException;

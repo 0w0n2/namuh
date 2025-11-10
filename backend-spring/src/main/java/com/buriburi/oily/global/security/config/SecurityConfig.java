@@ -51,14 +51,8 @@ public class SecurityConfig {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/swagger-ui/**", "/v3/api-docs/**",
-                                "/actuator/health",
-                                "/v1/auth/**",
-                                "/oauth2/authorization/**",
-                                "/login/oauth2/**"
-                        ).permitAll()
-                        .anyRequest().authenticated()
+                        .requestMatchers("/**")
+                        .permitAll()
                 )
                 .oauth2Login(oauth -> oauth
                         .loginPage("/oauth2/authorization/google")

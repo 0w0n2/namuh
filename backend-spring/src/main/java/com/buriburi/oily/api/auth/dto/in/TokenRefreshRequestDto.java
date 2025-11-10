@@ -1,7 +1,7 @@
-package com.buriburi.oily.api.auth.dto.request;
+package com.buriburi.oily.api.auth.dto.in;
 
 import jakarta.validation.constraints.NotBlank;
 
-public record TokenRefreshRequest(
+public record TokenRefreshRequestDto(
         @NotBlank String refreshToken
 ) {}

@@ -5,6 +5,7 @@ import com.buriburi.oily.api.robot.dto.in.RobotStatusRequest;
 import com.buriburi.oily.api.robot.dto.in.RobotStatusMessage;
 import com.buriburi.oily.api.robot.entity.RobotStatus;
 import com.buriburi.oily.api.robot.service.RobotSTOMPService;
+import com.buriburi.oily.global.util.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
@@ -17,22 +18,20 @@ import org.springframework.stereotype.Controller;
 @Slf4j
 public class RobotSTOMPController {
 
-    private final RobotSTOMPService robotWsService;
+    private final RedisUtils redisUtils;
 
-    // 1) 최초 구독 시 스냅샷 1회 응답
-    //    클라이언트는 "/pub/robot/{id}" 로 SUBSCRIBE → 1회성 메시지 수신
-    @SubscribeMapping("/robot/{id}")
-    public RobotStatusMessage snapshot(@DestinationVariable Long id) {
-        RobotStatus current = robotWsService.currentStatus(id);
-        return new RobotStatusMessage(id, current.name(), System.currentTimeMillis());
+    private static String redisKeyOf(Long robotId) {
+        return "robot:status:" + robotId;
     }
 
-    // 2) 상태 변경 (publish)
-    //    클라이언트는 "/pub/robot/{id}/status" 로 SEND
-    //    서비스에서 DB 업데이트 후 "/sub/robot/{id}" 로 브로드캐스트
-    @MessageMapping("/robot/{id}/status")
-    public void changeStatus(@DestinationVariable Long id, RobotStatusRequest req) {
-//        log.info("robotId: {}, newStatus: {}", id, req.getStatus());
-        robotWsService.updateStatus(id, req.getStatus());
+    /**
+     * 클라이언트가 "/sub/robot/{robotId}" 구독할 때,
+     * Redis에 status가 있으면 1번 내려주고,
+     * 없으면 null (전송 없음) 처리.
+     */
+    @SubscribeMapping("/robot/{robotId}")
+    public RobotStatusMessage initialStatus(@DestinationVariable Long robotId) {
+        return redisUtils.getValue(redisKeyOf(robotId), RobotStatusMessage.class)
+                .orElse(null); // 없으면 초기 상태 없음 -> 이후 실시간 업데이트만 받음
     }
 }

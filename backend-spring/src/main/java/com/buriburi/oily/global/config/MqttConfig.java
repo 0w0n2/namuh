@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.integration.annotation.ServiceActivator;
 import org.springframework.integration.channel.DirectChannel;
+import org.springframework.integration.channel.PublishSubscribeChannel;
 import org.springframework.integration.core.MessageProducer;
 import org.springframework.integration.mqtt.core.DefaultMqttPahoClientFactory;
 import org.springframework.integration.mqtt.core.MqttPahoClientFactory;
@@ -73,10 +74,11 @@ public class MqttConfig {
         // Point to Point Channel 중 가장 기본
         // messageHandler에게 Message를 전송
         // DirectChannel을 구독하는 핸들러 하나에게만 브로드 캐스트
+        // return new DirectChannel();
 
         // PublishSubscribeChannel은 Publish/Subscribe Channel로
         // 해당 채널을 구독한 모든 핸들러에게 브로드 캐스트
-        return new DirectChannel();
+        return new PublishSubscribeChannel();
     }
 
     @Bean
@@ -95,27 +97,15 @@ public class MqttConfig {
         return adapter;
     }
 
-    @Bean
-    @ServiceActivator(inputChannel = "mqttInputChannel")
-    public MessageHandler inboundMessageHandler() {
-        return message -> {
-            String topic = message.getHeaders().get(MqttHeaders.RECEIVED_TOPIC, String.class);
-            String payload = message.getPayload().toString();
-
-            log.debug("[MQTT] Received from Topic [{}]: {}", topic, payload);
-        };
-    }
-
     // --- Outbound (Spring -> MQTT: 메시지 발행) ---
-
-    @Bean
+    @Bean(name = "mqttOutboundChannel")
     public MessageChannel mqttOutputChannel() {
         return new DirectChannel();
     }
 
     @Bean
     @ServiceActivator(inputChannel = "mqttOutboundChannel")
-    public MessageHandler outbound() {
+    public MessageHandler mqttOutboundHandler() {
         // 발행(Publish)를 위한 핸들러
         MqttPahoMessageHandler messageHandler =
                 new MqttPahoMessageHandler(MQTT_CLIENT_ID + "-outbound", mqttClientFactory());

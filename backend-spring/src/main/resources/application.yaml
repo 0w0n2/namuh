@@ -44,8 +44,6 @@ spring:
 
   security:
     oauth2:
-      authorize-uri: ${OAUTH2_REDIRECT_URI}
-      client-redirect-uri: ${OAUTH2_SUCCESS_URI}
       client:
         registration:
           google:
@@ -55,9 +53,9 @@ spring:
               - email
               - profile
             redirect-uri: "${OAUTH2_REDIRECT_URI}"
-        provider:
-          google:
-            issuer-uri: https://accounts.google.com
+      authorize-uri: ${SECURITY_OAUTH2_AUTHORIZE_URI}
+      redirect-uri: ${SECURITY_OAUTH2_REDIRECT_URI}
+      client-redirect-uri: ${SECURITY_OAUTH2_CLIENT_REDIRECT_URI}
 
 openvidu:
   url: ${OPENVIDU_URL}
@@ -65,16 +63,26 @@ openvidu:
   session-prefix: ${OPENVIDU_SESSION_PREFIX}
 
 security:
+  jwt:
+    secret-key: ${SECURITY_JWT_SECRET_KEY}
+    expire-time:
+      access-token: ${SECURITY_JWT_EXPIRE_TIME_ACCESS}
+      refresh-token: ${SECURITY_JWT_EXPIRE_TIME_REFRESH}
+  whitelist:
+    GET: ${SECURITY_WHITELIST_GET}
+    POST: ${SECURITY_WHITELIST_POST}
+    PUT: ${SECURITY_WHITELIST_PUT}
+    DELETE: ${SECURITY_WHITELIST_DELETE}
+    PATCH: ${SECURITY_WHITELIST_PATCH}
+    OPTIONS: ${SECURITY_WHITELIST_OPTION}
   cors:
-    allowed-origins: ${ALLOWED_ORIGINS}
-    allowed-methods: ${ALLOWED_METHODS}
-    allowed-headers: ${ALLOWED_HEADERS}
-    allow-credentials: ${ALLOWED_ALLOW_CREDENTIALS}
-    exposed-headers: ${ALLOWED_EXPOSED_HEADERS}
-    max-age: ${ALLOWED_MAX_AGE}
-
-jwt:
-  issuer: "oily-backend"
-  access-exp-seconds: 3600        # 1h
-  refresh-exp-seconds: 1209600    # 14d
-  secret: "${JWT_SECRET}"
+    allowed-origins: ${SECURITY_CORS_ALLOWED_ORIGINS}
+    allowed-methods: ${SECURITY_CORS_ALLOWED_METHODS}
+    allowed-headers: ${SECURITY_CORS_ALLOWED_HEADERS}
+    allow-credentials: ${SECURITY_CORS_ALLOW_CREDENTIALS}
+    exposed-headers: ${SECURITY_CORS_EXPOSED_HEADERS}
+    max-age: ${SECURITY_CORS_MAX_AGE}
+  role:
+    admin: ${SECURITY_ROLE_ADMIN}
+expire-time:
+  sign-up-expire-time: ${SING_UP_EXPIRE_TIME}

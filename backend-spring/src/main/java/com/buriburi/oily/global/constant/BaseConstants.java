@@ -8,7 +8,7 @@ import java.time.ZoneId;
 public final class BaseConstants {
     private BaseConstants() {
     }
-
-    public static final ZoneId ZONE_ID = ZoneId.of("Asia/Seoul");
+    public static final String TIME_ZONE= "Asia/Seoul";
+    public static final ZoneId ZONE_ID = ZoneId.of(TIME_ZONE);
 
 }

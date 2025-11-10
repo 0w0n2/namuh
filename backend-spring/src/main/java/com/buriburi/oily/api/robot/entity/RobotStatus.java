@@ -2,14 +2,15 @@ package com.buriburi.oily.api.robot.entity;
 
 public enum RobotStatus {
     IDLE,
-    WORKING,
     HEART,
     HUG,
     HI,
-    GAME,
     ROCK,
     SCISSORS,
     PAPER,
-    ERROR,
-    UNKNOWN;
+    GOOD_MORNING,
+    GOOD_NIGHT,
+    ATE_ALL,
+    HUNGRY,
+    UNKNOWN // 오류 시
 }

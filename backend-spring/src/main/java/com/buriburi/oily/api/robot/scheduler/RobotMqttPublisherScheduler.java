@@ -12,7 +12,6 @@ import org.springframework.stereotype.Component;
 public class RobotMqttPublisherScheduler {
 
     private final RobotMqttPublisherService robotCommandPublisher;
-
     // 매일 08:00 - 굿모닝
     @Scheduled(cron = "0 0 8 * * *", zone = "Asia/Seoul")
     public void scheduleGoodMorning() {

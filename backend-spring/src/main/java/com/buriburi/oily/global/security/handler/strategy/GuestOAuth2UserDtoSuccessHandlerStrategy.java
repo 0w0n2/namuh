@@ -44,7 +44,7 @@ public class GuestOAuth2UserDtoSuccessHandlerStrategy implements OAuth2SuccessHa
         tokenAuthService.issueJwt(userDetailsDto, response);
 
         // 로그인 성공 후 최종적으로 클라이언트를 리다이렉트시킴
-        String targetUrl = securityOAuth2Properties.getRedirectUri(); // 또는 로그인 성공 페이지
+        String targetUrl = securityOAuth2Properties.getClientRedirectUri(); // 또는 로그인 성공 페이지
         response.setStatus(HttpServletResponse.SC_FOUND); // 302
         response.setHeader("Location", targetUrl);
     }

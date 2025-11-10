@@ -17,34 +17,40 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class RobotMqttService {
 
-    private final RobotSTOMPService robotSTOMPService;
     private final ObjectMapper objectMapper;
+    private final RobotSTOMPService robotSTOMPService;
 
-    private static final Map<String, RobotStatus> CMD_TO_STATUS = Map.of(
-            "start", RobotStatus.WORKING,
-            "hello", RobotStatus.HI,
-            "make_heart", RobotStatus.HEART,
-            "idle", RobotStatus.IDLE
+    // command → RobotStatus 매핑 규칙
+    private static final Map<String, RobotStatus> CMD_TO_STATUS = Map.ofEntries(
+            Map.entry("init_pose", RobotStatus.IDLE),
+            Map.entry("make_heart", RobotStatus.HEART),
+            Map.entry("make_hug", RobotStatus.HUG),
+            Map.entry("make_hello", RobotStatus.HI),
+            Map.entry("rock", RobotStatus.ROCK),
+            Map.entry("scissors", RobotStatus.SCISSORS),
+            Map.entry("paper", RobotStatus.PAPER),
+            Map.entry("good_morning", RobotStatus.GOOD_MORNING),
+            Map.entry("good_night", RobotStatus.GOOD_NIGHT),
+            Map.entry("ate_all", RobotStatus.ATE_ALL),
+            Map.entry("hungry", RobotStatus.HUNGRY)
     );
 
-    /**
-     * MQTT로부터 수신된 메시지를 처리
-     */
-    @Transactional
     @ServiceActivator(inputChannel = "mqttInputChannel")
-    public void handleMessage(Message<?> message) {
+    public void handleMqttMessage(Message<?> message) {
         String payloadStr = String.valueOf(message.getPayload());
-
-        log.info("payloadStr: {}", payloadStr);
+        log.info("📥 MQTT payload: {}", payloadStr);
 
         try {
-            JsonNode json = objectMapper.readTree(payloadStr);   // ✅ 재사용
-            String command = json.path("command").asText(null);
+            JsonNode root = objectMapper.readTree(payloadStr);
+            String command = root.path("command").asText(null);
+            if (command == null) {
+                return;
+            }
 
             RobotStatus status = mapCommandToStatus(command);
 
-            // 상태 갱신 + STOMP 브로드캐스트
-            robotSTOMPService.updateStatus(1L, String.valueOf(status));
+            Long robotId = 1L;
+            robotSTOMPService.updateStatus(robotId, status.name());
 
         } catch (Exception e) {
             log.error("❌ Failed to process MQTT payload: {}", payloadStr, e);

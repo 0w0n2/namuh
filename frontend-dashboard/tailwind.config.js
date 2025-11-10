@@ -1,15 +1,17 @@
 /** @type {import('tailwindcss').Config} */
-module.exports = {
+export default {
   content: [
     "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
+    "./src/**/*.{html,js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        'cyber-blue': '#00f0ff',
+        'cyber-purple': '#8b5cf6', 
+        'cyber-pink': '#ec4899',
+      },
+    },
   },
   plugins: [],
-  // TypeScript 지원을 위한 설정
-  future: {
-    hoverOnlyWhenSupported: true,
-  },
 }

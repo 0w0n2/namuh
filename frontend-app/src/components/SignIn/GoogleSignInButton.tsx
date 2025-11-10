@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 
 export default function GoogleSignInButton() {
   const handleGoogleLogin = useCallback(() => {
-  window.location.href = 'https://api.buriburi.monster/spring/v1/oauth2/authorization/google';
+  window.location.href = 'http://localhost:8080/spring/v1/oauth2/authorization/google';
   }, [])
 
   return (

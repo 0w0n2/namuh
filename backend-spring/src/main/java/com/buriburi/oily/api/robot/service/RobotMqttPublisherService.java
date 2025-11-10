@@ -43,7 +43,7 @@ public class RobotMqttPublisherService {
 
             // 2) MQTT 발행
             var message = MessageBuilder.withPayload(payload)
-                    .setHeader(MqttHeaders.TOPIC, DEFAULT_TOPIC) // ✅ 환경변수 topic
+                    .setHeader(MqttHeaders.TOPIC, DEFAULT_TOPIC)
                     .build();
 
             mqttOutboundChannel.send(message);
@@ -52,13 +52,13 @@ public class RobotMqttPublisherService {
                     command, robotId, DEFAULT_TOPIC, payload);
 
             // 3) Redis & STOMP 상태 갱신
-            RobotStatus status = RobotCommandMap.getStatus(command);
-            Long targetRobotId = 1L; // 단일 로봇 기준
-            if (status == null) {
-                robotSTOMPService.updateStatus(targetRobotId, "UNKNOWN");
-                return;
-            }
-            robotSTOMPService.updateStatus(targetRobotId, status.name());
+//            RobotStatus status = RobotCommandMap.getStatus(command);
+//            Long targetRobotId = 1L;
+//            if (status == null) {
+//                robotSTOMPService.updateStatus(targetRobotId, "UNKNOWN");
+//                return;
+//            }
+//            robotSTOMPService.updateStatus(targetRobotId, status.name());
 
         } catch (Exception e) {
             log.error("❌ [MQTT OUT] command 발행 실패. command={}, robotId={}", command, robotId, e);

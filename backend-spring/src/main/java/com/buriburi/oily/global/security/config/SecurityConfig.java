@@ -89,7 +89,7 @@ public class SecurityConfig {
                                 )
                         )
                         .redirectionEndpoint(endpoint -> endpoint       // 콜백 URI: 구글이 code를 돌려줄 때 호출되는 엔드포인트
-                                .baseUri("/v1/login/oauth2/code/*")
+                                .baseUri(oauth2Properties.getRedirectUri())
                         )
                         .userInfoEndpoint(userInfo -> userInfo
                                 .userService(oAuth2UserService))

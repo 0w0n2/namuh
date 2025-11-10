@@ -1,5 +1,6 @@
 package com.buriburi.oily.api.member.entity;
 
+import com.buriburi.oily.global.support.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -9,7 +10,6 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Member {
-
     /**
      * PK
      */
@@ -35,5 +35,11 @@ public class Member {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private Role role;
+
+    /**
+     * 고유 UUID
+     */
+    @Column(nullable = false, length = 60)
+    private String uuid;
 
 }

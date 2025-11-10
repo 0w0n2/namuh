@@ -98,14 +98,14 @@ public class MqttConfig {
     }
 
     // --- Outbound (Spring -> MQTT: 메시지 발행) ---
-    @Bean
+    @Bean(name = "mqttOutboundChannel")
     public MessageChannel mqttOutputChannel() {
         return new DirectChannel();
     }
 
     @Bean
     @ServiceActivator(inputChannel = "mqttOutboundChannel")
-    public MessageHandler outbound() {
+    public MessageHandler mqttOutboundHandler() {
         // 발행(Publish)를 위한 핸들러
         MqttPahoMessageHandler messageHandler =
                 new MqttPahoMessageHandler(MQTT_CLIENT_ID + "-outbound", mqttClientFactory());

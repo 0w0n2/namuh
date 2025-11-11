@@ -1,8 +1,8 @@
 package com.buriburi.oily.api.member.entity;
 
+import com.buriburi.oily.global.support.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.util.StringUtils;
 
 @Entity
 @Getter

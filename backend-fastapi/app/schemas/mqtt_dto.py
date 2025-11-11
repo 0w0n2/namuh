@@ -39,3 +39,16 @@ class MQTTPublishRequest(BaseModel):
 
 class MQTTSubscribeRequest(BaseModel):
     topic: str
+
+
+class MQTTPublishTTSRequest(BaseModel):
+    topic: str
+    payload: str
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "topic": "buriburi/robot/all/tts",
+                "payload": "<base64 인코딩된 오디오 데이터>",
+            }
+        }

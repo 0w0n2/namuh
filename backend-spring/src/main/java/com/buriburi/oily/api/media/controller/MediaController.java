@@ -31,18 +31,17 @@ public class MediaController {
         return BaseResponse.onSuccess(mediaService.healthCheck());
     }
 
-    @Operation(summary = "웃음 영상 썸네일 전체 조회",
-            description = "type이 ROBOT_VIDEO_TUMBNAIL인 미디어를 전체 반환합니다.")
+    @Operation(summary = "웃음 영상 썸네일 전체 조회", description = "type이 ROBOT_VIDEO_TUMBNAIL인 미디어를 전체 반환합니다.")
     @GetMapping("/smile-videos")
     public BaseResponse<List<SmileThumbnailResponse>> getSmileVideos() {
         return BaseResponse.onSuccess(mediaService.findAllSmileVideoThumbnails());
     }
 
-    @Operation(summary = "특정 소유자의 웃음 영상 썸네일 조회")
-    @GetMapping("/smile-videos/{owner_id}")
+    @Operation(summary = "특정 소유자의 웃음 영상 조회")
+    @GetMapping("/smile-videos/{seq_no}")
     public BaseResponse<List<SmileOwnerVideoResponse>> getSmileVideosByOwner(
-            @PathVariable("owner_id") Long ownerId
+            @PathVariable("seq_no") Integer seqNo
     ) {
-        return BaseResponse.onSuccess(mediaService.findSmileVideoThumbnailsByOwnerId(ownerId));
+        return BaseResponse.onSuccess(mediaService.findSmileVideoThumbnailsBySeqNo(seqNo));
     }
 }

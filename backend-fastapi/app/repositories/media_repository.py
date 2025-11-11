@@ -1,5 +1,6 @@
 from typing import Optional, List
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from app.models.media_model import Media
 
 
@@ -58,3 +59,11 @@ class MediaRepository:
             self.session.commit()
             return True
         return False
+
+    def get_max_seq_no(self, owner_id: int, media_type: str) -> Optional[int]:
+        result = (
+            self.session.query(func.max(Media.seq_no))
+            .filter(Media.owner_id == owner_id, Media.type == media_type)
+            .scalar()
+        )
+        return result

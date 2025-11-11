@@ -1,12 +1,39 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import UserDeleteButton from '../../components/user/UserDeleteButton'
 import UserDeleteModal from '../../components/user/UserDeleteModal'
 import FootNavbar from '../../components/footernavbar/FootNavbar'
 
+function parseNicknameFromAccessToken(token: string | null): string | null {
+  if (!token) return null
+  try {
+    const parts = token.split('.')
+    if (parts.length < 2) return null
+    const base64Url = parts[1]
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/')
+    const padded = base64.padEnd(base64.length + (4 - (base64.length % 4 || 4)) % 4, '=')
+    const jsonString = decodeURIComponent(
+      atob(padded)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    )
+    const payload = JSON.parse(jsonString)
+    return payload?.member?.nickname ?? null
+  } catch {
+    return null
+  }
+}
+
 export default function MyPage() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const [nickname, setNickname] = useState('')
   const navigate = useNavigate()
+  useEffect(() => {
+    const token = localStorage.getItem('accessToken')
+    const parsed = parseNicknameFromAccessToken(token)
+    if (parsed) setNickname(parsed)
+  }, [])
   const handleSaveClick = () => {
     navigate('/home')
   }
@@ -30,7 +57,12 @@ export default function MyPage() {
         {/* 닉네임 */}
         <div className="flex flex-col space-y-2 py-4">
           <p className="pl-2 text-left text-md font-bold">닉네임</p>
-          <input type="text" className="w-full p-4 border border-gray-300 rounded-2xl bg-white" />
+          <input
+            type="text"
+            className="w-full p-4 border border-gray-300 rounded-2xl bg-white"
+            value={nickname}
+            onChange={(e) => setNickname(e.target.value)}
+          />
         </div>
         <UserDeleteButton onClick={() => setIsDeleteOpen(true)} />
 

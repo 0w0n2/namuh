@@ -1,10 +1,13 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../lib/api'
+// import { jwtDecode } from 'jwt-decode'
 
 export default function CallbackPage() {
   const navigate = useNavigate()
-
+  // const payload = jwtDecode(localStorage.getItem('accessToken')!)
+  // console.log('payload',payload)
+  
   useEffect(() => {
     const handleCallback = async () => {
       try {

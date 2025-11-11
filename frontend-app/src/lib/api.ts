@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: 'http://localhost:8080/spring/v1',
+    baseURL: 'https://app.buriburi.monster/spring/v1',
     timeout: 1000,
     headers: {
         'Content-Type': 'application/json',

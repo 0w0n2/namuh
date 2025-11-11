@@ -36,8 +36,8 @@ public class MediaServiceImpl implements MediaService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SmileOwnerVideoResponse> findSmileVideoThumbnailsByOwnerId(Long ownerId) {
-        return mediaRepository.findAllByTypeAndOwnerIdOrderByCreatedAtDesc(MediaType.ROBOT_VIDEO, ownerId)
+    public List<SmileOwnerVideoResponse> findSmileVideoThumbnailsBySeqNo(Integer seqNo) {
+        return mediaRepository.findAllByTypeAndSeqNoOrderByCreatedAtDesc(MediaType.ROBOT_VIDEO, seqNo)
                 .stream()
                 .map(SmileOwnerVideoResponse::from)
                 .toList();

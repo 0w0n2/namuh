@@ -70,7 +70,7 @@ class MQTTClient:
                 self.logger.error(f"예상치 못한 오류: {e}")
                 await asyncio.sleep(5)
 
-    async def publish(self, payload: str, topic: str = "buriburi"):
+    async def publish(self, payload: str, topic: str = "buriburi/robot/all/command"):
         if not self.client or not self._running:
             self.logger.error("MQTT 클라이언트가 연결되지 않았습니다.")
             raise MqttError("MQTT client not connected")

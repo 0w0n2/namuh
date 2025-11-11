@@ -22,9 +22,15 @@ class S3ServiceImpl(S3Service):
         file: UploadFile = File(...),
         directory: Optional[str] = "smile_videos",
         owner_id: int = 1,
-        seq_no: int = 1,
+        seq_no: Optional[int] = None,
     ) -> str:
         file_url, thumbnail_url = self.s3_client.upload_file(file, directory)
+
+        if seq_no is None:
+            max_seq = self.media_repository.get_max_seq_no(
+                owner_id=owner_id, media_type="ROBOT_VIDEO"
+            )
+            seq_no = (max_seq or 0) + 1
 
         self.media_repository.create(
             mime_type=file.content_type or "video/mp4",

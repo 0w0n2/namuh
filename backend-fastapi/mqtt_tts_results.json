@@ -1,0 +1,30 @@
+{
+  "timestamp": "2025-11-11T16:01:35.384910",
+  "count": 4,
+  "results": [
+    {
+      "topic": "buriburi/robot/all/command",
+      "command": "init_pose",
+      "text": null,
+      "tts_required": false
+    },
+    {
+      "topic": "buriburi/robot/all/command",
+      "command": "make_heart",
+      "text": "사랑해",
+      "tts_required": true
+    },
+    {
+      "topic": "buriburi/robot/all/command",
+      "command": "scissors",
+      "text": "가위!",
+      "tts_required": true
+    },
+    {
+      "topic": "buriburi/robot/all/command",
+      "command": "invalid_command",
+      "text": "",
+      "tts_required": false
+    }
+  ]
+}

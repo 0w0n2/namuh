@@ -520,12 +520,12 @@
 							</div>
 							<div id="logFrontend" class="logBox"></div>
 						</div>
-						<div id="logFastAPIWrap" class="card">
+						<div id="logSpringBootWrap" class="card">
 							<div class="logHeader">
-								<span>Recv FastAPI (event)</span>
-								<button class="btn btn-ghost" id="btnClearFastAPI">Clear</button>
+								<span>Recv SpringBoot (event)</span>
+								<button class="btn btn-ghost" id="btnClearSpringBoot">Clear</button>
 							</div>
-							<div id="logFastAPI" class="logBox"></div>
+							<div id="logSpringBoot" class="logBox"></div>
 						</div>
 						<div id="logLRWrap">
 							<div class="card">
@@ -560,7 +560,7 @@
 			const logRightEl = $("logRight");
 			const logFrontendEl = $("logFrontend");
 			const logStatusEl = $("logStatus");
-			const logFastAPIEl = $("logFastAPI");
+			const logSpringBootEl = $("logSpringBoot");
 
 			let client = null;
 			let topics = { base: null, cmdAll: null, joint: null, event: null, cmdForRobot: (rid) => "" };
@@ -603,8 +603,8 @@
 			function logFrontend(msg, ok, asClass) {
 				appendLog(logFrontendEl, msg, ok, asClass);
 			}
-			function logFastAPI(msg, ok, asClass) {
-				appendLog(logFastAPIEl, msg, ok, asClass);
+			function logSpringBoot(msg, ok, asClass) {
+				appendLog(logSpringBootEl, msg, ok, asClass);
 			}
 
 			$("btnClearSend").onclick = () => (logSendEl.innerHTML = "");
@@ -612,7 +612,7 @@
 			$("btnClearLeft").onclick = () => (logLeftEl.innerHTML = "");
 			$("btnClearRight").onclick = () => (logRightEl.innerHTML = "");
 			$("btnClearFrontend").onclick = () => (logFrontendEl.innerHTML = "");
-			$("btnClearFastAPI").onclick = () => (logFastAPIEl.innerHTML = "");
+			$("btnClearSpringBoot").onclick = () => (logSpringBootEl.innerHTML = "");
 
 			function resolveTopics() {
 				const base = $("baseTopic").value.trim() || "buriburi";
@@ -664,7 +664,7 @@
 						return;
 					}
 					if (isEventMessage(topic, data)) {
-						logFastAPI(`recv ${topic}: ${raw}`, true, cls);
+						logSpringBoot(`recv ${topic}: ${raw}`, true, cls);
 						return;
 					}
 					// 현재 프론트는 joint만 수신 대상으로 사용

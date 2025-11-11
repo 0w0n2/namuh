@@ -9,8 +9,8 @@ import jakarta.validation.constraints.Pattern;
 import static com.buriburi.oily.global.constant.ErrorMessages.*;
 
 @Pattern(regexp = Patterns.NICKNAME_REGEX, message = ErrorMessages.INVALID_NICKNAME)
-@NotBlank(message = NICKNAME_NOT_FOUND)
 public record UpdateNicknameRequest(
         @Schema(description = "변경할 닉네임", example = "말랑한고양이1234")
+        @NotBlank(message = NICKNAME_NOT_FOUND)
         String nickname
 ){}

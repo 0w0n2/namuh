@@ -1,5 +1,7 @@
 package com.buriburi.oily.global.security.provider;
 
+import com.buriburi.oily.api.auth.dto.out.MemberClaimDto;
+import com.buriburi.oily.api.member.entity.Member;
 import com.buriburi.oily.api.member.repository.MemberRepository;
 
 import static com.buriburi.oily.global.constant.SecurityConstants.*;
@@ -43,14 +45,24 @@ public class TokenProvider {
         this.memberRepository = memberRepository;
     }
 
-    public String generateAccessToken(String subject, String authorities, Date expiration) {
-        return Jwts.builder().subject(subject).claim(AUTHORITIES_CLAIM, authorities).expiration(expiration)
-                .issuedAt(new Date()).signWith(secretKey, Jwts.SIG.HS256).compact();
+    public String generateAccessToken(String subject, String authorities, Member member, Date expiration) {
+        return Jwts.builder()
+                .subject(subject)
+                .claim(AUTHORITIES_CLAIM, authorities)
+                .claim(MEMBER_CLAIM, MemberClaimDto.from(member))
+                .expiration(expiration)
+                .issuedAt(new Date())
+                .signWith(secretKey, Jwts.SIG.HS256)
+                .compact();
     }
 
     public String generateRefreshToken(String subject, Date expiration) {
-        return Jwts.builder().subject(subject).expiration(expiration).issuedAt(new Date())
-                .signWith(secretKey, Jwts.SIG.HS256).compact();
+        return Jwts.builder()
+                .subject(subject)
+                .expiration(expiration)
+                .issuedAt(new Date())
+                .signWith(secretKey, Jwts.SIG.HS256)
+                .compact();
     }
 
     /* JWT 토큰을 복호화하여 토큰에 포함된 클레임(Payload) 반환 */
@@ -58,13 +70,13 @@ public class TokenProvider {
         try {
             return Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(token).getPayload();
         } catch (SecurityException | MalformedJwtException | IllegalArgumentException e) {
-            log.warn("Invalid JWT Token: {}", e.getMessage());
+            log.warn("[Security] Invalid JWT Token: {}", e.getMessage());
             throw new BaseException(INVALID_JWT_TOKEN);
         } catch (ExpiredJwtException e) {
-            log.warn("Expired JWT Token: {}", e.getMessage());
+            log.warn("[Security] Expired JWT Token: {}", e.getMessage());
             throw new BaseException(EXPIRED_JWT_TOKEN);
         } catch (UnsupportedJwtException e) {
-            log.warn("Unsupported JWT Token: {}", e.getMessage());
+            log.warn("[Security] Unsupported JWT Token: {}", e.getMessage());
             throw new BaseException(UNSUPPORTED_JWT_TOKEN);
         }
     }

@@ -10,6 +10,7 @@ public final class SecurityConstants {
 
     public static final String GRANT_TYPE = "Bearer ";
     public static final String AUTHORITIES_CLAIM = "auth";
+    public static final String MEMBER_CLAIM = "member";
 
     public static final String BLACKLIST_ACCESS_PREFIX = "jwt-blacklist-at:";
     public static final String BLACKLIST_REFRESH_PREFIX = "jwt-blacklist-rt:";

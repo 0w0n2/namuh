@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>robot MQTT Frontend (Separated Topics)</title>
+		<title>Robot MQTT Frontend</title>
 		<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 		<style>
 			:root {
@@ -151,12 +151,10 @@
 			}
 			#logRow {
 				display: grid;
-				grid-auto-flow: column;
-				grid-auto-columns: minmax(420px, 1fr);
+				/* 3 columns, wrap to next row -> 3x2 layout for 5 cards */
+				grid-template-columns: repeat(3, minmax(380px, 1fr));
 				gap: 12px;
 				align-items: start;
-				overflow-x: auto;
-				padding-bottom: 2px;
 			}
 			#logLRWrap {
 				display: contents;
@@ -171,7 +169,7 @@
 			}
 			.logBox {
 				width: 100%;
-				height: clamp(260px, 32vh, 460px);
+				height: clamp(320px, 38vh, 560px);
 				border: 1px solid #ccc;
 				padding: 8px;
 				overflow: auto;
@@ -182,7 +180,7 @@
 				background: #fafafa;
 			}
 			#logSend.logBox {
-				height: clamp(300px, 36vh, 520px);
+				height: clamp(320px, 38vh, 560px);
 			}
 			.pill {
 				display: inline-block;
@@ -272,7 +270,7 @@
 	<body>
 		<div class="container">
 			<div class="header">
-				<h1>robot MQTT Frontend <small style="font-size: 12px; color: var(--muted)">(Separated Topics)</small></h1>
+				<h1>Robot MQTT Frontend <small style="font-size: 12px; color: var(--muted)">(Separated Topics)</small></h1>
 				<span id="status" class="status-pill disconnected">disconnected</span>
 			</div>
 
@@ -295,7 +293,7 @@
 						<button id="btnConnect" class="btn btn-primary">Connect</button>
 						<button id="btnDisconnect" class="btn">Disconnect</button>
 						<span class="pill" id="role">backend</span>
-						<span class="pill" title="topics">cmd(all)/cmd(robot)/joint</span>
+						<span class="pill" title="topics">cmd(all)/cmd(robot)/joint/event</span>
 					</div>
 
 					<div class="row card" style="margin-top: 12px">
@@ -367,7 +365,7 @@
 							</div>
 							<div class="row" style="margin-top: 8px">
 								<label class="label" for="l_set_joint_ms">set_joint time_ms</label>
-								<input type="number" id="l_set_joint_ms" min="0" max="5000" value="160" style="width: 100px; margin-left: 8px" />
+								<input type="number" id="l_set_joint_ms" min="0" max="5000" value="1000" style="width: 100px; margin-left: 8px" />
 							</div>
 							<h4>Manual Control</h4>
 							<div class="row">
@@ -404,7 +402,7 @@
 								<div style="margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
 									<button onclick="applyAnglesLeft()">Apply All</button>
 									<label class="label" for="l_set_joints_ms">time_ms</label>
-									<input type="number" id="l_set_joints_ms" min="0" max="10000" value="600" style="width: 100px" />
+									<input type="number" id="l_set_joints_ms" min="0" max="10000" value="1000" style="width: 100px" />
 								</div>
 							</div>
 						</div>
@@ -455,7 +453,7 @@
 							</div>
 							<div class="row" style="margin-top: 8px">
 								<label class="label" for="r_set_joint_ms">set_joint time_ms</label>
-								<input type="number" id="r_set_joint_ms" min="0" max="5000" value="160" style="width: 100px; margin-left: 8px" />
+								<input type="number" id="r_set_joint_ms" min="0" max="5000" value="1000" style="width: 100px; margin-left: 8px" />
 							</div>
 							<h4>Manual Control</h4>
 							<div class="row">
@@ -492,7 +490,7 @@
 								<div style="margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
 									<button onclick="applyAnglesRight()">Apply All</button>
 									<label class="label" for="r_set_joints_ms">time_ms</label>
-									<input type="number" id="r_set_joints_ms" min="0" max="10000" value="600" style="width: 100px" />
+									<input type="number" id="r_set_joints_ms" min="0" max="10000" value="1000" style="width: 100px" />
 								</div>
 							</div>
 						</div>
@@ -507,6 +505,27 @@
 								<button class="btn btn-ghost" id="btnClearSend">Clear</button>
 							</div>
 							<div id="logSend" class="logBox"></div>
+						</div>
+						<div id="logStatusWrap" class="card">
+							<div class="logHeader">
+								<span>Status</span>
+								<button class="btn btn-ghost" id="btnClearStatus">Clear</button>
+							</div>
+							<div id="logStatus" class="logBox"></div>
+						</div>
+						<div id="logFrontendWrap" class="card">
+							<div class="logHeader">
+								<span>Recv FrontEnd (joint)</span>
+								<button class="btn btn-ghost" id="btnClearFrontend">Clear</button>
+							</div>
+							<div id="logFrontend" class="logBox"></div>
+						</div>
+						<div id="logFastAPIWrap" class="card">
+							<div class="logHeader">
+								<span>Recv FastAPI (event)</span>
+								<button class="btn btn-ghost" id="btnClearFastAPI">Clear</button>
+							</div>
+							<div id="logFastAPI" class="logBox"></div>
 						</div>
 						<div id="logLRWrap">
 							<div class="card">
@@ -529,7 +548,7 @@
 			</div>
 
 			<footer class="row" style="color: var(--muted); font-size: 12px; text-align: center; padding: 16px 0 24px">
-				MQTT over WebSocket • Topics: {base}/robot/all/command, {base}/robot/{robotId}/command, {base}/robot/joint
+				MQTT over WebSocket • Topics: {base}/robot/all/command, {base}/robot/{robotId}/command, {base}/robot/joint, {base}/robot/event
 			</footer>
 		</div>
 
@@ -539,9 +558,12 @@
 			const logLeftEl = $("logLeft");
 			const logSendEl = $("logSend");
 			const logRightEl = $("logRight");
+			const logFrontendEl = $("logFrontend");
+			const logStatusEl = $("logStatus");
+			const logFastAPIEl = $("logFastAPI");
 
 			let client = null;
-			let topics = { base: null, cmdAll: null, joint: null, cmdForRobot: (rid) => "" };
+			let topics = { base: null, cmdAll: null, joint: null, event: null, cmdForRobot: (rid) => "" };
 			const sliderState = {
 				robot_left: { dragging: new Set(), timers: new Map() },
 				robot_right: { dragging: new Set(), timers: new Map() },
@@ -569,22 +591,35 @@
 			function logSend(msg, ok, asClass) {
 				appendLog(logSendEl, msg, ok, asClass);
 			}
+			function logStatus(msg, ok, asClass) {
+				appendLog(logStatusEl, msg, ok, asClass);
+			}
 			function logLeft(msg, ok, asClass) {
 				appendLog(logLeftEl, msg, ok, asClass);
 			}
 			function logRight(msg, ok, asClass) {
 				appendLog(logRightEl, msg, ok, asClass);
 			}
+			function logFrontend(msg, ok, asClass) {
+				appendLog(logFrontendEl, msg, ok, asClass);
+			}
+			function logFastAPI(msg, ok, asClass) {
+				appendLog(logFastAPIEl, msg, ok, asClass);
+			}
 
 			$("btnClearSend").onclick = () => (logSendEl.innerHTML = "");
+			$("btnClearStatus").onclick = () => (logStatusEl.innerHTML = "");
 			$("btnClearLeft").onclick = () => (logLeftEl.innerHTML = "");
 			$("btnClearRight").onclick = () => (logRightEl.innerHTML = "");
+			$("btnClearFrontend").onclick = () => (logFrontendEl.innerHTML = "");
+			$("btnClearFastAPI").onclick = () => (logFastAPIEl.innerHTML = "");
 
 			function resolveTopics() {
 				const base = $("baseTopic").value.trim() || "buriburi";
 				topics.base = base;
 				topics.cmdAll = `${base}/robot/all/command`;
 				topics.joint = `${base}/robot/joint`;
+				topics.event = `${base}/robot/event`;
 				topics.cmdForRobot = (rid) => `${base}/robot/${rid}/command`;
 			}
 
@@ -611,10 +646,10 @@
 				}
 				client.on("connect", () => {
 					setStatus("connected");
-					logSend(`connected to ${url} as ${clientId}`);
-					client.subscribe(topics.joint, (err) => {
-						if (err) logSend("subscribe error: " + err.message, false);
-						else logSend("subscribed: " + topics.joint);
+					logStatus(`connected to ${url} as ${clientId}`);
+					client.subscribe([topics.joint, topics.event], (err) => {
+						if (err) logStatus("subscribe error: " + err.message, false);
+						else logStatus(`subscribed: ${topics.joint}, ${topics.event}`);
 					});
 				});
 				client.on("message", handleMessage);
@@ -624,7 +659,12 @@
 					const cls = classify(data);
 					if (isJointMessage(topic, data)) {
 						renderJointState(data);
+						logFrontend(`recv ${topic}: ${raw}`, true, "recv");
 						routeLog(data.robot_id, `recv ${topic}: ${raw}`, "recv");
+						return;
+					}
+					if (isEventMessage(topic, data)) {
+						logFastAPI(`recv ${topic}: ${raw}`, true, cls);
 						return;
 					}
 					// 현재 프론트는 joint만 수신 대상으로 사용
@@ -650,6 +690,9 @@
 				function isJointMessage(topic, d) {
 					return topic === topics.joint && d && Array.isArray(d.angles);
 				}
+				function isEventMessage(topic, d) {
+					return topic === topics.event && !!d;
+				}
 				function routeLog(rid, msg, cls) {
 					if (rid === "robot_left") logLeft(msg, true, cls);
 					else if (rid === "robot_right") logRight(msg, true, cls);
@@ -674,12 +717,12 @@
 					}
 				}
 				client.on("error", (err) => {
-					logSend("mqtt error: " + err.message, false);
+					logStatus("mqtt error: " + err.message, false);
 				});
-				client.on("reconnect", () => logSend("reconnecting..."));
+				client.on("reconnect", () => logStatus("reconnecting..."));
 				client.on("close", () => {
 					setStatus("disconnected");
-					logSend("disconnected");
+					logStatus("disconnected");
 				});
 			}
 
@@ -688,11 +731,11 @@
 				try {
 					client.end(true);
 				} catch (e) {
-					logSend("disconnect error: " + e.message, false);
+					logStatus("disconnect error: " + e.message, false);
 				}
 				client = null;
 				setStatus("disconnected");
-				logSend("disconnected by user");
+				logStatus("disconnected by user");
 			}
 
 			function publish(obj) {

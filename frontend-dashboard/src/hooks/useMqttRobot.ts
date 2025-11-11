@@ -20,7 +20,9 @@ interface MqttRobotState {
 }
 
 const MQTT_CONFIG = {
-  brokerUrl: 'ws://ios.kr:9001',
+  brokerUrl: 'wss://buriburi.monster:9001',
+  username: 'buriburi',
+  password: 'ahrlWkd18*',
   baseTopic: 'buriburi',
   clientId: 'frontend-web',
   topics: {
@@ -60,6 +62,8 @@ export function useMqttRobot(): MqttRobotState {
       try {
         const client = mqtt.connect(MQTT_CONFIG.brokerUrl, {
           clientId,
+          username: MQTT_CONFIG.username,
+          password: MQTT_CONFIG.password,
           keepalive: 30,
           reconnectPeriod: 2000
         })

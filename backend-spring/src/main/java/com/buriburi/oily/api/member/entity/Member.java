@@ -1,6 +1,5 @@
 package com.buriburi.oily.api.member.entity;
 
-import com.buriburi.oily.global.support.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -42,4 +41,7 @@ public class Member {
     @Column(nullable = false, length = 60)
     private String uuid;
 
+    public void updateNickname(String nickname) {
+        this.nickname = nickname;
+    }
 }

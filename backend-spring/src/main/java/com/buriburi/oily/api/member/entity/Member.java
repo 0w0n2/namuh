@@ -3,6 +3,7 @@ package com.buriburi.oily.api.member.entity;
 import com.buriburi.oily.global.support.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.util.StringUtils;
 
 @Entity
 @Getter
@@ -42,4 +43,9 @@ public class Member {
     @Column(nullable = false, length = 60)
     private String uuid;
 
+    public void updateNickname(String nickname) {
+        if (StringUtils.hasText(nickname)) {
+            this.nickname = nickname;
+        }
+    }
 }

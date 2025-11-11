@@ -101,12 +101,16 @@ export function useOpenViduSession({
       session.on('streamCreated', (event: StreamEvent) => {
         console.log('Stream created:', event.stream)
         const subscriber = session.subscribe(event.stream, undefined)
+
+        setConnectionState(prev => ({
+            ...prev,
+            subscriber
+        }))
         
         subscriber.on('videoElementCreated', (event) => {
           const videoElement = event.element as HTMLVideoElement
           setConnectionState(prev => ({ 
-            ...prev, 
-            subscriber,
+            ...prev,
             streamInfo: {
               resolution: `${videoElement.videoWidth}x${videoElement.videoHeight}`,
               fps: 30,

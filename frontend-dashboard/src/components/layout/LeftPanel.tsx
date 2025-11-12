@@ -4,7 +4,6 @@ import RobotArmController from '../robot/RobotArmController'
 import SystemStatus from '../monitoring/SystemStatus'
 import TodayStatistics from '../monitoring/TodayStatistics'
 import QuickActionButtons from '../ui/QuickActionButtons'
-import { JointAngles } from '../types/robot'
 import { useMqttRobot } from '../../hooks/useMqttRobot'
 
 interface LeftPanelProps {

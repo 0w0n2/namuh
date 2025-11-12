@@ -128,7 +128,7 @@ export function useOpenViduSession({
         console.log('Connection created:', event.connection)
       })
       
-      session.on('sessionConnected', (event) => {
+      session.on('sessionConnected' as any, (event: any) => {
         console.log('Session connected:', event)
       })
 

@@ -89,7 +89,7 @@ export function useMqttRobot(): MqttRobotState {
           }))
         })
 
-        client.on('message', (topic, payload) => {
+        client.on('message', (_, payload) => {
           try {
             const data = JSON.parse(payload.toString())
             

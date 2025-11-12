@@ -1,8 +1,14 @@
 import EventTimeline from '../monitoring/EventTimeline'
-import AIInference from '../ai/AIInference'
+// import AIInference from '../ai/AIInference'
 import RobotPOV from '../monitoring/RobotPOV'
+import Scene3D from '../3d/Scene3D'
 
-export default function RightPanel() {
+interface RightPanelProps {
+  onToggleSwap: () => void
+  isRobotInCenter: boolean
+}
+
+export default function RightPanel({ onToggleSwap, isRobotInCenter }: RightPanelProps) {
   const smileEvents = [
     { time: '14:32:45', confidence: '96.5%', duration: '3.2s', status: 'saved' },
     { time: '14:28:12', confidence: '94.8%', duration: '2.8s', status: 'saved' },
@@ -22,7 +28,19 @@ export default function RightPanel() {
       <div className="p-6">
         {/* Robot POV */}
         <div className="mb-6">
-          <RobotPOV />
+          <div
+            className="h-48 cursor-pointer"
+            onDoubleClick={onToggleSwap}
+            title="더블클릭하여 중앙 화면과 교체"
+          >
+            {isRobotInCenter ? (
+              <div className="w-full h-full bg-black border border-cyan-500/30 rounded overflow-hidden">
+                <Scene3D />
+              </div>
+            ) : (
+              <RobotPOV />
+            )}
+          </div>
         </div>
 
         {/* Event Timeline */}

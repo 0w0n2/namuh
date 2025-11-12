@@ -161,7 +161,7 @@ export default function EventTimeline() {
       {/* Header */}
       <div className="p-3 border-b border-cyan-500/20">
         <div className="flex items-center justify-between mb-2">
-          <div className="text-sm font-semibold text-cyan-400">EVENT TIMELINE</div>
+          <div className="text-sm font-semibold text-white">EVENT TIMELINE</div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setAutoScroll(!autoScroll)}

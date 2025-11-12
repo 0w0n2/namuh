@@ -2,15 +2,16 @@ import Scene3D from '../3d/Scene3D'
 import TopPanel from './TopPanel'
 import LeftPanel from './LeftPanel'
 import RightPanel from './RightPanel'
+import RobotPOV from '../monitoring/RobotPOV'
+import { useState } from 'react'
 import { useMqttRobot } from '../../hooks/useMqttRobot'
 
 export default function Dashboard() {
   const { leftArm, rightArm } = useMqttRobot()
+  const [isRobotModalOpen, setIsRobotModalOpen] = useState(false)
 
   return (
-    <div className="w-full h-screen bg-black relative overflow-hidden">
-      {/* 배경 */}
-      <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-black to-gray-900" />
+    <div className="w-full h-screen bg-black">      
 
       {/* UI 패널들 */}
       <TopPanel />
@@ -30,6 +31,27 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+
+      {/* Robot POV Modal */}
+      {isRobotModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          onClick={() => setIsRobotModalOpen(false)}
+        >
+          <div
+            className="relative w-[90vw] max-w-6xl h-[80vh] bg-black border border-cyan-500/30 rounded overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* <button
+              className="absolute top-3 right-3 z-10 px-3 py-1.5 bg-black/60 border border-cyan-500/40 rounded text-cyan-200 text-sm hover:bg-black/80"
+              onClick={() => setIsRobotModalOpen(false)}
+            >
+              닫기
+            </button> */}
+            <RobotPOV />
+          </div>
+        </div>
+      )}
     </div>
   )
 }

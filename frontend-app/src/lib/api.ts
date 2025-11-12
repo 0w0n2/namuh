@@ -1,7 +1,9 @@
 import axios from 'axios';
 
+const baseURL = import.meta.env.VITE_API_BASE_URL;
+
 const api = axios.create({
-    baseURL: 'https://app.buriburi.monster/spring/v1',
+    baseURL: baseURL,
     timeout: 1000,
     headers: {
         'Content-Type': 'application/json',

@@ -27,10 +27,8 @@ export default function CallbackPage() {
         }
 
         localStorage.setItem('accessToken', issuedAccessToken)
-        console.log('✅ AccessToken 재발급 및 저장 완료:', issuedAccessToken)
         navigate('/home', { replace: true })
       } catch (error) {
-        console.warn('⚠️ 리프레시 토큰을 통한 재발급 실패:', error)
         navigate('/signin', { replace: true })
       }
     }

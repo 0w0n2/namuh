@@ -1,9 +1,11 @@
 import { useCallback } from 'react'
 
 export default function GoogleSignInButton() {
+  const baseURL = import.meta.env.VITE_API_BASE_URL;
   const handleGoogleLogin = useCallback(() => {
-  window.location.href = 'https://app.buriburi.monster/spring/v1/oauth2/authorization/google';
-  }, [])
+    const origin = (baseURL || '').replace(/\/+$/, '');
+    window.location.href = `${origin}/oauth2/authorization/google`;
+  }, [baseURL])
 
   return (
     <button onClick={() => handleGoogleLogin()}

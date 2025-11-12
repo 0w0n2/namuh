@@ -37,7 +37,6 @@ import org.springframework.web.cors.*;
 })
 public class SecurityConfig {
 
-
     /* properties */
     private final SecurityCorsProperties corsProperties;
     private final SecurityWhitelistProperties whitelistProperties;

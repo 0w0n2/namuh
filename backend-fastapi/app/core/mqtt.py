@@ -18,6 +18,23 @@ class MQTTClient:
     async def start(self):
         self._client_task = asyncio.create_task(self._run())
 
+        # 시작할 때 구독
+        async def _subscribe_on_connect():
+            topic = "buriburi/robot/all/command"
+
+            # wait until the client is connected
+            while not (self._running and self.client):
+                await asyncio.sleep(0.1)
+
+            try:
+                await self.client.subscribe(topic)
+                self.logger.info(f"Success subscribed: {topic}")
+            except Exception as e:
+                self.logger.error(f"Failed to auto-subscribe to {topic}: {e}")
+
+        asyncio.create_task(_subscribe_on_connect())
+        
+
     async def stop(self):
         self._running = False
         if self._client_task:

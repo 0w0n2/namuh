@@ -71,13 +71,13 @@ class MQTTClient:
                         topic = str(message.topic)
                         payload = message.payload.decode()
 
-                        # self.logger.info(f"메시지 수신: {topic} -> {payload}")
+                        self.logger.info(f"메시지 수신: {topic} -> {payload}")
 
                         if topic in self.subscriptions:
                             await self.subscriptions[topic](topic, payload)
 
-                        # TTS변환
                         if topic == "buriburi/robot/all/command":
+                            # TTS변환
                             tts_service = TTSInputServiceImpl()
                             command = payload.replace('\n','').replace(' ','').split('"command":"')[1].split('"')[0]
                             tts_text= tts_service.get_tts_input(command)

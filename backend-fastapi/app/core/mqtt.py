@@ -1,10 +1,12 @@
 import asyncio
 import logging
 import ssl
+import base64
 from typing import Callable, Dict, Optional
 from aiomqtt import Client, MqttError
 from app.core.load_settings import Settings
 from app.services.implementation.tts_input_service_impl import TTSInputServiceImpl
+from app.utils.openai_util import OpenAIUtil
 
 
 class MQTTClient:
@@ -15,6 +17,10 @@ class MQTTClient:
         self.subscriptions: Dict[str, Callable[[str], None]] = {}
         self._running = False
         self._client_task: Optional[asyncio.Task] = None
+        self.openai_util = OpenAIUtil(
+            api_url=getattr(settings, "gms_api_url", None),
+            api_key=getattr(settings, "gms_api_key", None),
+        )
 
     async def start(self):
         self._client_task = asyncio.create_task(self._run())        
@@ -65,17 +71,24 @@ class MQTTClient:
                         topic = str(message.topic)
                         payload = message.payload.decode()
 
-                        self.logger.info(f"메시지 수신: {topic} -> {payload}")
+                        # self.logger.info(f"메시지 수신: {topic} -> {payload}")
 
                         if topic in self.subscriptions:
                             await self.subscriptions[topic](topic, payload)
 
                         # TTS변환
                         if topic == "buriburi/robot/all/command":
-                            tts_service = TTSInputServiceImpl(self.settings)
+                            tts_service = TTSInputServiceImpl()
                             command = payload.replace('\n','').replace(' ','').split('"command":"')[1].split('"')[0]
-                            tts_service.get_tts_input(command)
-                            
+                            tts_text= tts_service.get_tts_input(command)
+                            audio_bytes = self.openai_util.tts(tts_text)
+                            encoded_audio = base64.b64encode(audio_bytes).decode("utf-8")
+
+                            # 메시지 발행
+                            await self.publish(
+                                topic="buriburi/robot/all/tts",
+                                payload=encoded_audio
+                            )
 
             except MqttError as e:
                 self.logger.error(f"MQTT 연결 오류: {e}")
@@ -100,7 +113,7 @@ class MQTTClient:
             raise MqttError("MQTT client not connected")
 
         try:
-            await self.client.publish(topic, payload=payload if topic != "buriburi/robot/all/tts" else payload.split(",")[1].split(':')[1].replace('"', ''))
+            await self.client.publish(topic, payload)
             self.logger.info(f"메시지 발행: {topic} -> {payload}")
         except MqttError as e:
             self.logger.error(f"메시지 발행 실패: {e}")

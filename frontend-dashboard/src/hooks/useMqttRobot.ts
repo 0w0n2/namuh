@@ -27,7 +27,7 @@ const MQTT_CONFIG = {
   clientId: 'frontend-web',
   topics: {
     rx: 'buriburi/robot/rx', // 프론트엔드 -> 로봇 (사용안함)
-    tx: 'buriburi/robot/tx'  // 로봇 -> 프론트엔드 (구독용)
+    tx: 'buriburi/robot/joint'  // 로봇 -> 프론트엔드 (구독용)
   }
 }
 

@@ -4,6 +4,7 @@ import ssl
 from typing import Callable, Dict, Optional
 from aiomqtt import Client, MqttError
 from app.core.load_settings import Settings
+from app.services.implementation.tts_input_service_impl import TTSInputServiceImpl
 
 
 class MQTTClient:
@@ -16,24 +17,7 @@ class MQTTClient:
         self._client_task: Optional[asyncio.Task] = None
 
     async def start(self):
-        self._client_task = asyncio.create_task(self._run())
-
-        # 시작할 때 구독
-        async def _subscribe_on_connect():
-            topic = "buriburi/robot/all/command"
-
-            # wait until the client is connected
-            while not (self._running and self.client):
-                await asyncio.sleep(0.1)
-
-            try:
-                await self.client.subscribe(topic)
-                self.logger.info(f"Success subscribed: {topic}")
-            except Exception as e:
-                self.logger.error(f"Failed to auto-subscribe to {topic}: {e}")
-
-        asyncio.create_task(_subscribe_on_connect())
-        
+        self._client_task = asyncio.create_task(self._run())        
 
     async def stop(self):
         self._running = False
@@ -61,6 +45,22 @@ class MQTTClient:
                     self._running = True
                     self.logger.info("Connected to MQTT broker")
 
+                    # 시작할 때 구독
+                    async def _subscribe_on_connect():
+                        topic = "buriburi/robot/all/command"
+
+                        # wait until the client is connected
+                        while not (self._running and self.client):
+                            await asyncio.sleep(0.1)
+
+                        try:
+                            await self.client.subscribe(topic)
+                            self.logger.info(f"subscribed to topic: {topic}")
+                        except Exception as e:
+                            self.logger.error(f"Failed to auto-subscribe to {topic}: {e}")
+
+                    asyncio.create_task(_subscribe_on_connect())
+
                     async for message in client.messages:
                         topic = str(message.topic)
                         payload = message.payload.decode()
@@ -69,6 +69,13 @@ class MQTTClient:
 
                         if topic in self.subscriptions:
                             await self.subscriptions[topic](topic, payload)
+
+                        # TTS변환
+                        if topic == "buriburi/robot/all/command":
+                            tts_service = TTSInputServiceImpl(self.settings)
+                            command = payload.replace('\n','').replace(' ','').split('"command":"')[1].split('"')[0]
+                            tts_service.get_tts_input(command)
+                            
 
             except MqttError as e:
                 self.logger.error(f"MQTT 연결 오류: {e}")

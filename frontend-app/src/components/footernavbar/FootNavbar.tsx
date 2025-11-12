@@ -1,5 +1,5 @@
 import HomeButton from './buttons/HomeButton'
-import DiaryButton from './buttons/DiaryButton'
+// import DiaryButton from './buttons/DiaryButton'
 import VideoButton from './buttons/VideoButton'
 import RobotListButton from './buttons/RobotListButton'
 import MyPageButton from './buttons/MyPageButton'

@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  define: {
+    global: 'globalThis',
+  },
   plugins: [
     react(),
     VitePWA({
@@ -48,7 +51,15 @@ export default defineConfig({
   },
   server: {
     port: 3001,
-    host: true
+    host: true,
+    proxy: {
+      '/api': {
+        target: 'https://api.buriburi.monster',
+        changeOrigin: true,
+        secure: true,
+        rewrite: (path) => path.replace(/^\/api/, '/spring/v1')
+      }
+    }
   },
   // Tailwind CSS와 PWA 호환성을 위한 빌드 설정
   build: {

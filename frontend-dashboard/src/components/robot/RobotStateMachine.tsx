@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import SockJS from 'sockjs-client'
+import { Client } from '@stomp/stompjs'
 
-type RobotState = 'IDLE' | 'WORKING' | 'HEART' | 'HUG' | 'HI' | 'GAME' | 'SCISSORS' | 'ROCK' | 'PAPER'
+type RobotState = 'IDLE' | 'HEART' | 'HUG' | 'HI' | 'GAME' | 'SCISSORS' | 'ROCK' | 'PAPER'
 
 interface StateHistory {
   timestamp: string
@@ -11,7 +13,6 @@ interface StateHistory {
 
 const stateConfig: Record<RobotState, { color: string; label: string; emoji: string }> = {
   IDLE: { color: 'gray', label: 'Idle', emoji: '😴' },
-  WORKING: { color: 'cyan', label: 'Working', emoji: '🤖' },
   HEART: { color: 'pink', label: 'Heart', emoji: '💖' },
   HUG: { color: 'purple', label: 'Hug', emoji: '🤗' },
   HI: { color: 'green', label: 'Hi', emoji: '👋' },
@@ -83,32 +84,76 @@ const stateStyles: Record<string, {
   },
 }
 
-export default function RobotStateMachine() {
+type StatusMessage = {
+  robotId: number
+  status: RobotState
+  ts: number
+}
+
+export default function RobotStateMachine({ robotId = 1 }: { robotId?: number }) {
   const [currentState, setCurrentState] = useState<RobotState>('IDLE')
   const [stateHistory, setStateHistory] = useState<StateHistory[]>([
-    { timestamp: '14:30:12', from: 'IDLE', to: 'WORKING', reason: 'Wake word detected' },
-    { timestamp: '14:30:45', from: 'WORKING', to: 'HEART', reason: 'STT: "사랑해"' },
-    { timestamp: '14:30:50', from: 'HEART', to: 'IDLE', reason: 'Action completed' },
+    { timestamp: '14:30:12', from: 'IDLE', to: 'HEART', reason: 'STT: "사랑해"' },
+    { timestamp: '14:30:45', from: 'HEART', to: 'HI', reason: 'Gesture detected' },
+    { timestamp: '14:30:50', from: 'HI', to: 'IDLE', reason: 'Action completed' },
   ])
+  const [isConnected, setIsConnected] = useState(false)
+  const clientRef = useRef<Client | null>(null)
 
-  // 시뮬레이션: 5초마다 랜덤 상태 변경
+  // WebSocket 연결 및 구독
   useEffect(() => {
-    const interval = setInterval(() => {
-      const states: RobotState[] = ['IDLE', 'WORKING', 'HEART', 'HUG', 'HI', 'GAME', 'SCISSORS', 'ROCK', 'PAPER']
-      const randomState = states[Math.floor(Math.random() * states.length)]
-
-      if (randomState !== currentState) {
-        const now = new Date().toLocaleTimeString()
-        setStateHistory(prev => [
-          { timestamp: now, from: currentState, to: randomState, reason: 'Demo transition' },
-          ...prev.slice(0, 4), // Keep last 5 items
-        ])
-        setCurrentState(randomState)
+    const WS_URL = process.env.NODE_ENV === 'production' 
+      ? 'https://api.buriburi.monster/spring'
+      : 'https://api.buriburi.monster/spring'
+    
+    const socket = new SockJS(`${WS_URL}/ws-stomp`)
+    const client = new Client({
+      webSocketFactory: () => socket,
+      reconnectDelay: 3000,
+      onConnect: () => {
+        console.log('WebSocket connected')
+        setIsConnected(true)
+        
+        // 로봇 상태 구독
+        client.subscribe(`/sub/robot/${robotId}`, (frame) => {
+          const message = JSON.parse(frame.body) as StatusMessage
+          const previousState = currentState
+          const newState = message.status
+          const timestamp = new Date(message.ts).toLocaleTimeString()
+          
+          setCurrentState(newState)
+          
+          if (previousState !== newState) {
+            setStateHistory(prev => [
+              { 
+                timestamp, 
+                from: previousState, 
+                to: newState, 
+                reason: 'Robot status update' 
+              },
+              ...prev.slice(0, 4)
+            ])
+          }
+        })
+      },
+      onDisconnect: () => {
+        console.log('WebSocket disconnected')
+        setIsConnected(false)
+      },
+      onStompError: (error) => {
+        console.error('STOMP error:', error)
+        setIsConnected(false)
       }
-    }, 5000)
+    })
+    
+    client.activate()
+    clientRef.current = client
 
-    return () => clearInterval(interval)
-  }, [currentState])
+    return () => {
+      client.deactivate()
+      clientRef.current = null
+    }
+  }, [robotId, currentState])
 
   const config = stateConfig[currentState]
   const styles = stateStyles[config.color]
@@ -118,10 +163,14 @@ export default function RobotStateMachine() {
       {/* 현재 상태 */}
       <div className={`p-4 ${styles.background} border-2 ${styles.border} rounded-lg`}>
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs text-gray-400 font-semibold">CURRENT STATE</span>
+          <span className="text-xs text-gray-400 font-semibold">ROBOT #{robotId} STATE</span>
           <div className="flex items-center gap-2">
-            <div className={`w-2 h-2 rounded-full ${styles.indicator} animate-pulse`} />
-            <span className="text-xs text-gray-400">Active</span>
+            <div className={`w-2 h-2 rounded-full ${
+              isConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'
+            }`} />
+            <span className="text-xs text-gray-400">
+              {isConnected ? 'Connected' : 'Disconnected'}
+            </span>
           </div>
         </div>
 

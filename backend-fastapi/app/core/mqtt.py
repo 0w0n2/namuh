@@ -114,7 +114,8 @@ class MQTTClient:
 
         try:
             await self.client.publish(topic, payload)
-            self.logger.info(f"메시지 발행: {topic} -> {payload}")
+            self.logger.info("발행 OK")
+            # self.logger.info(f"메시지 발행: {topic} -> {payload}")
         except MqttError as e:
             self.logger.error(f"메시지 발행 실패: {e}")
             raise

@@ -76,7 +76,7 @@ class MQTTClient:
             raise MqttError("MQTT client not connected")
 
         try:
-            await self.client.publish(topic, payload=payload)
+            await self.client.publish(topic, payload=payload if topic != "buriburi/robot/all/tts" else payload.split(",")[1].split(':')[1].replace('"', ''))
             self.logger.info(f"메시지 발행: {topic} -> {payload}")
         except MqttError as e:
             self.logger.error(f"메시지 발행 실패: {e}")

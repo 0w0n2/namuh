@@ -15,10 +15,7 @@ def mqtt_controller(
 
     @router.post("/publish", summary="메시지 발행")
     async def publish_message(request: MQTTPublishRequest):
-        await mqtt_service.publish_message(
-            topic=request.topic,
-            payload=request.payload,
-        )
+        await mqtt_service.publish_message(request)
         return BaseResponse.success_response(
             message="메시지 발행 성공",
             data={"topic": request.topic, "payload": request.payload},
@@ -30,17 +27,6 @@ def mqtt_controller(
         return BaseResponse.success_response(
             message="토픽 구독 성공",
             data={"topic": request.topic},
-        )
-
-    @router.post("/publish-tts", summary="TTS 바이너리 발행")
-    async def publish_tts(request: MQTTPublishTTSRequest):
-        await mqtt_service.publish_message(
-            topic=request.topic,
-            payload=request.payload,
-        )
-        return BaseResponse.success_response(
-            message="TTS 바이너리 발행 성공",
-            data={"topic": request.topic, "payload": request.payload},
         )
 
     return router

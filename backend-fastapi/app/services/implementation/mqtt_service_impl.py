@@ -2,7 +2,7 @@ import logging
 from ..mqtt_service import MQTTService
 from ...core.mqtt import MQTTClient
 from ...core.exceptions.custom_exception import *
-from ...schemas.mqtt_dto import MQTTPayload
+from ...schemas.mqtt_dto import MQTTPublishRequest
 
 
 class MQTTServiceImpl(MQTTService):
@@ -10,12 +10,12 @@ class MQTTServiceImpl(MQTTService):
         self.mqtt_client = mqtt_client
         self.logger = logger
 
-    async def publish_message(self, topic, payload: MQTTPayload) -> bool:
-        payload_str = payload.model_dump_json()
+    async def publish_message(self, request:MQTTPublishRequest) -> bool:
+        payload_str = request.payload.model_dump_json()
         try:
-            await self.mqtt_client.publish(payload_str, "buriburi/robot/all/command")
+            await self.mqtt_client.publish(payload_str, request.topic)
             self.logger.info(
-                f"Published message to topic buriburi/robot/all/command: {payload}"
+                f"Published message to topic buriburi/robot/all/command: {request.payload}"
             )
         except Exception as e:
             self.logger.error(

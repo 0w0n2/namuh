@@ -12,7 +12,7 @@ export default function FootNavbar() {
       <HomeButton />
 
       {/* 일기 버튼 */}
-      <DiaryButton />
+      {/* <DiaryButton /> */}
 
       {/* 영상 버튼 */}
       <VideoButton />

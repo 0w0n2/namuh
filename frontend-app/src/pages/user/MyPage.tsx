@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import UserDeleteButton from '../../components/user/UserDeleteButton'
 import UserDeleteModal from '../../components/user/UserDeleteModal'
 import FootNavbar from '../../components/footernavbar/FootNavbar'
+import api from '../../lib/api'
 
 function parseNicknameFromAccessToken(token: string | null): string | null {
   if (!token) return null
@@ -28,14 +29,48 @@ function parseNicknameFromAccessToken(token: string | null): string | null {
 export default function MyPage() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [nickname, setNickname] = useState('')
+  const [originalNickname, setOriginalNickname] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const navigate = useNavigate()
   useEffect(() => {
     const token = localStorage.getItem('accessToken')
     const parsed = parseNicknameFromAccessToken(token)
-    if (parsed) setNickname(parsed)
+    if (parsed) {
+      setNickname(parsed)
+      setOriginalNickname(parsed)
+    }
   }, [])
-  const handleSaveClick = () => {
-    navigate('/home')
+  const handleSaveClick = async () => {
+    try {
+      setIsSaving(true)
+      setSaveError(null)
+      const res = await api.patch('/member/me', { nickname })
+      const status = res.status
+      if (status < 200 || status >= 300) {
+        throw new Error(`HTTP ${status}`)
+      }
+      const data = res.data
+      if (data && data.isSuccess === false) {
+        throw new Error(data?.message ?? '닉네임 저장에 실패했습니다.')
+      }
+
+      // 저장 후 최신 닉네임이 반영된 토큰 재발급
+      const refreshRes = await api.post('/auth/refresh', {}, { withCredentials: true })
+      const authHeader = refreshRes.headers['authorization'] || refreshRes.headers['Authorization']
+      const newAccessToken = String(authHeader || '').replace(/^Bearer\s+/i, '').trim()
+      if (newAccessToken) {
+        localStorage.setItem('accessToken', newAccessToken)
+        const parsed = parseNicknameFromAccessToken(newAccessToken)
+        if (parsed) setNickname(parsed)
+      }
+
+      navigate('/home', { replace: true })
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : '알 수 없는 오류가 발생했습니다.')
+    } finally {
+      setIsSaving(false)
+    }
   }
   return (
     <div className="min-h-screen flex flex-col space-y-2">
@@ -63,15 +98,29 @@ export default function MyPage() {
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
           />
+          {saveError && <p className="pl-2 text-sm text-red-600">{saveError}</p>}
         </div>
         <UserDeleteButton onClick={() => setIsDeleteOpen(true)} />
 
         {/* 저장하기 버튼 */}
+        {(() => {
+          const isButtonDisabled =
+            isSaving || !nickname.trim() || nickname.trim() === originalNickname.trim()
+          const base =
+            'w-full bg-gray-300 rounded-2xl p-4 select-none'
+          const enabled =
+            'active:bg-lime-500 active:font-bold active:text-white'
+          const disabledCls =
+            'opacity-60 cursor-not-allowed pointer-events-none'
+          return (
         <button
-          className="w-full bg-gray-300 rounded-2xl p-4 active:bg-lime-500 active:font-bold active:text-white select-none"
-          onClick={handleSaveClick}>
-          저장하기
+            className={`${base} ${isButtonDisabled ? disabledCls : enabled}`}
+            onClick={handleSaveClick}
+            disabled={isButtonDisabled}>
+          {isSaving ? '저장 중...' : '저장하기'}
         </button>
+          )
+        })()}
       </main>
       <UserDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} />
       <FootNavbar />

@@ -46,6 +46,7 @@ public enum BaseResponseStatus {
      * -1500
      */
     INVALID_INPUT_VALUES(HttpStatus.BAD_REQUEST, false, -1502, "입력 데이터가 올바르지 않습니다."),
+    DUPLICATE_NICKNAME(HttpStatus.BAD_REQUEST, false, -1503, "중복된 닉네임 입니다."),
 
     /**
      * OpenVidu(WebRTC) Exceptions
@@ -67,6 +68,7 @@ public enum BaseResponseStatus {
     UNSUPPORTED_SOCIAL_PROVIDER(HttpStatus.BAD_REQUEST, false, -1800, "지원하지 않는 소셜 로그인 타입입니다."),
     EXPIRED_SOCIAL_SIGNUP(HttpStatus.NOT_FOUND, false, -1804, "회원가입 시간이 만료되었습니다. 다시 시도해주세요."),
     NICKNAME_GENERATION_FAILED(HttpStatus.CONFLICT, false, -1806, "회원가입 중 닉네임 생성을 실패했습니다.");
+
 
     private final HttpStatusCode httpStatusCode;
     private final boolean isSuccess;

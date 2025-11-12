@@ -1,0 +1,164 @@
+import { useState, useEffect, useRef } from 'react'
+import mqtt, { MqttClient } from 'mqtt'
+
+interface RobotStatus {
+  joint0: number
+  joint1: number
+  joint2: number
+  joint3: number
+  joint4: number
+  joint5: number
+  gripper: number
+  lastUpdated?: Date
+  connected: boolean
+}
+
+interface MqttRobotState {
+  leftArm: RobotStatus
+  rightArm: RobotStatus
+  connectionStatus: 'connected' | 'disconnected' | 'connecting'
+}
+
+const MQTT_CONFIG = {
+  brokerUrl: import.meta.env.VITE_MQTT_BROKER_URL,
+  username: import.meta.env.VITE_MQTT_USERNAME,
+  password: import.meta.env.VITE_MQTT_PASSWORD,
+  baseTopic: 'buriburi',
+  clientId: 'frontend-web',
+  topics: {
+    rx: 'buriburi/robot/rx', // 프론트엔드 -> 로봇 (사용안함)
+    tx: 'buriburi/robot/tx'  // 로봇 -> 프론트엔드 (구독용)
+  }
+}
+
+const DEFAULT_ROBOT_STATUS: RobotStatus = {
+  joint0: 90,
+  joint1: 90,
+  joint2: 90,
+  joint3: 90,
+  joint4: 90,
+  joint5: 90,
+  gripper: 0,
+  connected: false
+}
+
+export function useMqttRobot(): MqttRobotState {
+  const [state, setState] = useState<MqttRobotState>({
+    leftArm: { ...DEFAULT_ROBOT_STATUS },
+    rightArm: { ...DEFAULT_ROBOT_STATUS },
+    connectionStatus: 'disconnected'
+  })
+
+  const clientRef = useRef<MqttClient | null>(null)
+
+  useEffect(() => {
+    const connect = () => {
+      if (clientRef.current) return
+
+      setState(prev => ({ ...prev, connectionStatus: 'connecting' }))
+
+      const clientId = `${MQTT_CONFIG.clientId}-${Math.random().toString(16).slice(2)}`
+      
+      try {
+        const client = mqtt.connect(MQTT_CONFIG.brokerUrl, {
+          clientId,
+          username: MQTT_CONFIG.username,
+          password: MQTT_CONFIG.password,
+          keepalive: 30,
+          reconnectPeriod: 2000
+        })
+
+        client.on('connect', () => {
+          console.log('MQTT Connected')
+          setState(prev => ({ ...prev, connectionStatus: 'connected' }))
+          
+          // 로봇 상태 수신 토픽 구독
+          client.subscribe(MQTT_CONFIG.topics.tx, (err) => {
+            if (err) {
+              console.error('Subscribe error:', err)
+            } else {
+              console.log('Subscribed to:', MQTT_CONFIG.topics.tx)
+            }
+          })
+
+          // 연결 확인용 hello 메시지
+          client.publish(MQTT_CONFIG.topics.rx, JSON.stringify({
+            type: 'hello',
+            agent: 'frontend',
+            timestamp: new Date().toISOString()
+          }))
+        })
+
+        client.on('message', (_, payload) => {
+          try {
+            const data = JSON.parse(payload.toString())
+            
+            // joint_state 메시지 처리
+            if (data.type === 'joint_state' && Array.isArray(data.angles)) {
+              const robotId = data.robot_id
+              const angles = data.angles
+              
+              if (robotId === 'robot_left' || robotId === 'robot_right') {
+                const robotStatus: RobotStatus = {
+                  joint0: angles[0] ?? 90,
+                  joint1: angles[1] ?? 90,
+                  joint2: angles[2] ?? 90,
+                  joint3: angles[3] ?? 90,
+                  joint4: angles[4] ?? 90,
+                  joint5: angles[5] ?? 90,
+                  gripper: angles[6] ?? 0,
+                  lastUpdated: new Date(),
+                  connected: true
+                }
+
+                setState(prev => ({
+                  ...prev,
+                  [robotId === 'robot_left' ? 'leftArm' : 'rightArm']: robotStatus
+                }))
+              }
+            }
+          } catch (error) {
+            console.error('Failed to parse MQTT message:', error)
+          }
+        })
+
+        client.on('error', (error) => {
+          console.error('MQTT error:', error)
+          setState(prev => ({ ...prev, connectionStatus: 'disconnected' }))
+        })
+
+        client.on('close', () => {
+          console.log('MQTT disconnected')
+          setState(prev => ({ 
+            ...prev, 
+            connectionStatus: 'disconnected',
+            leftArm: { ...prev.leftArm, connected: false },
+            rightArm: { ...prev.rightArm, connected: false }
+          }))
+        })
+
+        client.on('reconnect', () => {
+          console.log('MQTT reconnecting...')
+          setState(prev => ({ ...prev, connectionStatus: 'connecting' }))
+        })
+
+        clientRef.current = client
+
+      } catch (error) {
+        console.error('MQTT connection failed:', error)
+        setState(prev => ({ ...prev, connectionStatus: 'disconnected' }))
+      }
+    }
+
+    connect()
+
+    return () => {
+      if (clientRef.current) {
+        clientRef.current.end(true)
+        clientRef.current = null
+      }
+    }
+  }, [])
+
+  return state
+}

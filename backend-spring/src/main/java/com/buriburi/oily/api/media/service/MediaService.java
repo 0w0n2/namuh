@@ -8,5 +8,5 @@ import java.util.List;
 public interface MediaService {
     boolean healthCheck();
     List<SmileThumbnailResponse> findAllSmileVideoThumbnails();
-    List<SmileOwnerVideoResponse> findSmileVideoThumbnailsByOwnerId(Long ownerId);
+    List<SmileOwnerVideoResponse> findSmileVideoThumbnailsBySeqNo(Integer seqNo);
 }

@@ -74,14 +74,14 @@ export default function RobotArmController({
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs text-gray-400">{label}</label>
                 <span className="text-xs text-cyan-400 font-mono">
-                  {leftArm[key as keyof typeof leftArm]}°
+                  {String(typeof leftArm[key as keyof RobotStatus] === 'number' ? leftArm[key as keyof RobotStatus] : 0)}°
                 </span>
               </div>
               <input
                 type="range"
                 min="0"
                 max="180"
-                value={leftArm[key as keyof typeof leftArm]}
+                value={leftArm[key as keyof RobotStatus] as number}
                 disabled
                 className="w-full h-2 bg-black/60 rounded-lg appearance-none cursor-default accent-cyan-500 opacity-70"
               />
@@ -107,14 +107,14 @@ export default function RobotArmController({
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs text-gray-400">{label}</label>
                 <span className="text-xs text-purple-400 font-mono">
-                  {rightArm[key as keyof typeof rightArm]}°
+                  {String(typeof rightArm[key as keyof RobotStatus] === 'number' ? rightArm[key as keyof RobotStatus] : 0)}°
                 </span>
               </div>
               <input
                 type="range"
                 min="0"
                 max="180"
-                value={rightArm[key as keyof typeof rightArm]}
+                value={rightArm[key as keyof RobotStatus] as number}
                 disabled
                 className="w-full h-2 bg-black/60 rounded-lg appearance-none cursor-default accent-purple-500 opacity-70"
               />

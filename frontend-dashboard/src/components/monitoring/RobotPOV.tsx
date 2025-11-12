@@ -14,7 +14,6 @@ export default function RobotPOV({
   const videoRef = useRef<HTMLVideoElement>(null)
 
   const {
-    connected,
     loading,
     error,
     subscriber,

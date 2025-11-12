@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import MyRobotButton from '../components/HomePage/MyRobotButton'
-import DiaryButton from '../components/HomePage/DiaryButton'
+// import DiaryButton from '../components/HomePage/DiaryButton'
 import VideoButton from '../components/HomePage/VideoButton'
 import MyPageButton from '../components/HomePage/MyPageButton'
 import FootNavbar from '../components/footernavbar/FootNavbar'
@@ -62,8 +62,8 @@ export default function HomePage() {
         <h1 className="text-xl py-4 px-1 text-left select-none [-webkit-touch-callout:none]">
           <strong>{nickname || 'nickname'}</strong>님, 안녕하세요!</h1>
         <div className="flex flex-col space-y-4">
-          {/* 일기 버튼 */}
-          <DiaryButton />
+          {/* 일기 버튼
+          <DiaryButton /> */}
           {/* 영상 버튼 */}
           <VideoButton />
           {/* 마이페이지 버튼 */}

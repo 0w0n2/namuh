@@ -1,5 +1,5 @@
 import HomeButton from './buttons/HomeButton'
-import DiaryButton from './buttons/DiaryButton'
+// import DiaryButton from './buttons/DiaryButton'
 import VideoButton from './buttons/VideoButton'
 import RobotListButton from './buttons/RobotListButton'
 import MyPageButton from './buttons/MyPageButton'
@@ -12,7 +12,7 @@ export default function FootNavbar() {
       <HomeButton />
 
       {/* 일기 버튼 */}
-      <DiaryButton />
+      {/* <DiaryButton /> */}
 
       {/* 영상 버튼 */}
       <VideoButton />

@@ -34,7 +34,7 @@ export async function createChannelConnection(
   participantId: string,
   role: 'PUBLISHER' | 'SUBSCRIBER' = 'SUBSCRIBER'
 ): Promise<OpenViduTokenResponse> {
-  const baseUrl = 'https://api.buriburi.monster/spring'; // 스크린샷에서 확인된 URL
+  const baseUrl = 'https://api.buriburi.monster/spring';
   
   const requestBody: OpenViduConnection = {
     participantId,

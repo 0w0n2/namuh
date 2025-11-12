@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { OpenVidu, Session, StreamEvent, Subscriber } from 'openvidu-browser'
+import { createChannelConnection } from '../services/openvidu'
 
 interface UseOpenViduProps {
   channelId: string
@@ -52,24 +53,8 @@ export function useOpenViduSession({
       console.log('Starting OpenVidu connection...')
       setConnectionState(prev => ({ ...prev, loading: true, error: null }))
       
-      // 1. 백엔드에서 토큰 발급받기 (프록시 경로 사용)
-      const response = await fetch(`/api/channels/${channelId}/connections`, {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Accept': '*/*'
-        },
-        body: JSON.stringify({
-          participantId,
-          role
-        })
-      })
-      
-      if (!response.ok) {
-        throw new Error(`Failed to get token: ${response.status}`)
-      }
-      
-      const data = await response.json()
+      // 1. 백엔드에서 토큰 발급받기 (올바른 API URL 사용)
+      const data = await createChannelConnection(channelId, participantId, role)
       
       if (!data.isSuccess) {
         throw new Error(data.message || 'Failed to get token')

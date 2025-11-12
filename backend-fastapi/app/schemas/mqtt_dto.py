@@ -1,10 +1,12 @@
 from pydantic import BaseModel
 from app.schemas.mqtt_enum import MQTTCommand
+from app.schemas.tts_enum import TTSInputMapping
+from typing import Optional
 
 
 class MQTTPayload(BaseModel):
     type: str = "status"
-    command: str
+    command: Optional[MQTTCommand | TTSInputMapping | str]
     who: str = "backend"
     robot_id: str = "all"
 

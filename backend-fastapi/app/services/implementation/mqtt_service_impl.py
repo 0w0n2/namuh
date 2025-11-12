@@ -24,8 +24,15 @@ class MQTTServiceImpl(MQTTService):
             raise MQTTPublishException(f"Failed to publish message: {e}")
         return True
 
-    async def subscribe_topic(self, topic: str, callback) -> bool:
+    async def subscribe_topic(self, topic: str, callback=None) -> bool:
         try:
+            # 수신 테스트용
+            if callback is None:
+                async def _default_handler(topic: str, payload: str):
+                    self.logger.info(f"{topic}: {payload}")
+
+                callback = _default_handler
+
             await self.mqtt_client.subscribe(topic, callback)
             self.logger.info(f"Subscribed to topic {topic}")
         except Exception as e:

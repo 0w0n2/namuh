@@ -21,13 +21,13 @@ export default function Dashboard() {
       {/* 중앙 콘텐츠 영역 */}
       <div className="absolute top-16 left-96 right-80 bottom-0 p-4">
         <div className="w-full h-full flex flex-col gap-4">
-          {/* 상단: 로봇 POV (60%) */}
-          <div className="flex-[6] min-h-0">
+          {/* 상단: 로봇 POV (50%) */}
+          <div className="flex-[5] min-h-0">
             <RobotPOV />
           </div>
 
-          {/* 하단: 3D 로봇 모델 (40%) */}
-          <div className="flex-[4] min-h-0 bg-black border border-cyan-500/30 rounded relative overflow-hidden">
+          {/* 하단: 3D 로봇 모델 (50%) */}
+          <div className="flex-[5] min-h-0 bg-black border border-cyan-500/30 rounded relative overflow-hidden">
             <div className="absolute inset-0">
               <Scene3D leftArm={leftArm} rightArm={rightArm} />
             </div>

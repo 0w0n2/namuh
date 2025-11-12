@@ -20,9 +20,9 @@ interface MqttRobotState {
 }
 
 const MQTT_CONFIG = {
-  brokerUrl: 'wss://buriburi.monster:9001',
-  username: 'buriburi',
-  password: 'ahrlWkd18*',
+  brokerUrl: import.meta.env.VITE_MQTT_BROKER_URL,
+  username: import.meta.env.VITE_MQTT_USERNAME,
+  password: import.meta.env.VITE_MQTT_PASSWORD,
   baseTopic: 'buriburi',
   clientId: 'frontend-web',
   topics: {

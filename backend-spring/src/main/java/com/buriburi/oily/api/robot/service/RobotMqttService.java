@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.integration.annotation.ServiceActivator;
 import org.springframework.messaging.Message;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.buriburi.oily.api.robot.constant.RobotCommandMap;
 
 import java.util.Map;
 
@@ -38,7 +38,7 @@ public class RobotMqttService {
     @ServiceActivator(inputChannel = "mqttInputChannel")
     public void handleMqttMessage(Message<?> message) {
         String payloadStr = String.valueOf(message.getPayload());
-        log.info("📥 MQTT payload: {}", payloadStr);
+//        log.info("📥 MQTT payload: {}", payloadStr);
 
         try {
             JsonNode root = objectMapper.readTree(payloadStr);
@@ -47,8 +47,7 @@ public class RobotMqttService {
                 return;
             }
 
-            RobotStatus status = mapCommandToStatus(command);
-
+            RobotStatus status = RobotCommandMap.getStatus(command);
             Long robotId = 1L;
             robotSTOMPService.updateStatus(robotId, status.name());
 

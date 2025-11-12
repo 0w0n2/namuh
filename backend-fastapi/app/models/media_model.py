@@ -1,8 +1,10 @@
 from sqlalchemy import Column, Integer, String, DateTime, Text
 from sqlalchemy.ext.declarative import declarative_base
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 Base = declarative_base()
+
+kst = timezone(timedelta(hours=9))
 
 
 class Media(Base):
@@ -12,9 +14,12 @@ class Media(Base):
     mime_type = Column(String(30), nullable=False)
     owner_id = Column(Integer, nullable=False)
     s3key_or_url = Column(String(255), nullable=False)
-    seq_no = Column(Integer, nullable=True, default=1)
+    seq_no = Column(Integer, nullable=True)
     type = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=datetime.now(kst), nullable=False)
     updated_at = Column(
-        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False
+        DateTime,
+        default=datetime.now(kst),
+        onupdate=datetime.now(kst),
+        nullable=False,
     )

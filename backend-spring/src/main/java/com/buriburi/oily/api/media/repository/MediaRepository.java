@@ -8,5 +8,5 @@ import java.util.List;
 
 public interface MediaRepository extends JpaRepository<Media,Long> {
     List<Media> findAllByTypeOrderByCreatedAtDesc(MediaType type);
-    List<Media> findAllByTypeAndOwnerIdOrderByCreatedAtDesc(MediaType type, Long ownerId);
+    List<Media> findAllByTypeAndSeqNoOrderByCreatedAtDesc(MediaType type, Integer seqNo);
 }

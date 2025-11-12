@@ -10,7 +10,7 @@ class MQTTServiceImpl(MQTTService):
         self.mqtt_client = mqtt_client
         self.logger = logger
 
-    async def publish_message(self, payload: MQTTPayload) -> bool:
+    async def publish_message(self, topic, payload: MQTTPayload) -> bool:
         payload_str = payload.model_dump_json()
         try:
             await self.mqtt_client.publish(payload_str, "buriburi/robot/all/command")

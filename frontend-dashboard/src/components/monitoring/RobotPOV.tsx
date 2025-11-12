@@ -113,13 +113,6 @@ export default function RobotPOV({
                 </div>
             </div>
 
-            {/* 그리드 오버레이 (미래지향적 느낌) */}
-            <div className="absolute inset-0 pointer-events-none opacity-10">
-                <div className="w-full h-full" style={{
-                    backgroundImage: 'linear-gradient(#00f0ff 1px, transparent 1px), linear-gradient(90deg, #00f0ff 1px, transparent 1px)',
-                    backgroundSize: '50px 50px'
-                }} />
-            </div>
         </div>
     )
 }

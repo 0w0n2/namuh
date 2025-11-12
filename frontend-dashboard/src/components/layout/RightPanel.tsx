@@ -1,5 +1,6 @@
 import EventTimeline from '../monitoring/EventTimeline'
 import AIInference from '../ai/AIInference'
+import RobotPOV from '../monitoring/RobotPOV'
 
 export default function RightPanel() {
   const smileEvents = [
@@ -19,21 +20,26 @@ export default function RightPanel() {
   return (
     <div className="absolute top-16 right-0 bottom-0 w-80 bg-black/40 backdrop-blur-md border-l border-cyan-500/30 z-10 overflow-y-auto">
       <div className="p-6">
+        {/* Robot POV */}
+        <div className="mb-6">
+          <RobotPOV />
+        </div>
+
         {/* Event Timeline */}
         <div className="mb-8">
           <EventTimeline />
         </div>
 
         {/* AI Inference Results */}
-        <h2 className="text-lg font-semibold text-cyan-400 mb-4">
+        {/* <h2 className="text-lg font-semibold text-cyan-400 mb-4">
           AI Inference
         </h2>
         <div className="mb-8">
           <AIInference />
-        </div>
+        </div> */}
 
         {/* Smile Detection Events */}
-        <h2 className="text-lg font-semibold text-cyan-400 mb-4">
+        {/* <h2 className="text-lg font-semibold text-cyan-400 mb-4">
           Smile Detection Events
         </h2>
 
@@ -61,10 +67,10 @@ export default function RightPanel() {
               </div>
             </div>
           ))}
-        </div>
+        </div> */}
 
         {/* Generated Clips */}
-        <h2 className="text-lg font-semibold text-purple-400 mb-4">
+        {/* <h2 className="text-lg font-semibold text-purple-400 mb-4">
           Generated Clips
         </h2>
 
@@ -93,7 +99,7 @@ export default function RightPanel() {
 
         <button className="w-full py-3 px-4 bg-gradient-to-r from-cyan-500/20 to-purple-500/20 hover:from-cyan-500/30 hover:to-purple-500/30 border border-cyan-500/50 rounded text-sm text-cyan-300 transition-all">
           View All Clips
-        </button>
+        </button> */}
       </div>
     </div>
   )

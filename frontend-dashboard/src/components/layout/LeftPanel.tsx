@@ -22,10 +22,10 @@ export default function LeftPanel({}: LeftPanelProps) {
         </div>
 
         {/* Voice Monitor (STT/TTS) */}
-        <h2 className="text-lg font-semibold text-cyan-400 mb-4">Voice Monitor</h2>
+        {/* <h2 className="text-lg font-semibold text-cyan-400 mb-4">Voice Monitor</h2>
         <div className="mb-8">
           <VoiceMonitor />
-        </div>
+        </div> */}
 
         {/* Robot State Machine */}
         <h2 className="text-lg font-semibold text-cyan-400 mb-4">Robot State Machine</h2>
@@ -44,14 +44,14 @@ export default function LeftPanel({}: LeftPanelProps) {
         </div>
 
         {/* Today's Statistics */}
-        <h2 className="text-lg font-semibold text-cyan-400 mb-4">Today's Statistics</h2>
+        {/* <h2 className="text-lg font-semibold text-cyan-400 mb-4">Today's Statistics</h2>
         <div className="mb-8">
           <TodayStatistics />
-        </div>
+        </div> */}
 
         {/* Quick Actions */}
-        <h2 className="text-lg font-semibold text-cyan-400 mb-4">Quick Actions</h2>
-        <QuickActionButtons />
+        {/* <h2 className="text-lg font-semibold text-cyan-400 mb-4">Quick Actions</h2>
+        <QuickActionButtons /> */}
       </div>
     </div>
   )

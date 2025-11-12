@@ -19,7 +19,7 @@ function GridFloor() {
       cellColor="#00f0ff"
       sectionSize={5}
       sectionThickness={1.5}
-      sectionColor="#8b5cf6"
+      sectionColor="gray"
       fadeDistance={50}
       fadeStrength={1}
       followCamera={false}

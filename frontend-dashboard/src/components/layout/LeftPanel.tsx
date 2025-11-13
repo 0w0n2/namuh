@@ -13,13 +13,10 @@ interface LeftPanelProps {
 export default function LeftPanel({}: LeftPanelProps) {
   // const { leftArm, rightArm, connectionStatus } = useMqttRobot()
   return (
-    <div className="absolute top-16 left-0 bottom-0 w-96 bg-black/40 backdrop-blur-md border-r border-cyan-500/30 z-10 overflow-y-auto">
-      <div className="p-6">
+    <div className="col-span-1 w-full h-full min-h-0 z-0">
+      <div className="p-6 space-y-6">
         {/* System Status */}
-        <h2 className="text-lg font-semibold text-white mb-4">System Status</h2>
-        <div className="mb-8">
-          <SystemStatus />
-        </div>
+        <SystemStatus />
 
         {/* Voice Monitor (STT/TTS) */}
         {/* <h2 className="text-lg font-semibold text-cyan-400 mb-4">Voice Monitor</h2>
@@ -28,10 +25,7 @@ export default function LeftPanel({}: LeftPanelProps) {
         </div> */}
 
         {/* Robot State Machine */}
-        <h2 className="text-lg font-semibold text-white mb-4">Robot State Machine</h2>
-        <div className="mb-8">
-          <RobotStateMachine />
-        </div>
+        <RobotStateMachine />
 
         {/* Robot Arm Status
         <h2 className="text-lg font-semibold text-cyan-400 mb-4">Robot Arm Status</h2>

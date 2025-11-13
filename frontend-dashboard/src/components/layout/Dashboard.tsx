@@ -2,56 +2,58 @@ import Scene3D from '../3d/Scene3D'
 import TopPanel from './TopPanel'
 import LeftPanel from './LeftPanel'
 import RightPanel from './RightPanel'
-import RobotPOV from '../monitoring/RobotPOV'
 import { useState } from 'react'
 import { useMqttRobot } from '../../hooks/useMqttRobot'
+import { RobotStateProvider, useRobotState } from '../../context/RobotStateContext'
+import RobotDiagram from '../robot/RobotDiagram'
+import RobotPOV from '../monitoring/RobotPOV'
 
 export default function Dashboard() {
   const { leftArm, rightArm } = useMqttRobot()
-  const [isRobotModalOpen, setIsRobotModalOpen] = useState(false)
+  const [isRobotInCenter, setIsRobotInCenter] = useState(false)
+  const handleToggleSwap = () => setIsRobotInCenter((prev) => !prev)
 
   return (
-    <div className="w-full h-screen bg-black">      
+    <RobotStateProvider>
+      <div className="flex flex-col w-full h-screen bg-black">      
 
-      {/* UI 패널들 */}
-      <TopPanel />
-      <LeftPanel />
-      <RightPanel />
+        {/* UI 패널들 */}
+        <TopPanel />
+        <div className="grid grid-cols-4 flex-1 min-h-0">
+          <LeftPanel />
+          
 
-      {/* 중앙 콘텐츠 영역 */}
-      <div className="absolute top-16 left-96 right-80 bottom-0 p-4">
-        {/* 3D 로봇 모델 (전체 영역) */}
-        <div className="w-full h-full bg-black border border-cyan-500/30 rounded relative overflow-hidden">
-          <div className="absolute inset-0">
-            <Scene3D leftArm={leftArm} rightArm={rightArm} />
+          {/* 중앙 콘텐츠 영역 */}
+          <div className="col-span-2 p-4 flex min-h-0">
+            <div className="flex flex-col flex-1 min-h-0">
+              {/* 3D 로봇 모델 / Robot POV (중앙 영역) */}
+              <div
+                className={`w-full ${isRobotInCenter ? 'flex-1 border border-cyan-500/30' : 'flex-none'} bg-black rounded relative overflow-hidden`}
+              >
+                {isRobotInCenter ? (
+                  <div className="absolute inset-0">
+                    <Scene3D leftArm={leftArm} rightArm={rightArm} />
+                  </div>
+                ) : (
+                  <RobotPOV fitMode="contain-width" showFrame={false} />
+                )}
+                {/* 레이블 */}
+                {isRobotInCenter && (
+                  <div className="absolute top-2 left-2 bg-black/70 px-3 py-1 rounded text-xs text-cyan-400 font-bold z-10">
+                    ROBOT STATUS - 3D VIEW
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
-          {/* 레이블 */}
-          <div className="absolute top-2 left-2 bg-black/70 px-3 py-1 rounded text-xs text-cyan-400 font-bold z-10">
-            ROBOT STATUS - 3D VIEW
-          </div>
+          <RightPanel onToggleSwap={handleToggleSwap} isRobotInCenter={isRobotInCenter} />
         </div>
       </div>
-
-      {/* Robot POV Modal */}
-      {isRobotModalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
-          onClick={() => setIsRobotModalOpen(false)}
-        >
-          <div
-            className="relative w-[90vw] max-w-6xl h-[80vh] bg-black border border-cyan-500/30 rounded overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* <button
-              className="absolute top-3 right-3 z-10 px-3 py-1.5 bg-black/60 border border-cyan-500/40 rounded text-cyan-200 text-sm hover:bg-black/80"
-              onClick={() => setIsRobotModalOpen(false)}
-            >
-              닫기
-            </button> */}
-            <RobotPOV />
-          </div>
-        </div>
-      )}
-    </div>
+    </RobotStateProvider>
   )
+}
+
+function DashboardDiagramProxy() {
+  const { currentState } = useRobotState()
+  return <RobotDiagram currentState={currentState} />
 }

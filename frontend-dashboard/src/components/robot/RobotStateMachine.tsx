@@ -1,25 +1,16 @@
 import { useState, useEffect, useRef } from 'react'
 import SockJS from 'sockjs-client'
 import { Client } from '@stomp/stompjs'
-
-type RobotState = 'IDLE' | 'HEART' | 'HUG' | 'HI' | 'GAME' | 'SCISSORS' | 'ROCK' | 'PAPER'
+import RobotDiagram from './RobotDiagram'
+import { stateConfig, RobotState } from './stateConfig'
+import { useRobotState } from '../../context/RobotStateContext'
+import PortalTooltip from '../ui/PortalTooltip'
 
 interface StateHistory {
   timestamp: string
   from: RobotState
   to: RobotState
   reason?: string
-}
-
-const stateConfig: Record<RobotState, { color: string; label: string; emoji: string }> = {
-  IDLE: { color: 'gray', label: 'Idle', emoji: '😴' },
-  HEART: { color: 'pink', label: 'Heart', emoji: '💖' },
-  HUG: { color: 'purple', label: 'Hug', emoji: '🤗' },
-  HI: { color: 'green', label: 'Hi', emoji: '👋' },
-  GAME: { color: 'yellow', label: 'Game', emoji: '🎮' },
-  SCISSORS: { color: 'blue', label: 'Scissors', emoji: '✌️' },
-  ROCK: { color: 'orange', label: 'Rock', emoji: '✊' },
-  PAPER: { color: 'teal', label: 'Paper', emoji: '✋' },
 }
 
 const stateStyles: Record<string, { 
@@ -91,7 +82,10 @@ type StatusMessage = {
 }
 
 export default function RobotStateMachine({ robotId = 1 }: { robotId?: number }) {
-  const [currentState, setCurrentState] = useState<RobotState>('IDLE')
+  const { currentState, setCurrentState } = useRobotState()
+  const cardRef = useRef<HTMLDivElement | null>(null)
+  const [isHovering, setIsHovering] = useState(false)
+  const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null)
   const [stateHistory, setStateHistory] = useState<StateHistory[]>([
     { timestamp: '14:30:12', from: 'IDLE', to: 'HEART', reason: 'STT: "사랑해"' },
     { timestamp: '14:30:45', from: 'HEART', to: 'HI', reason: 'Gesture detected' },
@@ -158,10 +152,35 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
   const config = stateConfig[currentState]
   const styles = stateStyles[config.color]
 
+  // 호버 중 위치 갱신 (스크롤/리사이즈 대응)
+  useEffect(() => {
+    if (!isHovering) return
+    const updateRect = () => {
+      if (cardRef.current) setAnchorRect(cardRef.current.getBoundingClientRect())
+    }
+    updateRect()
+    window.addEventListener('scroll', updateRect, true)
+    window.addEventListener('resize', updateRect)
+    return () => {
+      window.removeEventListener('scroll', updateRect, true)
+      window.removeEventListener('resize', updateRect)
+    }
+  }, [isHovering])
+
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 bg-gray-700/40 rounded-2xl p-4">
+      <h2 className="text-lg font-semibold text-white mb-4">
+      Robot State Machine</h2>
       {/* 현재 상태 */}
-      <div className={`p-4 ${styles.background} border-2 ${styles.border} rounded-lg`}>
+      <div
+        ref={cardRef}
+        onMouseEnter={() => {
+          setIsHovering(true)
+          if (cardRef.current) setAnchorRect(cardRef.current.getBoundingClientRect())
+        }}
+        onMouseLeave={() => setIsHovering(false)}
+        className={`p-4 ${styles.background} border-2 ${styles.border} rounded-lg relative`}
+      >
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs text-gray-400 font-semibold">ROBOT #{robotId} STATE</span>
           <div className="flex items-center gap-2">
@@ -192,7 +211,20 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
             }}
           />
         </div>
+
+        {/* 상태 다이어그램 툴팁 */}
       </div>
+
+      {/* 포털 툴팁 (LeftPanel 경계 밖으로 표시) */}
+      <PortalTooltip
+        anchorRect={anchorRect}
+        visible={isHovering}
+        placement="right"
+        offset={8}
+        className="w-72"
+      >
+        <RobotDiagram currentState={currentState} />
+      </PortalTooltip>
 
       {/* 상태 전환 히스토리 */}
       <div className="bg-black/40 border border-cyan-500/20 rounded p-3">
@@ -223,30 +255,6 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
               </div>
             )
           })}
-        </div>
-      </div>
-
-      {/* 상태 다이어그램 (간단한 버전) */}
-      <div className="bg-black/40 border border-cyan-500/20 rounded p-3">
-        <div className="text-xs text-gray-400 font-semibold mb-2">STATE DIAGRAM</div>
-        <div className="grid grid-cols-3 gap-2">
-          {Object.entries(stateConfig).map(([state, cfg]) => (
-            <div
-              key={state}
-              className={`p-2 rounded text-center transition-all ${
-                currentState === state
-                  ? `bg-${cfg.color}-500/30 border-2 border-${cfg.color}-500`
-                  : 'bg-black/40 border border-gray-700/30'
-              }`}
-            >
-              <div className="text-lg">{cfg.emoji}</div>
-              <div className={`text-xs font-bold ${
-                currentState === state ? `text-${cfg.color}-400` : 'text-gray-600'
-              }`}>
-                {state}
-              </div>
-            </div>
-          ))}
         </div>
       </div>
     </div>

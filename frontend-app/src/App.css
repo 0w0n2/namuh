@@ -33,3 +33,12 @@
     background-color: #1a1a1a;
   }
 }
+
+/* data-theme overrides to force user-selected theme */
+:root[data-theme="dark"] .App {
+  background-color: #1a1a1a;
+}
+
+:root[data-theme="light"] .App {
+  background-color: #F5F6FA;
+}

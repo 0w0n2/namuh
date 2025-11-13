@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import MyRobotButton from '../../components/HomePage/MyRobotButton'
 import FootNavbar from '../../components/footernavbar/FootNavbar'
 import OpenViduViewer from '../../components/video/OpenViduViewer'
+import BackButton from '../../components/Common/BackButton'
 
 export default function MyRobotDetailPage() {
   const navigate = useNavigate()
@@ -12,11 +13,7 @@ export default function MyRobotDetailPage() {
   return (
     <div className="min-h-screen flex flex-col space-y-2">
       <header className="flex justify-between items-center pl-4 pr-6 py-4">
-        <button type="button" aria-label="뒤로가기" className="text-black active:text-gray-500" onClick={() => navigate(-1)}>
-          <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </button>
+        <BackButton />
         <h1 className="text-2xl font-bold select-none">나의 휴머노이드 로봇</h1>
       </header>
 
@@ -28,7 +25,7 @@ export default function MyRobotDetailPage() {
             <OpenViduViewer className="min-h-[240px]" />
           </div>
           <button className="w-full bg-white p-4 rounded-2xl border border-gray-200
-          active:bg-gray-200 active:font-bold select-none"
+          active:bg-gray-200 active:font-bold select-none cursor-pointer theme-button select-none"
           onClick={handleMyRobotUpdateClick}>
             로봇 정보 수정
           </button>

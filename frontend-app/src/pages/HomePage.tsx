@@ -54,7 +54,7 @@ export default function HomePage() {
         {/* 나의 휴머노이드 목록 버튼 */}
         <MyRobotButton />
         <button
-          className="text-white text-right w-full text-sm select-none"
+          className="text-white text-right w-full text-sm select-none select-none cursor-pointer"
           onClick={handleMyRobotListClick}>로봇 목록 <span>&gt;</span></button>
       </div>
       {/* 일기/영상/마이페이지 Button */}

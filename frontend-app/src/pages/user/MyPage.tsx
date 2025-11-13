@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import UserDeleteButton from '../../components/user/UserDeleteButton'
 import UserDeleteModal from '../../components/user/UserDeleteModal'
 import FootNavbar from '../../components/footernavbar/FootNavbar'
+import BackButton from '../../components/Common/BackButton'
 import api from '../../lib/api'
+import SystemTheme, { applyTheme, type ThemeMode } from './SystemTheme'
 
 function parseNicknameFromAccessToken(token: string | null): string | null {
   if (!token) return null
@@ -32,6 +34,9 @@ export default function MyPage() {
   const [originalNickname, setOriginalNickname] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [originalTheme, setOriginalTheme] = useState<ThemeMode>('system')
+  const [draftTheme, setDraftTheme] = useState<ThemeMode>('system')
+  const themeCommittedRef = useRef(false)
   const navigate = useNavigate()
   useEffect(() => {
     const token = localStorage.getItem('accessToken')
@@ -40,30 +45,50 @@ export default function MyPage() {
       setNickname(parsed)
       setOriginalNickname(parsed)
     }
+    const savedTheme = (localStorage.getItem('theme-preference') as ThemeMode | null) || 'system'
+    setOriginalTheme(savedTheme)
+    setDraftTheme(savedTheme)
+    applyTheme(savedTheme)
+
+    return () => {
+      if (!themeCommittedRef.current) {
+        applyTheme(savedTheme)
+      }
+    }
   }, [])
   const handleSaveClick = async () => {
     try {
       setIsSaving(true)
       setSaveError(null)
-      const res = await api.patch('/member/me', { nickname })
-      const status = res.status
-      if (status < 200 || status >= 300) {
-        throw new Error(`HTTP ${status}`)
-      }
-      const data = res.data
-      if (data && data.isSuccess === false) {
-        throw new Error(data?.message ?? '닉네임 저장에 실패했습니다.')
-      }
+      const isNicknameChanged = nickname.trim() !== originalNickname.trim()
+      if (isNicknameChanged) {
+        const res = await api.patch('/member/me', { nickname })
+        const status = res.status
+        if (status < 200 || status >= 300) {
+          throw new Error(`HTTP ${status}`)
+        }
+        const data = res.data
+        if (data && data.isSuccess === false) {
+          throw new Error(data?.message ?? '닉네임 저장에 실패했습니다.')
+        }
 
-      // 저장 후 최신 닉네임이 반영된 토큰 재발급
-      const refreshRes = await api.post('/auth/refresh', {}, { withCredentials: true })
-      const authHeader = refreshRes.headers['authorization'] || refreshRes.headers['Authorization']
-      const newAccessToken = String(authHeader || '').replace(/^Bearer\s+/i, '').trim()
-      if (newAccessToken) {
-        localStorage.setItem('accessToken', newAccessToken)
-        const parsed = parseNicknameFromAccessToken(newAccessToken)
-        if (parsed) setNickname(parsed)
+        // 저장 후 최신 닉네임이 반영된 토큰 재발급
+        const refreshRes = await api.post('/auth/refresh', {}, { withCredentials: true })
+        const authHeader = refreshRes.headers['authorization'] || refreshRes.headers['Authorization']
+        const newAccessToken = String(authHeader || '').replace(/^Bearer\s+/i, '').trim()
+        if (newAccessToken) {
+          localStorage.setItem('accessToken', newAccessToken)
+          const parsed = parseNicknameFromAccessToken(newAccessToken)
+          if (parsed) setNickname(parsed)
+        }
+        setOriginalNickname(nickname.trim())
       }
+      // 테마 커밋: 저장시에만 영구 반영
+      if (draftTheme !== originalTheme) {
+        localStorage.setItem('theme-preference', draftTheme)
+        setOriginalTheme(draftTheme)
+      }
+      themeCommittedRef.current = true
 
       navigate('/home', { replace: true })
     } catch (e) {
@@ -75,23 +100,19 @@ export default function MyPage() {
   return (
     <div className="min-h-screen flex flex-col space-y-2">
       <header className="flex justify-between items-center pl-4 pr-6 py-4">
-        <button type="button" aria-label="뒤로가기" className="text-black active:text-gray-500" onClick={() => navigate(-1)}>
-          <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </button>
-        <h1 className="text-2xl font-bold">마이페이지</h1>
+        <BackButton />
+        <h1 className="text-2xl font-bold select-none">마이페이지</h1>
       </header>
       <main className="flex flex-col justify-between px-4 pb-4 gap-3">
         {/* 구글 연동 완료 박스 */}
-        <div className="flex w-full space-x-2 justify-center items-center bg-white rounded-2xl p-4 border border-gray-300">
+        <div className="flex w-full space-x-2 justify-center items-center bg-white rounded-2xl p-4 border border-gray-300 theme-card select-none">
           <img src="/icons/GoogleIcon.png" alt="GoogleIcon" className="w-5 h-5" />
           <p>구글 연동 완료</p>
         </div>
 
         {/* 닉네임 */}
         <div className="flex flex-col space-y-2 py-4">
-          <p className="pl-2 text-left text-md font-bold">닉네임</p>
+          <p className="pl-2 text-left text-md font-bold select-none">닉네임</p>
           <input
             type="text"
             className="w-full p-4 border border-gray-300 rounded-2xl bg-white"
@@ -100,16 +121,30 @@ export default function MyPage() {
           />
           {saveError && <p className="pl-2 text-sm text-red-600">{saveError}</p>}
         </div>
+        {/* 테마 선택 */}
+        <div className="flex flex-col space-y-2 py-2 cursorselect-none">
+          <p className="pl-2 text-left text-md font-bold">테마</p>
+          <SystemTheme
+            value={draftTheme}
+            onChange={(m) => {
+              setDraftTheme(m)
+              applyTheme(m) // 미리보기만 적용
+            }}
+            persist={false}
+          />
+        </div>
         <UserDeleteButton onClick={() => setIsDeleteOpen(true)} />
 
         {/* 저장하기 버튼 */}
         {(() => {
+          const isNicknameChanged = nickname.trim() !== originalNickname.trim()
+          const isThemeChanged = draftTheme !== originalTheme
           const isButtonDisabled =
-            isSaving || !nickname.trim() || nickname.trim() === originalNickname.trim()
+            isSaving || !nickname.trim() || (!isNicknameChanged && !isThemeChanged)
           const base =
-            'w-full bg-gray-300 rounded-2xl p-4 select-none'
+            'w-full bg-gray-300 rounded-2xl p-4 border select-none theme-button select-none'
           const enabled =
-            'active:bg-lime-500 active:font-bold active:text-white'
+            'active:bg-lime-500 active:font-bold active:text-white cursor-pointer theme-button select-none'
           const disabledCls =
             'opacity-60 cursor-not-allowed pointer-events-none'
           return (

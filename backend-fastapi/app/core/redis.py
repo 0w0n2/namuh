@@ -17,22 +17,10 @@ class Redis:
 
     def ping(self) -> bool:
         return self.client.ping()
+    
+    def rpush(self, key: str, value: str):
+        return self.client.rpush(key, value)
 
-    def set_value(self, key: str, value):
-        if isinstance(value, (dict, list)):
-            value = json.dumps(value)
-
-        return self.client.set(key, value)
-
-    def get_value(self, key: str):
-        value = self.client.get(key)
-        if value is None:
-            return None
-
-        try:
-            return json.loads(value)
-        except json.JSONDecodeError:
-            return value
-        
-    def delete(self, key: str):
-        return self.client.delete(key)
+    # 조회
+    def lrange(self, key: str, start: int, end: int):
+        return self.client.lrange(key, start, end)

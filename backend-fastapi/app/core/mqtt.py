@@ -7,12 +7,14 @@ from aiomqtt import Client, MqttError
 from app.core.load_settings import Settings
 from app.services.implementation.tts_input_service_impl import TTSInputServiceImpl
 from app.utils.openai_util import OpenAIUtil
+from app.core.redis import Redis
 
 
 class MQTTClient:
-    def __init__(self, settings: Settings, logger: logging.Logger):
+    def __init__(self, settings: Settings, logger: logging.Logger, redis: Redis):
         self.settings = settings
         self.logger = logger
+        self.redis = redis
         self.client: Optional[Client] = None
         self.subscriptions: Dict[str, Callable[[str], None]] = {}
         self._running = False
@@ -53,17 +55,25 @@ class MQTTClient:
 
                     # 시작할 때 구독
                     async def _subscribe_on_connect():
-                        topic = "buriburi/robot/all/command"
-
                         # wait until the client is connected
                         while not (self._running and self.client):
                             await asyncio.sleep(0.1)
 
+                        # Redis에서 조회 후 구독
                         try:
-                            await self.client.subscribe(topic)
-                            self.logger.info(f"subscribed to topic: {topic}")
+                            topics = self.redis.lrange("SUBSCRIBE_TOPIC_LIST", 0, -1)
+
+                            if not topics:
+                                self.logger.info("No topics found in Redis key: SUBSCRIBE_TOPIC_LIST")
+                                return
+
+                            for topic in topics:
+                                await self.client.subscribe(topic)
+                                self.logger.info(f"subscribed to topic from Redis: {topic}")
+
                         except Exception as e:
-                            self.logger.error(f"Failed to auto-subscribe to {topic}: {e}")
+                            self.logger.error(f"Failed to auto-subscribe topics from Redis: {e}")
+                            
 
                     asyncio.create_task(_subscribe_on_connect())
 
@@ -82,7 +92,7 @@ class MQTTClient:
                             command = payload.replace('\n','').replace(' ','').split('"command":"')[1].split('"')[0]
                             print("command: ", command)
 
-                            # init_pose이니면 tts발행
+                            # init_pose이니면 tts
                             if(command != 'init_pose'):
                                 tts_text= tts_service.get_tts_input(command)
                                 audio_bytes = self.openai_util.tts(tts_text)

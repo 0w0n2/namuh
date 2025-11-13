@@ -8,10 +8,11 @@ from app.core.load_settings import Settings
 from app.core.exceptions.custom_exception import *
 from typing import Optional
 import uuid
+import logging
 
 
 class S3Client:
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, logger: logging.Logger) -> None:
         self.settings = settings
         self.s3 = boto3.client(
             "s3",
@@ -19,6 +20,7 @@ class S3Client:
             aws_secret_access_key=settings.s3_secret_key,
             region_name=settings.s3_region_static,
         )
+        self.logger = logger
         self.BASE_S3_URL = f"https://{settings.s3_bucket}.s3.{settings.s3_region_static}.amazonaws.com/"
 
     def _is_bucket_accessible(self) -> bool:
@@ -91,9 +93,50 @@ class S3Client:
             file_content = file.file.read()
             file.file.seek(0)
 
+            processed_bytes = None
+            with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as tmp_in:
+                tmp_in.write(file_content)
+                input_path = tmp_in.name
+
+            with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as tmp_out:
+                output_path = tmp_out.name
+
+            try:
+                subprocess.run(
+                    [
+                        "ffmpeg",
+                        "-i",
+                        input_path,
+                        "-movflags",
+                        "faststart",
+                        "-c",
+                        "copy",
+                        "-y",
+                        output_path,
+                    ],
+                    check=True,
+                    capture_output=True,
+                )
+                with open(output_path, "rb") as f:
+                    processed_bytes = f.read()
+
+            except subprocess.CalledProcessError as e:
+                # FFmpeg 처리 실패 시 원본 파일 사용 (임시 방편)
+                processed_bytes = file_content
+                self.logger.error(
+                    f"FFmpeg faststart 실패. 원본 업로드 시도: {e.stderr.decode()}"
+                )
+            except FileNotFoundError:
+                # FFmpeg가 환경에 설치되지 않은 경우
+                processed_bytes = file_content
+                self.logger.error("FFmpeg가 설치되지 않았습니다. 원본 업로드 시도.")
+            finally:
+                os.remove(input_path)
+                os.remove(output_path)
+
             from io import BytesIO
 
-            file_obj = BytesIO(file_content)
+            file_obj = BytesIO(processed_bytes)
 
             self.s3.upload_fileobj(
                 file_obj,

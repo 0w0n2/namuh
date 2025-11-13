@@ -23,6 +23,7 @@ class MQTTClient:
             api_url=getattr(settings, "gms_api_url", None),
             api_key=getattr(settings, "gms_api_key", None),
         )
+        self.topic_key = settings.app_redis_topic_key
 
     async def start(self):
         self._client_task = asyncio.create_task(self._run())        
@@ -60,11 +61,12 @@ class MQTTClient:
                             await asyncio.sleep(0.1)
 
                         # Redis에서 조회 후 구독
+                        key = self.topic_key
                         try:
-                            topics = self.redis.lrange("SUBSCRIBE_TOPIC_LIST", 0, -1)
+                            topics = self.redis.lrange(key, 0, -1)
 
                             if not topics:
-                                self.logger.info("No topics found in Redis key: SUBSCRIBE_TOPIC_LIST")
+                                self.logger.info(f"No topics found in Redis key: {key}")
                                 return
 
                             for topic in topics:
@@ -126,7 +128,6 @@ class MQTTClient:
 
         try:
             await self.client.publish(topic, payload)
-            self.logger.info("발행 OK")
             # self.logger.info(f"메시지 발행: {topic} -> {payload}")
         except MqttError as e:
             self.logger.error(f"메시지 발행 실패: {e}")

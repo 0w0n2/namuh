@@ -1,9 +1,14 @@
-import { useNavigate } from 'react-router-dom'
+import { useCallback } from 'react'
 
 export default function GoogleSignInButton() {
-  const navigate = useNavigate()
+  const baseURL = import.meta.env.VITE_API_BASE_URL;
+  const handleGoogleLogin = useCallback(() => {
+    const origin = (baseURL || '').replace(/\/+$/, '');
+    window.location.href = `${origin}/oauth2/authorization/google`;
+  }, [baseURL])
+
   return (
-    <button onClick={() => navigate('/home')}
+    <button onClick={() => handleGoogleLogin()}
      className="px-6 py-3 bg-white text-black rounded-lg
      flex items-center gap-2 active:bg-gray-200 transition-colors 
      select-none [-webkit-touch-callout:none]">

@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import MyRobotButton from '../../components/HomePage/MyRobotButton'
 import FootNavbar from '../../components/footernavbar/FootNavbar'
+import OpenViduViewer from '../../components/video/OpenViduViewer'
 
 export default function MyRobotDetailPage() {
   const navigate = useNavigate()
@@ -23,8 +24,8 @@ export default function MyRobotDetailPage() {
         
         <div className="flex flex-col space-y-4">
           <MyRobotButton disabled={true} />
-          <div className="p-6 py-24 w-full bg-black text-white text-center rounded-2xl select-none">
-            영상 출력 자리
+          <div className="w-full rounded-2xl overflow-hidden">
+            <OpenViduViewer className="min-h-[240px]" />
           </div>
           <button className="w-full bg-white p-4 rounded-2xl border border-gray-200
           active:bg-gray-200 active:font-bold select-none"

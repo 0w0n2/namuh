@@ -47,7 +47,7 @@ class Container(containers.DeclarativeContainer):
     mysql_engine = providers.Singleton(mysql_module.init_mysql_pool, settings=settings)
     mysql = providers.Singleton(MySQLClient, engine=mysql_engine)
     redis = providers.Singleton(Redis, settings=settings)
-    s3_client = providers.Singleton(S3Client, settings=settings)
+    s3_client = providers.Singleton(S3Client, settings=settings, logger=logger)
 
     # MQTT Client
     mqtt_client = providers.Singleton(MQTTClient, settings=settings, logger=logger, redis=redis)

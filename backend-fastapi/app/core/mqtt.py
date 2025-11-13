@@ -80,15 +80,19 @@ class MQTTClient:
                             # TTS변환
                             tts_service = TTSInputServiceImpl()
                             command = payload.replace('\n','').replace(' ','').split('"command":"')[1].split('"')[0]
-                            tts_text= tts_service.get_tts_input(command)
-                            audio_bytes = self.openai_util.tts(tts_text)
-                            encoded_audio = base64.b64encode(audio_bytes).decode("utf-8")
+                            print("command: ", command)
 
-                            # 메시지 발행
-                            await self.publish(
-                                topic="buriburi/robot/all/tts",
-                                payload=encoded_audio
-                            )
+                            # init_pose이니면 tts발행
+                            if(command != 'init_pose'):
+                                tts_text= tts_service.get_tts_input(command)
+                                audio_bytes = self.openai_util.tts(tts_text)
+                                encoded_audio = base64.b64encode(audio_bytes).decode("utf-8")
+
+                                # 메시지 발행
+                                await self.publish(
+                                    topic="buriburi/robot/all/tts",
+                                    payload=encoded_audio
+                                )
 
             except MqttError as e:
                 self.logger.error(f"MQTT 연결 오류: {e}")

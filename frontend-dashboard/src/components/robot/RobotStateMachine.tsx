@@ -155,6 +155,21 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
   const config = stateConfig[currentState]
   const styles = stateStyles[config.color]
 
+  // 호버 중 위치 갱신 (스크롤/리사이즈 대응)
+  useEffect(() => {
+    if (!isHovering) return
+    const updateRect = () => {
+      if (cardRef.current) setAnchorRect(cardRef.current.getBoundingClientRect())
+    }
+    updateRect()
+    window.addEventListener('scroll', updateRect, true)
+    window.addEventListener('resize', updateRect)
+    return () => {
+      window.removeEventListener('scroll', updateRect, true)
+      window.removeEventListener('resize', updateRect)
+    }
+  }, [isHovering])
+
   return (
     <div className="h-full flex flex-col">
       <h2 className="text-md font-semibold text-white mb-2">ROBOT STATUS</h2>
@@ -196,7 +211,20 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
             }}
           />
         </div>
+
+        {/* 상태 다이어그램 툴팁 */}
       </div>
+
+      {/* 포털 툴팁 (LeftPanel 경계 밖으로 표시) */}
+      <PortalTooltip
+        anchorRect={anchorRect}
+        visible={isHovering}
+        placement="right"
+        offset={8}
+        className="w-72"
+      >
+        <RobotDiagram currentState={currentState} />
+      </PortalTooltip>
 
       {/* 상태 메시지 */}
       <div

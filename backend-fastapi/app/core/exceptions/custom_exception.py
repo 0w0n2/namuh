@@ -217,3 +217,11 @@ class MQTTPublishException(BaseException):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             error_code=-6505,
         )
+
+class RedisOperationException(BaseException):
+    def __init__(self, message: str = "REDIS TOPIC_LIST 저장에 실패했습니다."):
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            error_code=-6506,
+        )

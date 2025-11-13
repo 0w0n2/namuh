@@ -80,7 +80,8 @@ function ConnectionStatus() {
 
 export default function SystemStatus() {
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 bg-gray-700/40 rounded-2xl p-4">
+      <h2 className="text-lg font-semibold text-white mb-4">System Status</h2>
       <RecordingStatus />
       <AIModelStatus />
       <ConnectionStatus />

@@ -157,7 +157,7 @@ export default function EventTimeline() {
   const filteredEvents = filter === 'ALL' ? events : events.filter(e => e.type === filter)
 
   return (
-    <div className="bg-black/40 border border-cyan-500/20 rounded">
+    <div className="bg-gray-700/40 rounded-2xl p-4">
       {/* Header */}
       <div className="p-3 border-b border-cyan-500/20">
         <div className="flex items-center justify-between mb-2">

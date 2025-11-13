@@ -9,22 +9,22 @@ interface RightPanelProps {
 }
 
 export default function RightPanel({ onToggleSwap, isRobotInCenter }: RightPanelProps) {
-  const smileEvents = [
-    { time: '14:32:45', confidence: '96.5%', duration: '3.2s', status: 'saved' },
-    { time: '14:28:12', confidence: '94.8%', duration: '2.8s', status: 'saved' },
-    { time: '14:23:34', confidence: '89.2%', duration: '4.1s', status: 'processing' },
-    { time: '14:18:56', confidence: '97.3%', duration: '3.5s', status: 'saved' },
-    { time: '14:12:22', confidence: '91.7%', duration: '2.9s', status: 'saved' },
-  ]
+  // const smileEvents = [
+  //   { time: '14:32:45', confidence: '96.5%', duration: '3.2s', status: 'saved' },
+  //   { time: '14:28:12', confidence: '94.8%', duration: '2.8s', status: 'saved' },
+  //   { time: '14:23:34', confidence: '89.2%', duration: '4.1s', status: 'processing' },
+  //   { time: '14:18:56', confidence: '97.3%', duration: '3.5s', status: 'saved' },
+  //   { time: '14:12:22', confidence: '91.7%', duration: '2.9s', status: 'saved' },
+  // ]
 
-  const clips = [
-    { id: 1, time: '14:32', size: '4.2 MB' },
-    { id: 2, time: '14:28', size: '3.8 MB' },
-    { id: 3, time: '14:18', size: '4.5 MB' },
-  ]
+  // const clips = [
+  //   { id: 1, time: '14:32', size: '4.2 MB' },
+  //   { id: 2, time: '14:28', size: '3.8 MB' },
+  //   { id: 3, time: '14:18', size: '4.5 MB' },
+  // ]
 
   return (
-    <div className="absolute top-16 right-0 bottom-0 w-80 bg-black/40 backdrop-blur-md border-l border-cyan-500/30 z-10 overflow-y-auto">
+    <div className="col-span-1 w-full h-full bg-black/40 backdrop-blur-md z-10">
       <div className="p-6">
         {/* Robot POV */}
         <div className="mb-6">
@@ -34,11 +34,11 @@ export default function RightPanel({ onToggleSwap, isRobotInCenter }: RightPanel
             title="더블클릭하여 중앙 화면과 교체"
           >
             {isRobotInCenter ? (
+              <RobotPOV />
+            ) : (
               <div className="w-full h-full bg-black border border-cyan-500/30 rounded overflow-hidden">
                 <Scene3D />
               </div>
-            ) : (
-              <RobotPOV />
             )}
           </div>
         </div>

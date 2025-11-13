@@ -5,13 +5,19 @@ interface RobotPOVProps {
   channelId?: string
   robotId?: string
   onExpand?: () => void
+  // 중앙 영역에서 가로를 꽉 채우고 세로는 비율 유지(레터박스)용
+  fitMode?: 'cover' | 'contain-width'
+  // 외곽 프레임(보더) 표시 여부
+  showFrame?: boolean
 }
 
 
 export default function RobotPOV({ 
   channelId = 'robot-channel-001',
   robotId = 'dashboard-viewer',
-  onExpand
+  onExpand,
+  fitMode = 'cover',
+  showFrame = true,
 }: RobotPOVProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
 
@@ -35,16 +41,26 @@ export default function RobotPOV({
     }
   }, [attachVideoElement])
 
+  const containerClass =
+    `w-full h-full bg-black ${showFrame ? 'border border-cyan-500/30' : ''} ` +
+    `rounded relative overflow-hidden cursor-pointer ` +
+    `${fitMode === 'contain-width' ? 'flex items-center justify-center' : ''}`
+
+  const videoClass =
+    fitMode === 'contain-width'
+      ? 'w-full h-auto max-h-full object-contain'
+      : 'w-full h-full object-cover'
+
   return (
     <div
-      className="w-full h-full bg-black border border-cyan-500/30 rounded relative overflow-hidden cursor-pointer"
+      className={containerClass}
       onClick={onExpand}
-      title="클릭하여 크게 보기"
+      
     >
       {/* WebRTC 비디오 스트림 */}
       <video
         ref={videoRef}
-        className="w-full h-full object-cover"
+        className={videoClass}
         autoPlay
         playsInline
         muted

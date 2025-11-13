@@ -11,7 +11,7 @@ class MQTTServiceImpl(MQTTService):
         self.mqtt_client = mqtt_client
         self.logger = logger
         self.redis = redis
-        self.topic_key = settings.app_redis_topic_key
+        self.topic_key = settings.redis_topic_key
 
     async def publish_message(self, request:MQTTPublishRequest) -> bool:
         payload_str = request.payload.model_dump_json()
@@ -32,7 +32,7 @@ class MQTTServiceImpl(MQTTService):
         # redis에 추가
         try:
             existing_topics = self.redis.lrange(key, 0, -1)
-            
+
             # 존재하면 추가 안해요
             if topic not in existing_topics:
                 self.redis.rpush(key, topic)

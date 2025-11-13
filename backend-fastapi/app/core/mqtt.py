@@ -23,7 +23,7 @@ class MQTTClient:
             api_url=getattr(settings, "gms_api_url", None),
             api_key=getattr(settings, "gms_api_key", None),
         )
-        self.topic_key = settings.app_redis_topic_key
+        self.topic_key = settings.redis_topic_key
 
     async def start(self):
         self._client_task = asyncio.create_task(self._run())        
@@ -128,7 +128,7 @@ class MQTTClient:
 
         try:
             await self.client.publish(topic, payload)
-            # self.logger.info(f"메시지 발행: {topic} -> {payload}")
+            # self.logger.info(f"메시지 발행: {topic} -> {payload}")';
         except MqttError as e:
             self.logger.error(f"메시지 발행 실패: {e}")
             raise

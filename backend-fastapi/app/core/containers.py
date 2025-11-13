@@ -83,7 +83,7 @@ class Container(containers.DeclarativeContainer):
     )
     mqtt_service = providers.Singleton(
         MQTTServiceImpl, mqtt_client=mqtt_client, logger=logger,
-        redis=redis,
+        redis=redis, settings=settings
     )
 
     auth_service = providers.Singleton(

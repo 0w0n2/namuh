@@ -89,7 +89,6 @@ class MQTTClient:
                             # TTS변환
                             tts_service = TTSInputServiceImpl()
                             command = payload.replace('\n','').replace(' ','').split('"command":"')[1].split('"')[0]
-                            print("command: ", command)
 
                             # init_pose이니면 tts
                             if(command != 'init_pose'):

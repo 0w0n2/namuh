@@ -24,30 +24,37 @@ class S3ServiceImpl(S3Service):
         owner_id: int = 1,
         seq_no: Optional[int] = None,
     ) -> str:
-        file_url, thumbnail_url = self.s3_client.upload_file(file, directory)
+        try:
+            file_url, thumbnail_url = self.s3_client.upload_file(file, directory)
 
-        if seq_no is None:
-            max_seq = self.media_repository.get_max_seq_no(
-                owner_id=owner_id, media_type="ROBOT_VIDEO"
+            if seq_no is None:
+                max_seq = self.media_repository.get_max_seq_no(
+                    owner_id=owner_id, media_type="ROBOT_VIDEO"
+                )
+                seq_no = (max_seq or 0) + 1
+
+            self.media_repository.create(
+                mime_type=file.content_type or "video/mp4",
+                owner_id=owner_id,
+                s3key_or_url=file_url,
+                seq_no=seq_no,
+                media_type="ROBOT_VIDEO",
             )
-            seq_no = (max_seq or 0) + 1
+            self.media_repository.create(
+                mime_type="image/png",
+                owner_id=owner_id,
+                s3key_or_url=thumbnail_url,
+                seq_no=seq_no,
+                media_type="ROBOT_VIDEO_THUMBNAIL",
+            )
 
-        self.media_repository.create(
-            mime_type=file.content_type or "video/mp4",
-            owner_id=owner_id,
-            s3key_or_url=file_url,
-            seq_no=seq_no,
-            media_type="ROBOT_VIDEO",
-        )
-        self.media_repository.create(
-            mime_type="image/png",
-            owner_id=owner_id,
-            s3key_or_url=thumbnail_url,
-            seq_no=seq_no,
-            media_type="ROBOT_VIDEO_THUMBNAIL",
-        )
+            self.media_repository.commit()
 
-        return file_url, thumbnail_url
+            return file_url, thumbnail_url
+        except Exception as e:
+            self.media_repository.rollback()
+            self.logger.error(f"S3 파일 업로드 및 DB 저장 실패: {e}")
+            raise
 
     def download_file(self, file_key: str) -> bytes:
         return self.s3_client.download_file(file_key)

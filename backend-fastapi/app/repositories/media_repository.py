@@ -24,8 +24,6 @@ class MediaRepository:
             type=media_type,
         )
         self.session.add(media)
-        self.session.commit()
-        self.session.refresh(media)
         return media
 
     def find_by_id(self, media_id: int) -> Optional[Media]:
@@ -48,15 +46,12 @@ class MediaRepository:
             for key, value in kwargs.items():
                 if hasattr(media, key):
                     setattr(media, key, value)
-            self.session.commit()
-            self.session.refresh(media)
         return media
 
     def delete(self, media_id: int) -> bool:
         media = self.find_by_id(media_id)
         if media:
             self.session.delete(media)
-            self.session.commit()
             return True
         return False
 
@@ -67,3 +62,12 @@ class MediaRepository:
             .scalar()
         )
         return result
+
+    def commit(self):
+        self.session.commit()
+
+    def rollback(self):
+        self.session.rollback()
+
+    def close(self):
+        self.session.close()

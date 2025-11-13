@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     redis_host: str = Field(..., description="Redis 호스트")
     redis_port: int = Field(..., description="Redis 포트")
     redis_password: str = Field(..., description="Redis 비밀번호")
+    redis_topic_key: str = Field(..., description="Redis key")
 
     # S3 설정
     s3_access_key: str = Field(..., description="S3 액세스 키")

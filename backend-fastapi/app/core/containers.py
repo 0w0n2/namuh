@@ -50,7 +50,7 @@ class Container(containers.DeclarativeContainer):
     s3_client = providers.Singleton(S3Client, settings=settings)
 
     # MQTT Client
-    mqtt_client = providers.Singleton(MQTTClient, settings=settings, logger=logger)
+    mqtt_client = providers.Singleton(MQTTClient, settings=settings, logger=logger, redis=redis)
 
     # Session Factory
     db_session = providers.Factory(
@@ -82,7 +82,8 @@ class Container(containers.DeclarativeContainer):
         media_repository=media_repository,
     )
     mqtt_service = providers.Singleton(
-        MQTTServiceImpl, mqtt_client=mqtt_client, logger=logger
+        MQTTServiceImpl, mqtt_client=mqtt_client, logger=logger,
+        redis=redis, settings=settings
     )
 
     auth_service = providers.Singleton(

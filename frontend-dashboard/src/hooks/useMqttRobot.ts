@@ -27,7 +27,8 @@ const MQTT_CONFIG = {
   clientId: 'frontend-web',
   topics: {
     rx: 'buriburi/robot/rx', // 프론트엔드 -> 로봇 (사용안함)
-    tx: 'buriburi/robot/joint'  // 로봇 -> 프론트엔드 (구독용)
+    tx: 'buriburi/robot/joint',  // 로봇 -> 프론트엔드 (관절 각도)
+    command: 'buriburi/robot/all/command'  // 로봇 -> 프론트엔드 (로봇 상태)
   }
 }
 
@@ -71,13 +72,22 @@ export function useMqttRobot(): MqttRobotState {
         client.on('connect', () => {
           console.log('MQTT Connected')
           setState(prev => ({ ...prev, connectionStatus: 'connected' }))
-          
-          // 로봇 상태 수신 토픽 구독
+
+          // 로봇 관절 각도 수신 토픽 구독
           client.subscribe(MQTT_CONFIG.topics.tx, (err) => {
             if (err) {
               console.error('Subscribe error:', err)
             } else {
               console.log('Subscribed to:', MQTT_CONFIG.topics.tx)
+            }
+          })
+
+          // 로봇 상태 커맨드 수신 토픽 구독
+          client.subscribe(MQTT_CONFIG.topics.command, (err) => {
+            if (err) {
+              console.error('Subscribe error:', err)
+            } else {
+              console.log('Subscribed to:', MQTT_CONFIG.topics.command)
             }
           })
 

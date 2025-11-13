@@ -74,7 +74,6 @@ class MQTTClient:
                         except Exception as e:
                             self.logger.error(f"Failed to auto-subscribe topics from Redis: {e}")
                             
-
                     asyncio.create_task(_subscribe_on_connect())
 
                     async for message in client.messages:

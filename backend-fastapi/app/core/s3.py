@@ -99,7 +99,11 @@ class S3Client:
                 file_obj,
                 Bucket=self.settings.s3_bucket,
                 Key=file_key,
-                ContentType=file.content_type if file.content_type else "video/mp4",
+                ExtraArgs={
+                    "ContentType": (
+                        file.content_type if file.content_type else "video/mp4"
+                    )
+                },
             )
 
             file.file = BytesIO(file_content)

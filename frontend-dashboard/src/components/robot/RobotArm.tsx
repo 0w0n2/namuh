@@ -114,7 +114,7 @@ export default function RobotArm({
       {/* Base (J1) */}
       <group ref={baseRef}>
         <WireframeMesh
-          geometry={<cylinderGeometry args={[0.8, 1, 0.6, 32]} />}
+          geometry={<cylinderGeometry args={[0.4, 0.5, 0.6, 32]} />}
           position={[0, 0.3, 0]}
           color={color}
         />

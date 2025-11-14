@@ -35,9 +35,9 @@ export default function HumanoidRobot({
   } : rightArm
 
   // 디버깅용 로그
-  console.log('Robot State:', robotState)
-  console.log('Original rightArm:', rightArm)
-  console.log('Adjusted rightArm:', adjustedRightArm)
+  // console.log('Robot State:', robotState)
+  // console.log('Original rightArm:', rightArm)
+  // console.log('Adjusted rightArm:', adjustedRightArm)
 
   // 부드러운 호흡 애니메이션
   useFrame((state) => {

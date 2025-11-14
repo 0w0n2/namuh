@@ -5,6 +5,7 @@ public enum RobotStatus {
     HEART,
     HUG,
     HI,
+    GAME,
     ROCK,
     SCISSORS,
     PAPER,

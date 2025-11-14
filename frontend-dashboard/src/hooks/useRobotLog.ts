@@ -16,6 +16,7 @@ interface RobotLogInput {
 }
 
 const commandToState: Record<string, string> = {
+  init_pose: '',
   make_heart: '사랑해',
   make_hug: '안아줄게',
   make_hi: '안녕?',
@@ -29,10 +30,10 @@ const commandToState: Record<string, string> = {
   hungry: '배고프다 밥먹을 시간이야!',
 }
 
-// MQTT.type → 저장될 타입
+// MQTT.type → 저장될 타입(프론트 UI용)
 const typeToMessage: Record<string, string> = {
-  command: '동작시작',
-  joint_state: '동작중',
+  ack: '동작시작',
+  progress: '동작중',
   result: '동작완료',
   error: '에러',
 }
@@ -61,42 +62,24 @@ export function useRobotLog(maxLogs: number = 20) {
     (entry: RobotLogInput) => {
       const { type, ts, rb_command } = entry
 
-      // 기본 로그 저장
-      const baseLog: RobotLogEntry = {
-        type: getMappedType(type), // 동작시작
+      // 🛑 progress(joint_state)는 저장하지 않음
+      if (type === 'progress') return
+
+      const newLog: RobotLogEntry = {
+        type: getMappedType(type), // 매핑된 type만 저장
         ts,
         rb_command,
         sound: getSound(rb_command),
       }
 
       const prevLogs = getStoredLogs()
-      let logs: RobotLogEntry[] = [...prevLogs, baseLog]
+      let logs = [...prevLogs, newLog]
 
-      // 저장 개수 제한
       if (logs.length > maxLogs) {
         logs = logs.slice(logs.length - maxLogs)
       }
 
       localStorage.setItem(LOG_KEY, JSON.stringify(logs))
-
-      // ⭐ command 일 때 1초 뒤 "동작중" 저장
-      if (type === 'command') {
-        setTimeout(() => {
-          const runningLog: RobotLogEntry = {
-            ...baseLog,
-            type: getMappedType('joint_state'), // "동작중"
-          }
-
-          const prev = getStoredLogs()
-          let updated = [...prev, runningLog]
-
-          if (updated.length > maxLogs) {
-            updated = updated.slice(updated.length - maxLogs)
-          }
-
-          localStorage.setItem(LOG_KEY, JSON.stringify(updated))
-        }, 1000) // ⬅️ 1초(1000ms) 뒤 실행
-      }
     },
     [maxLogs]
   )

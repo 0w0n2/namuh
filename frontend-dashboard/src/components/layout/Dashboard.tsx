@@ -21,7 +21,6 @@ export default function Dashboard() {
         <TopPanel />
         <div className="grid grid-cols-4 flex-1 min-h-0">
           <LeftPanel />
-          
 
           {/* 중앙 콘텐츠 영역 */}
           <div className="col-span-2 p-4 flex min-h-0">

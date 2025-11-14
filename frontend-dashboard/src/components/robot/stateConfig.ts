@@ -11,3 +11,4 @@ export const stateConfig: Record<RobotState, { color: string; label: string; emo
   PAPER: { color: 'teal', label: 'Paper', emoji: '✋' },
 }
 
+

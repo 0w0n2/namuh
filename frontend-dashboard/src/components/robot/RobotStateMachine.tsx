@@ -149,7 +149,8 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
           try {
             // 백엔드 데이터 구조로 파싱
             const backendMessage = JSON.parse(frame.body) as BackendStatusMessage
-            
+            console.log(backendMessage)
+
             // 상태값 검증 및 변환
             const statusString = backendMessage.status.toUpperCase()
             const isValidStatus = Object.keys(stateConfig).includes(statusString)
@@ -159,12 +160,12 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
             const timestamp = new Date().toLocaleTimeString()
             const previousState = currentState
             
-            console.log('WebSocket message received:', {
-              robotId: backendMessage.id,
-              status: backendMessage.status,
-              parsedState: newState,
-              timestamp
-            })
+            // console.log('WebSocket message received:', {
+            //   robotId: backendMessage.id,
+            //   status: backendMessage.status,
+            //   parsedState: newState,
+            //   timestamp
+            // })
             
             setCurrentState(newState)
             

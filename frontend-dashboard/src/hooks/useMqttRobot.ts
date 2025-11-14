@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import mqtt, { MqttClient } from 'mqtt'
+import { useRobotLog } from '../hooks/useRobotLog'
 
 interface RobotStatus {
   joint0: number
@@ -28,7 +29,7 @@ const MQTT_CONFIG = {
   topics: {
     rx: 'buriburi/robot/rx', // 프론트엔드 -> 로봇 (사용안함)
     tx: 'buriburi/robot/joint',  // 로봇 -> 프론트엔드 (관절 각도)
-    command: 'buriburi/robot/all/command'  // 로봇 -> 프론트엔드 (로봇 상태)
+    event: 'buriburi/robot/event'  // 로봇 -> 백엔드 (로봇 시작/완료)
   }
 }
 
@@ -51,6 +52,9 @@ export function useMqttRobot(): MqttRobotState {
   })
 
   const clientRef = useRef<MqttClient | null>(null)
+
+  // 로컬스토리지 저장 로직 사용
+  const { appendLog } = useRobotLog(20)
 
   useEffect(() => {
     const connect = () => {
@@ -82,12 +86,12 @@ export function useMqttRobot(): MqttRobotState {
             }
           })
 
-          // 로봇 상태 커맨드 수신 토픽 구독
-          client.subscribe(MQTT_CONFIG.topics.command, (err) => {
+          // 로봇 상태 이벤트 수신 토픽 구독
+          client.subscribe(MQTT_CONFIG.topics.event, (err) => {
             if (err) {
               console.error('Subscribe error:', err)
             } else {
-              console.log('Subscribed to:', MQTT_CONFIG.topics.command)
+              console.log('Subscribed to:', MQTT_CONFIG.topics.event)
             }
           })
 
@@ -102,7 +106,17 @@ export function useMqttRobot(): MqttRobotState {
         client.on('message', (_, payload) => {
           try {
             const data = JSON.parse(payload.toString())
-            
+            console.log(data)
+
+            // 로컬스토리지 저장
+            if (data.type !== 'joint_state') {
+              appendLog({
+                type: data.type,
+                ts: data.ts,
+                rb_command: data.command,
+              })
+            }
+
             // joint_state 메시지 처리
             if (data.type === 'joint_state' && Array.isArray(data.angles)) {
               const robotId = data.robot_id

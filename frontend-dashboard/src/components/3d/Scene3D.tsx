@@ -3,6 +3,7 @@ import { OrbitControls, Grid, PerspectiveCamera } from '@react-three/drei'
 import { EffectComposer, Bloom } from '@react-three/postprocessing'
 import HumanoidRobot from '../robot/HumanoidRobot'
 import ViewBox from '../robot/ViewBox'
+import { useRobotState } from '../../context/RobotStateContext'
 
 import { JointAngles } from '../types/robot'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -37,10 +38,12 @@ interface CentralObjectProps {
 }
 
 function CentralObject({ leftArm, rightArm }: CentralObjectProps) {
+  const { currentState } = useRobotState()
+  
   return (
     <group>
       {/* 중앙 휴머노이드 로봇 */}
-      <HumanoidRobot leftArm={leftArm} rightArm={rightArm} />
+      <HumanoidRobot leftArm={leftArm} rightArm={rightArm} robotState={currentState} />
     </group>
   )
 }

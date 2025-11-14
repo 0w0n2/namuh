@@ -211,8 +211,6 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
             }}
           />
         </div>
-
-        {/* 상태 다이어그램 툴팁 */}
       </div>
 
       {/* 포털 툴팁 (LeftPanel 경계 밖으로 표시) */}

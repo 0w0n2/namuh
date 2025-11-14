@@ -5,10 +5,15 @@ const stateDescriptions: Record<RobotState, string> = {
   HEART: '로봇 팔로 머리 위 하트를 그리는 상태',
   HUG: '로봇 팔을 앞으로 하여 안는 상태',
   HI: '오른손으로 손인사를 하는 상태',
-  GAME: '게임을 하기 위해 대기 중인 상태',
-  SCISSORS: '게임의 가위를 낸 상태',
+  WARMUP: '체조(가위바위보) 대기상태',
   ROCK: '게임의 바위를 낸 상태',
+  SCISSORS: '게임의 가위를 낸 상태',
   PAPER: '게임의 보를 낸 상태',
+  GOOD_MORNING: '아침 인사를 하는 상태',
+  GOOD_NIGHT: '저녁 인사를 하는 상태',
+  ATE_ALL: '음식을 다 먹은 상태',
+  HUNGRY: '배고픈 상태',
+  UNKNOWN: '알 수 없는 상태 (오류)',
 }
 
 export default function RobotDiagram({

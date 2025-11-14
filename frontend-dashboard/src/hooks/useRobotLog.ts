@@ -62,11 +62,8 @@ export function useRobotLog(maxLogs: number = 20) {
     (entry: RobotLogInput) => {
       const { type, ts, rb_command } = entry
 
-      // 🛑 progress(joint_state)는 저장하지 않음
-      if (type === 'progress') return
-
       const newLog: RobotLogEntry = {
-        type: getMappedType(type), // 매핑된 type만 저장
+        type: getMappedType(type),
         ts,
         rb_command,
         sound: getSound(rb_command),

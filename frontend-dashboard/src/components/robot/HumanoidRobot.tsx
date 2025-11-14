@@ -103,13 +103,13 @@ export default function HumanoidRobot({
                 <STLModel path="torso_front.stl" position={[0, 0.4, 2]} scale={0.01} />
                 <STLModel path="torso_back.stl" position={[0, 0.4, 2]} scale={0.01} />
 
-                {/* 어깨 커버 - 핑크 */}
-                {/* <STLModel path="shoulder_left.stl" position={[-0.9, 0.6, 0]} scale={0.01} color="#ff00ff" /> */}
-                {/* <STLModel path="shoulder_right.stl" position={[0.9, 0.6, 0]} scale={0.01} color="#ff00ff" /> */}
+                {/* 어깨 커버 - 네온 그린 */}
+                <STLModel path="shoulder_left.stl" position={[0, 0.4, 2]} scale={0.01} color="#00f0ff" />
+                <STLModel path="shoulder_right.stl" position={[0, 0.4, 2 ]} scale={0.01} color="#00f0ff" />
               </Suspense>
 
               {/* 왼팔 시스템 */}
-              <group position={[-0.4, 0.4, 0]}>
+              <group position={[-0.4, 0.4, 0.3]}>
                 <Suspense fallback={null}>
                   {/* 서보모터-상체 연결 - 핑크 */}
                   {/* <STLModel path="servo_torso_left.stl" scale={0.01} color="#ff00ff" /> */}
@@ -123,18 +123,18 @@ export default function HumanoidRobot({
 
                 {/* RobotArm - 허수아비 포즈 */}
                 <group rotation={[0, 0, Math.PI / 2]} scale={[0.8, 0.8, 0.8]}>
-                  <RobotArm {...leftArm} color="#ff00ff" />
+                  <RobotArm {...leftArm} color="#00f0ff" />
                 </group>
               </group>
 
               {/* 오른팔 시스템 */}
-              <group position={[1, 0.4, 0]}>
+              <group position={[1, 0.5, 0.3]}>
                 <Suspense fallback={null}>
                   {/* 서보모터-상체 연결 - 핑크 */}
-                  {/* <STLModel path="servo_torso_right.stl" scale={0.01} color="#ff00ff" /> */}
+                  {/* <STLModel path="servo_torso_right.stl" scale={0.01} color="#ff00fe" /> */}
 
                   {/* 서보모터-팔 연결 - 핑크 */}
-                  {/* <STLModel path="servo_arm_right.stl" scale={0.01} color="#ff00ff" /> */}
+                  {/* <STLModel path="servo_arm_right.stl" scale={0.01} color="#ff00fe" /> */}
 
                   {/* 팔-로봇팔 연결 - 핑크 */}
                   {/* <STLModel path="arm_connector.stl" scale={0.01} color="#ff00ff" /> */}
@@ -142,7 +142,7 @@ export default function HumanoidRobot({
 
                 {/* RobotArm - 허수아비 포즈 */}
                 <group rotation={[0, 0, -Math.PI / 2]} scale={[-0.8, 0.8, 0.8]}>
-                  <RobotArm {...rightArm} color="#ff00ff" />
+                  <RobotArm {...rightArm} color="#00f0ff" />
                 </group>
               </group>
 

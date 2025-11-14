@@ -30,4 +30,6 @@ def get_text_from_command(command: str) -> str:
         "hungry": TTSInputMapping.HUNGRY.value,
         "init_pose": TTSInputMapping.INIT_POSE.value,
     }
-    return mapping.get(command, "")
+    temp = mapping.get(command, None)
+
+    return temp if temp is not None else command

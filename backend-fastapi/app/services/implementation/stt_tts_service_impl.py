@@ -19,7 +19,7 @@ class SttTtsServiceImpl(SttTtsService):
         result = await self.openai_util.stt(audio_data)
         return result
 
-    async def text_to_speech(self, text: str, voice: Optional[str] = None) -> bytes:
+    def text_to_speech(self, text: str) -> bytes:
         self.logger.info("Text-to-Speech requested")
-        audio_data = await self.openai_util.tts(text=text, voice=voice or "alloy")
+        audio_data = self.openai_util.tts(text=text)
         return audio_data

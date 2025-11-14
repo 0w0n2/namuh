@@ -50,7 +50,7 @@ public class GlobalExceptionHandler {
         String msg = ex.getMessage();
         if (msg != null && msg.contains("exceeds its maximum permitted size")) {
             log.error("Multipart size exceeded (IllegalState): {}", msg);
-            return BaseResponse.onFailure(BaseResponseStatus.PAYLOAD_TOO_LARGE);
+            return BaseResponse.onFailure(BaseResponseStatus.INVALID_PARAMETER);
         }
         throw ex; // 업로드 초과 케이스가 아니면 기존 흐름 유지
     }

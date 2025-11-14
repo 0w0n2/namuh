@@ -20,32 +20,60 @@ class ActionHungry(ActionBase):
 
     def run(self, cancel_event=None) -> str:
         try:
-            move_ms = int(self.config.get("hungry_move_ms", 900))
-            overlap_ms = int(self.config.get("hungry_overlap_ms", 120))
-            rub_ms = int(self.config.get("hungry_rub_ms", 320))
+            # 타이밍 파라미터 (기존 키 유지 + 추가)
+            raise_ms = int(self.config.get("hungry_raise_ms", self.config.get("hungry_move_ms", 900)))
+            overlap_ms = int(self.config.get("hungry_overlap_ms", 140))
+            rub_ms = int(self.config.get("hungry_rub_ms", 420))
             rub_repeat = int(self.config.get("hungry_rub_repeat", 2))
+            hold_between_rub_s = float(self.config.get("hungry_hold_between_s", 0.0))
+            return_hold_s = float(self.config.get("hungry_return_hold_s", 0.0))
 
-            # 왼팔 기준: 복부 근처 포즈
-            left_belly = [90, 120, 40, 90, 90, 60]
-            # 문지르기: S4만 살짝 변화를 주는 두 포즈
-            left_rub_a = [90, 120, 40, 80, 90, 60]
-            left_rub_b = [90, 120, 40, 95, 90, 60]
+            # 순서:
+            # 1) 팔 올리기 (배 가리키는 위치)
+            # 2) rub_a / rub_b 교대 반복
+            # 3) 잠시 유지 후 뉴트럴 복귀
+
+            # 왼팔 기준 제공된 각도
+            left_raise = [147, 36, 40, 52, 90, 16]
+            left_rub_a = [138, 0, 52, 54, 144, 17]
+            left_rub_b = [141, 4, 79, 21, 144, 76]
 
             def pick(p: List[int]) -> List[int]:
+                # 오른팔이면 S1,S5 미러링 적용
                 return p if self.robot_id_lower == "robot_left" else self.mirror_s1_s5(p)
 
-            if not self.write6_with_overlap(pick(left_belly), move_ms, overlap_ms, cancel_event):
+            # 1) 팔 올리기 (오버랩 스케줄로 부드럽게 시작)
+            if not self.write6_with_overlap(pick(left_raise), raise_ms, overlap_ms, cancel_event):
                 return "hungry_cancelled"
-            for _ in range(max(1, rub_repeat)):
-                if not self.write6_with_overlap(pick(left_rub_a), rub_ms, 100, cancel_event):
-                    return "hungry_cancelled"
-                if not self.write6_with_overlap(pick(left_rub_b), rub_ms, 100, cancel_event):
-                    return "hungry_cancelled"
 
-            neutral = self.neutral_pose()
-            self.write6_reliable(neutral, move_ms)
-            if not self.sleep_interruptible(move_ms / 1000.0, cancel_event):
+            # 2) 문지르기 반복 (rub_ms 사용, 각 프레임 오버랩 100ms 기본)
+            rub_overlap_ms = int(min(rub_ms - 20, 100)) if rub_ms > 40 else 0
+            for i in range(max(1, rub_repeat)):
+                if not self.write6_with_overlap(pick(left_rub_a), rub_ms, rub_overlap_ms, cancel_event):
+                    return "hungry_cancelled"
+                if hold_between_rub_s > 0:
+                    if not self.sleep_interruptible(hold_between_rub_s, cancel_event):
+                        return "hungry_cancelled"
+                if not self.write6_with_overlap(pick(left_rub_b), rub_ms, rub_overlap_ms, cancel_event):
+                    return "hungry_cancelled"
+                if hold_between_rub_s > 0 and i < rub_repeat - 1:
+                    if not self.sleep_interruptible(hold_between_rub_s, cancel_event):
+                        return "hungry_cancelled"
+
+            # 3) 다시 팔 올리기 포즈로 복귀 (지정 시퀀스: raise -> [rub_a, rub_b] -> raise -> neutral)
+            if not self.write6_with_overlap(pick(left_raise), raise_ms, overlap_ms, cancel_event):
                 return "hungry_cancelled"
+
+            # 4) 뉴트럴 복귀 (오버랩) 후 선택적 추가 유지
+            neutral = self.neutral_pose()
+            if not self.write6_with_overlap(neutral, raise_ms, overlap_ms, cancel_event):
+                return "hungry_cancelled"
+            # 오버랩 잔여 대기
+            if not self.sleep_interruptible(max(0.0, (raise_ms - overlap_ms) / 1000.0), cancel_event):
+                return "hungry_cancelled"
+            if return_hold_s > 0:
+                if not self.sleep_interruptible(return_hold_s, cancel_event):
+                    return "hungry_cancelled"
             return "hungry_completed"
         except Exception as e:
             return f"error:{e}"

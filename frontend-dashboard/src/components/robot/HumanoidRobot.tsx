@@ -12,6 +12,7 @@ interface HumanoidRobotProps {
   waistRotationX?: number
   neckRotationY?: number
   neckRotationX?: number
+  robotState?: string
 }
 
 export default function HumanoidRobot({
@@ -20,10 +21,23 @@ export default function HumanoidRobot({
   waistRotationY = 0,
   waistRotationX = 0,
   neckRotationY = 0,
-  neckRotationX = 0
+  neckRotationX = 0,
+  robotState = 'IDLE'
 }: HumanoidRobotProps = {}) {
   const headRef = useRef<Group>(null)
   const torsoRef = useRef<Group>(null)
+
+  // IDLE 상태일 때 오른팔 첫 번째와 다섯 번째 관절을 아래로 내리기
+  const adjustedRightArm = robotState === 'IDLE' ? {
+    ...rightArm,
+    joint0: rightArm.joint0 + 180,  // 베이스에 180도 추가 (아래쪽으로)
+    joint4: rightArm.joint4 + 180   // 손목에 180도 추가 (아래쪽으로)
+  } : rightArm
+
+  // 디버깅용 로그
+  console.log('Robot State:', robotState)
+  console.log('Original rightArm:', rightArm)
+  console.log('Adjusted rightArm:', adjustedRightArm)
 
   // 부드러운 호흡 애니메이션
   useFrame((state) => {
@@ -142,7 +156,7 @@ export default function HumanoidRobot({
 
                 {/* RobotArm - 허수아비 포즈 */}
                 <group rotation={[0, 0, -Math.PI / 2]} scale={[-0.8, 0.8, 0.8]}>
-                  <RobotArm {...rightArm} color="#00f0ff" />
+                  <RobotArm {...adjustedRightArm} color="#00f0ff" />
                 </group>
               </group>
 

@@ -1,4 +1,5 @@
 import asyncio
+import json
 import logging
 import ssl
 import base64
@@ -26,7 +27,7 @@ class MQTTClient:
         self.topic_key = settings.redis_topic_key
 
     async def start(self):
-        self._client_task = asyncio.create_task(self._run())        
+        self._client_task = asyncio.create_task(self._run())
 
     async def stop(self):
         self._running = False
@@ -71,11 +72,15 @@ class MQTTClient:
 
                             for topic in topics:
                                 await self.client.subscribe(topic)
-                                self.logger.info(f"subscribed to topic from Redis: {topic}")
+                                self.logger.info(
+                                    f"subscribed to topic from Redis: {topic}"
+                                )
 
                         except Exception as e:
-                            self.logger.error(f"Failed to auto-subscribe topics from Redis: {e}")
-                            
+                            self.logger.error(
+                                f"Failed to auto-subscribe topics from Redis: {e}"
+                            )
+
                     asyncio.create_task(_subscribe_on_connect())
 
                     async for message in client.messages:
@@ -90,18 +95,24 @@ class MQTTClient:
                         if topic == "buriburi/robot/all/command":
                             # TTS변환
                             tts_service = TTSInputServiceImpl()
-                            command = payload.replace('\n','').replace(' ','').split('"command":"')[1].split('"')[0]
+                            command = (
+                                payload.replace("\n", "")
+                                .replace(" ", "")
+                                .split('"command":"')[1]
+                                .split('"')[0]
+                            )
 
                             # init_pose이니면 tts
-                            if(command != 'init_pose'):
-                                tts_text= tts_service.get_tts_input(command)
+                            if command != "init_pose":
+                                tts_text = tts_service.get_tts_input(command)
                                 audio_bytes = self.openai_util.tts(tts_text)
-                                encoded_audio = base64.b64encode(audio_bytes).decode("utf-8")
+                                encoded_audio = base64.b64encode(audio_bytes).decode(
+                                    "utf-8"
+                                )
 
-                                # 메시지 발행
                                 await self.publish(
                                     topic="buriburi/robot/all/tts",
-                                    payload=encoded_audio
+                                    payload=encoded_audio,
                                 )
 
             except MqttError as e:
@@ -128,7 +139,7 @@ class MQTTClient:
 
         try:
             await self.client.publish(topic, payload)
-            # self.logger.info(f"메시지 발행: {topic} -> {payload}")';
+            self.logger.info(f"메시지 발행: {topic}")
         except MqttError as e:
             self.logger.error(f"메시지 발행 실패: {e}")
             raise
@@ -161,3 +172,14 @@ class MQTTClient:
 
     def is_connected(self) -> bool:
         return self._running and self.client is not None
+
+    def _send_audio(self, audio_data: bytes):
+        if not self.client or not self._running:
+            self.logger.error("MQTT 클라이언트가 연결되지 않았습니다.")
+            return
+
+        encoded_audio = base64.b64encode(audio_data).decode("utf-8")
+
+        asyncio.create_task(
+            self.publish(topic="buriburi/robot/all/tts", payload=encoded_audio)
+        )

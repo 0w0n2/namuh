@@ -53,8 +53,8 @@ def stt_tts_controller(
         summary="Text to Speech",
         description="텍스트를 음성(Base64)으로 변환합니다.",
     )
-    def text_to_speech_endpoint(req: TTSRequestDTO = Body(...)):
-        audio_bytes = stt_tts_service.text_to_speech(req.text)
+    async def text_to_speech_endpoint(req: TTSRequestDTO = Body(...)):
+        audio_bytes = await stt_tts_service.text_to_speech(req.text)
         audio_base64 = base64.b64encode(audio_bytes).decode("utf-8")
         return {"audio_base64": audio_base64, "mime_type": "audio/mpeg"}
 

@@ -30,7 +30,6 @@ const commandToState: Record<string, string> = {
   hungry: '배고프다 밥먹을 시간이야!',
 }
 
-// MQTT.type → 저장될 타입(프론트 UI용)
 const typeToMessage: Record<string, string> = {
   ack: '동작시작',
   progress: '동작중',
@@ -39,8 +38,12 @@ const typeToMessage: Record<string, string> = {
 }
 
 function getMappedType(type: string): string {
-  return typeToMessage[type] ?? type
+  if (typeToMessage[type]) {
+    return typeToMessage[type]
+  }
+  return '알수없음'
 }
+
 
 function getSound(command: string): string {
   return commandToState[command] ?? '모르는 명령이야...'

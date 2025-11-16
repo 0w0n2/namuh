@@ -103,13 +103,13 @@ export function useMqttRobot(): MqttRobotState {
           }))
         })
 
-        client.on('message', (_, payload) => {
+        client.on('message', (topic, payload) => {
           try {
             const data = JSON.parse(payload.toString())
-            console.log(data)
+            // console.log(data)
 
             // 로컬스토리지 저장
-            if (data.type !== 'joint_state') {
+            if(topic == MQTT_CONFIG.topics.event){
               appendLog({
                 type: data.type,
                 ts: data.ts,

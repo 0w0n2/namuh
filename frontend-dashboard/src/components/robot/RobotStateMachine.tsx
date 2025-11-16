@@ -149,7 +149,7 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
           try {
             // 백엔드 데이터 구조로 파싱
             const backendMessage = JSON.parse(frame.body) as BackendStatusMessage
-            console.log(backendMessage)
+            // console.log('robot_state: ', backendMessage)
 
             // 상태값 검증 및 변환
             const statusString = backendMessage.status.toUpperCase()

@@ -1,39 +1,33 @@
 import RobotStateMachine from '../robot/RobotStateMachine'
-import VoiceMonitor from '../voice/VoiceMonitor'
-import RobotArmController from '../robot/RobotArmController'
+// import VoiceMonitor from '../voice/VoiceMonitor'
+// import RobotArmController from '../robot/RobotArmController'
 import SystemStatus from '../monitoring/SystemStatus'
-import TodayStatistics from '../monitoring/TodayStatistics'
-import QuickActionButtons from '../ui/QuickActionButtons'
-import { useMqttRobot } from '../../hooks/useMqttRobot'
+// import TodayStatistics from '../monitoring/TodayStatistics'
+// import QuickActionButtons from '../ui/QuickActionButtons'
+// import { useMqttRobot } from '../../hooks/useMqttRobot'
 
 interface LeftPanelProps {
   // MQTT 연결로 로봇 상태를 받으므로 props 불필요
 }
 
 export default function LeftPanel({}: LeftPanelProps) {
-  const { leftArm, rightArm, connectionStatus } = useMqttRobot()
+  // const { leftArm, rightArm, connectionStatus } = useMqttRobot()
   return (
-    <div className="absolute top-16 left-0 bottom-0 w-96 bg-black/40 backdrop-blur-md border-r border-cyan-500/30 z-10 overflow-y-auto">
-      <div className="p-6">
+    <div className="col-span-1 w-full h-full min-h-0 z-0">
+      <div className="p-6 space-y-6">
         {/* System Status */}
-        <h2 className="text-lg font-semibold text-cyan-400 mb-4">System Status</h2>
-        <div className="mb-8">
-          <SystemStatus />
-        </div>
+        <SystemStatus />
 
         {/* Voice Monitor (STT/TTS) */}
-        <h2 className="text-lg font-semibold text-cyan-400 mb-4">Voice Monitor</h2>
+        {/* <h2 className="text-lg font-semibold text-cyan-400 mb-4">Voice Monitor</h2>
         <div className="mb-8">
           <VoiceMonitor />
-        </div>
+        </div> */}
 
         {/* Robot State Machine */}
-        <h2 className="text-lg font-semibold text-cyan-400 mb-4">Robot State Machine</h2>
-        <div className="mb-8">
-          <RobotStateMachine />
-        </div>
+        <RobotStateMachine />
 
-        {/* Robot Arm Status */}
+        {/* Robot Arm Status
         <h2 className="text-lg font-semibold text-cyan-400 mb-4">Robot Arm Status</h2>
         <div className="mb-8">
           <RobotArmController
@@ -41,17 +35,17 @@ export default function LeftPanel({}: LeftPanelProps) {
             rightArm={rightArm}
             connectionStatus={connectionStatus}
           />
-        </div>
+        </div> */}
 
         {/* Today's Statistics */}
-        <h2 className="text-lg font-semibold text-cyan-400 mb-4">Today's Statistics</h2>
+        {/* <h2 className="text-lg font-semibold text-cyan-400 mb-4">Today's Statistics</h2>
         <div className="mb-8">
           <TodayStatistics />
-        </div>
+        </div> */}
 
         {/* Quick Actions */}
-        <h2 className="text-lg font-semibold text-cyan-400 mb-4">Quick Actions</h2>
-        <QuickActionButtons />
+        {/* <h2 className="text-lg font-semibold text-cyan-400 mb-4">Quick Actions</h2>
+        <QuickActionButtons /> */}
       </div>
     </div>
   )

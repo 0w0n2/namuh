@@ -7,18 +7,20 @@ function WireframeMesh({
   geometry,
   position,
   rotation,
-  scale
+  scale,
+  color = "#00f0ff"
 }: {
   geometry: React.ReactNode
   position?: [number, number, number]
   rotation?: [number, number, number]
   scale?: [number, number, number] | number
+  color?: string
 }) {
   return (
     <mesh position={position} rotation={rotation} scale={scale}>
       {geometry}
       <meshBasicMaterial
-        color="#00f0ff"
+        color={color}
         wireframe={true}
         transparent={true}
         opacity={0.8}
@@ -35,6 +37,7 @@ interface RobotArmProps {
   joint4?: number  // wrist2 (0-180)
   joint5?: number  // wrist3 (0-180)
   gripper?: number // gripper (0-180) 0=closed(일자), 180=open(ㄷ자)
+  color?: string   // 와이어프레임 색상
 }
 
 export default function RobotArm({
@@ -44,7 +47,8 @@ export default function RobotArm({
   joint3 = 90,
   joint4 = 90,
   joint5 = 90,
-  gripper = 0
+  gripper = 0,
+  color = "#00f0ff"
 }: RobotArmProps = {}) {
   const baseRef = useRef<Group>(null)
   const shoulderRef = useRef<Group>(null)
@@ -110,8 +114,9 @@ export default function RobotArm({
       {/* Base (J1) */}
       <group ref={baseRef}>
         <WireframeMesh
-          geometry={<cylinderGeometry args={[0.8, 1, 0.6, 32]} />}
+          geometry={<cylinderGeometry args={[0.4, 0.5, 0.6, 32]} />}
           position={[0, 0.3, 0]}
+          color={color}
         />
 
         {/* Shoulder Link */}
@@ -119,12 +124,14 @@ export default function RobotArm({
           {/* Shoulder Joint (J2) */}
           <WireframeMesh
             geometry={<sphereGeometry args={[0.4, 32, 32]} />}
+            color={color}
           />
 
           {/* Upper Arm */}
           <WireframeMesh
             geometry={<cylinderGeometry args={[0.25, 0.3, 2, 16]} />}
             position={[0, 1, 0]}
+            color={color}
           />
 
           {/* Elbow */}
@@ -132,12 +139,14 @@ export default function RobotArm({
             {/* Elbow Joint (J3) */}
             <WireframeMesh
               geometry={<sphereGeometry args={[0.35, 32, 32]} />}
+              color={color}
             />
 
             {/* Forearm */}
             <WireframeMesh
               geometry={<cylinderGeometry args={[0.2, 0.25, 1.6, 16]} />}
               position={[0, 0.8, 0]}
+              color={color}
             />
 
             {/* Wrist 1 */}
@@ -145,24 +154,28 @@ export default function RobotArm({
               {/* Wrist Joint 1 (J4) */}
               <WireframeMesh
                 geometry={<cylinderGeometry args={[0.25, 0.25, 0.3, 16]} />}
+                color={color}
               />
 
               {/* Wrist Link */}
               <group ref={wrist2Ref} position={[0, 0.3, 0]}>
                 <WireframeMesh
                   geometry={<cylinderGeometry args={[0.2, 0.2, 0.4, 16]} />}
+                  color={color}
                 />
 
                 {/* Wrist 3 / End Effector */}
                 <group ref={wrist3Ref} position={[0, 0.4, 0]}>
                   <WireframeMesh
                     geometry={<cylinderGeometry args={[0.15, 0.15, 0.2, 16]} />}
+                    color={color}
                   />
 
                   {/* Tool Base */}
                   <WireframeMesh
                     geometry={<boxGeometry args={[0.3, 0.1, 0.3]} />}
                     position={[0, 0.15, 0]}
+                    color={color}
                   />
 
                   {/* Gripper Mechanism */}
@@ -173,25 +186,29 @@ export default function RobotArm({
                       <WireframeMesh
                         geometry={<boxGeometry args={[0.05, 0.12, 0.08]} />}
                         position={[0, 0.06, 0]}
+                        color={color}
                       />
-                      
+
                       {/* Joint 1 */}
                       <group ref={leftJoint1Ref} position={[0, 0.12, 0]}>
                         <WireframeMesh
                           geometry={<cylinderGeometry args={[0.02, 0.02, 0.1, 8]} />}
                           rotation={[Math.PI/2, 0, 0]}
+                          color={color}
                         />
-                        
+
                         {/* Extended segment */}
                         <WireframeMesh
                           geometry={<boxGeometry args={[0.04, 0.15, 0.06]} />}
                           position={[0, 0.075, 0]}
+                          color={color}
                         />
-                        
+
                         {/* Finger tip */}
                         <WireframeMesh
                           geometry={<boxGeometry args={[0.04, 0.08, 0.06]} />}
                           position={[0, 0.15, 0]}
+                          color={color}
                         />
                       </group>
                     </group>
@@ -202,25 +219,29 @@ export default function RobotArm({
                       <WireframeMesh
                         geometry={<boxGeometry args={[0.05, 0.12, 0.08]} />}
                         position={[0, 0.06, 0]}
+                        color={color}
                       />
-                      
+
                       {/* Joint 1 */}
                       <group ref={rightJoint1Ref} position={[0, 0.12, 0]}>
                         <WireframeMesh
                           geometry={<cylinderGeometry args={[0.02, 0.02, 0.1, 8]} />}
                           rotation={[Math.PI/2, 0, 0]}
+                          color={color}
                         />
-                        
+
                         {/* Extended segment */}
                         <WireframeMesh
                           geometry={<boxGeometry args={[0.04, 0.15, 0.06]} />}
                           position={[0, 0.075, 0]}
+                          color={color}
                         />
-                        
+
                         {/* Finger tip */}
                         <WireframeMesh
                           geometry={<boxGeometry args={[0.04, 0.08, 0.06]} />}
                           position={[0, 0.15, 0]}
+                          color={color}
                         />
                       </group>
                     </group>

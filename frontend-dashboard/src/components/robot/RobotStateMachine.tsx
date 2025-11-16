@@ -1,25 +1,16 @@
 import { useState, useEffect, useRef } from 'react'
 import SockJS from 'sockjs-client'
 import { Client } from '@stomp/stompjs'
-
-type RobotState = 'IDLE' | 'HEART' | 'HUG' | 'HI' | 'GAME' | 'SCISSORS' | 'ROCK' | 'PAPER'
+import RobotDiagram from './RobotDiagram'
+import { stateConfig, RobotState } from './stateConfig'
+import { useRobotState } from '../../context/RobotStateContext'
+import PortalTooltip from '../ui/PortalTooltip'
 
 interface StateHistory {
   timestamp: string
   from: RobotState
   to: RobotState
   reason?: string
-}
-
-const stateConfig: Record<RobotState, { color: string; label: string; emoji: string }> = {
-  IDLE: { color: 'gray', label: 'Idle', emoji: '😴' },
-  HEART: { color: 'pink', label: 'Heart', emoji: '💖' },
-  HUG: { color: 'purple', label: 'Hug', emoji: '🤗' },
-  HI: { color: 'green', label: 'Hi', emoji: '👋' },
-  GAME: { color: 'yellow', label: 'Game', emoji: '🎮' },
-  SCISSORS: { color: 'blue', label: 'Scissors', emoji: '✌️' },
-  ROCK: { color: 'orange', label: 'Rock', emoji: '✊' },
-  PAPER: { color: 'teal', label: 'Paper', emoji: '✋' },
 }
 
 const stateStyles: Record<string, { 
@@ -82,16 +73,55 @@ const stateStyles: Record<string, {
     text: 'text-teal-400',
     indicator: 'bg-teal-400'
   },
+  indigo: { 
+    background: 'bg-gradient-to-br from-indigo-500/20 to-indigo-500/5', 
+    border: 'border-indigo-500/50', 
+    text: 'text-indigo-400',
+    indicator: 'bg-indigo-400'
+  },
+  red: { 
+    background: 'bg-gradient-to-br from-red-500/20 to-red-500/5', 
+    border: 'border-red-500/50', 
+    text: 'text-red-400',
+    indicator: 'bg-red-400'
+  },
 }
 
-type StatusMessage = {
-  robotId: number
-  status: RobotState
-  ts: number
+// 백엔드에서 실제로 보내는 데이터 구조
+type BackendStatusMessage = {
+  id: number      // robotId
+  status: string  // 상태값 (string)
+}
+
+// 프론트엔드에서 사용할 데이터 구조 (현재는 사용하지 않지만 향후 확장용)
+// type StatusMessage = {
+//   robotId: number
+//   status: RobotState
+//   ts: number
+// }
+
+// 상태별 메시지 매핑
+const stateMessages: Record<RobotState, string> = {
+  IDLE: '대기중',
+  HEART: '사랑해',
+  HUG: '안아줘',
+  HI: '안녕',
+  WARMUP: '준비운동',
+  ROCK: '바위',
+  SCISSORS: '가위',
+  PAPER: '보',
+  GOOD_MORNING: '좋은 아침',
+  GOOD_NIGHT: '잘자',
+  ATE_ALL: '배불러',
+  HUNGRY: '배고파',
+  UNKNOWN: '모르겠어',
 }
 
 export default function RobotStateMachine({ robotId = 1 }: { robotId?: number }) {
-  const [currentState, setCurrentState] = useState<RobotState>('IDLE')
+  const { currentState, setCurrentState } = useRobotState()
+  const cardRef = useRef<HTMLDivElement | null>(null)
+  const [isHovering, setIsHovering] = useState(false)
+  const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null)
   const [stateHistory, setStateHistory] = useState<StateHistory[]>([
     { timestamp: '14:30:12', from: 'IDLE', to: 'HEART', reason: 'STT: "사랑해"' },
     { timestamp: '14:30:45', from: 'HEART', to: 'HI', reason: 'Gesture detected' },
@@ -116,23 +146,42 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
         
         // 로봇 상태 구독
         client.subscribe(`/sub/robot/${robotId}`, (frame) => {
-          const message = JSON.parse(frame.body) as StatusMessage
-          const previousState = currentState
-          const newState = message.status
-          const timestamp = new Date(message.ts).toLocaleTimeString()
-          
-          setCurrentState(newState)
-          
-          if (previousState !== newState) {
-            setStateHistory(prev => [
-              { 
-                timestamp, 
-                from: previousState, 
-                to: newState, 
-                reason: 'Robot status update' 
-              },
-              ...prev.slice(0, 4)
-            ])
+          try {
+            // 백엔드 데이터 구조로 파싱
+            const backendMessage = JSON.parse(frame.body) as BackendStatusMessage
+            console.log(backendMessage)
+
+            // 상태값 검증 및 변환
+            const statusString = backendMessage.status.toUpperCase()
+            const isValidStatus = Object.keys(stateConfig).includes(statusString)
+            const newState = isValidStatus ? (statusString as RobotState) : 'UNKNOWN'
+            
+            // 타임스탬프 생성 (클라이언트에서)
+            const timestamp = new Date().toLocaleTimeString()
+            const previousState = currentState
+            
+            // console.log('WebSocket message received:', {
+            //   robotId: backendMessage.id,
+            //   status: backendMessage.status,
+            //   parsedState: newState,
+            //   timestamp
+            // })
+            
+            setCurrentState(newState)
+            
+            if (previousState !== newState) {
+              setStateHistory(prev => [
+                { 
+                  timestamp, 
+                  from: previousState, 
+                  to: newState, 
+                  reason: 'Robot status update' 
+                },
+                ...prev.slice(0, 4)
+              ])
+            }
+          } catch (error) {
+            console.error('Error parsing WebSocket message:', error)
           }
         })
       },
@@ -158,10 +207,35 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
   const config = stateConfig[currentState]
   const styles = stateStyles[config.color]
 
+  // 호버 중 위치 갱신 (스크롤/리사이즈 대응)
+  useEffect(() => {
+    if (!isHovering) return
+    const updateRect = () => {
+      if (cardRef.current) setAnchorRect(cardRef.current.getBoundingClientRect())
+    }
+    updateRect()
+    window.addEventListener('scroll', updateRect, true)
+    window.addEventListener('resize', updateRect)
+    return () => {
+      window.removeEventListener('scroll', updateRect, true)
+      window.removeEventListener('resize', updateRect)
+    }
+  }, [isHovering])
+
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 bg-gray-700/40 rounded-2xl p-4">
+      <h2 className="text-lg font-semibold text-white mb-4">
+      Robot State Machine</h2>
       {/* 현재 상태 */}
-      <div className={`p-4 ${styles.background} border-2 ${styles.border} rounded-lg`}>
+      <div
+        ref={cardRef}
+        onMouseEnter={() => {
+          setIsHovering(true)
+          if (cardRef.current) setAnchorRect(cardRef.current.getBoundingClientRect())
+        }}
+        onMouseLeave={() => setIsHovering(false)}
+        className={`p-4 ${styles.background} border-2 ${styles.border} rounded-lg relative`}
+      >
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs text-gray-400 font-semibold">ROBOT #{robotId} STATE</span>
           <div className="flex items-center gap-2">
@@ -192,7 +266,54 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
             }}
           />
         </div>
+
+        {/* 상태 다이어그램 툴팁 */}
       </div>
+
+      {/* 상태 메시지 */}
+      <div className={`p-4 ${styles.background} border-2 ${styles.border} rounded-lg relative`}>
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-xs text-gray-400 font-semibold">ROBOT #{robotId} MESSAGE</span>
+          <div className="flex items-center gap-2">
+            <div className={`w-2 h-2 rounded-full ${
+              isConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'
+            }`} />
+            <span className="text-xs text-gray-400">
+              {isConnected ? 'Connected' : 'Disconnected'}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="text-4xl">{config.emoji}</div>
+          <div>
+            <div className={`text-2xl font-bold ${styles.text}`}>{stateMessages[currentState]}</div>
+            <div className="text-xs text-gray-500">{config.label}</div>
+          </div>
+        </div>
+
+        {/* 상태 바 */}
+        <div className="mt-3 h-1 bg-black/60 rounded-full overflow-hidden">
+          <div
+            className={`h-full bg-${config.color}-400`}
+            style={{
+              width: '100%',
+              animation: 'pulse 2s ease-in-out infinite'
+            }}
+          />
+        </div>
+      </div>
+
+      {/* 포털 툴팁 (LeftPanel 경계 밖으로 표시) */}
+      <PortalTooltip
+        anchorRect={anchorRect}
+        visible={isHovering}
+        placement="right"
+        offset={8}
+        className="w-72"
+      >
+        <RobotDiagram currentState={currentState} />
+      </PortalTooltip>
 
       {/* 상태 전환 히스토리 */}
       <div className="bg-black/40 border border-cyan-500/20 rounded p-3">
@@ -223,30 +344,6 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
               </div>
             )
           })}
-        </div>
-      </div>
-
-      {/* 상태 다이어그램 (간단한 버전) */}
-      <div className="bg-black/40 border border-cyan-500/20 rounded p-3">
-        <div className="text-xs text-gray-400 font-semibold mb-2">STATE DIAGRAM</div>
-        <div className="grid grid-cols-3 gap-2">
-          {Object.entries(stateConfig).map(([state, cfg]) => (
-            <div
-              key={state}
-              className={`p-2 rounded text-center transition-all ${
-                currentState === state
-                  ? `bg-${cfg.color}-500/30 border-2 border-${cfg.color}-500`
-                  : 'bg-black/40 border border-gray-700/30'
-              }`}
-            >
-              <div className="text-lg">{cfg.emoji}</div>
-              <div className={`text-xs font-bold ${
-                currentState === state ? `text-${cfg.color}-400` : 'text-gray-600'
-              }`}>
-                {state}
-              </div>
-            </div>
-          ))}
         </div>
       </div>
     </div>

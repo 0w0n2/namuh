@@ -15,15 +15,15 @@ class ActionInitPose(ActionBase):
         """
         try:
             # 로봇 좌/우에 따라 초기 자세를 분기
-            # - 왼팔: S1:180 S2:0 S3:90 S4:90 S5:90 S6:90
-            # - 오른팔: S1:0   S2:0 S3:90 S4:90 S5:90 S6:90
+            # - 왼팔: S1:160 S2:30 S3:60 S4:80 S5:90 S6:90
+            # - 오른팔: S1:20  S2:30 S3:60 S4:80 S5:90 S6:90
             # 이동 시간: 1000ms
             rid = (self.robot_id or "").strip()
             if rid == "robot_left":
-                target = [180, 0, 90, 90, 90, 90]
+                target = [160, 30, 60, 80, 90, 90]
             else:
                 # 기본은 오른팔 포즈로 취급 (robot_right 또는 미지정)
-                target = [0, 0, 90, 90, 90, 90]
+                target = [20, 30, 60, 80, 90, 90]
 
             time_ms = 1000
             # 쓰기 시 Arm I/O 락 사용 (가능 시)

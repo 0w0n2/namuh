@@ -126,14 +126,14 @@ class ActionBase:
     def neutral_pose(self) -> List[int]:
         """현재 로봇 기준 뉴트럴 포즈를 반환합니다.
 
-        - robot_left: [180, 0, 90, 90, 90, 90]
-        - robot_right (기본): [0, 0, 90, 90, 90, 90]
+        - robot_left: [160, 30, 60, 80, 90, 90]
+        - robot_right (기본): [20, 30, 60, 80, 90, 90]
         """
         rid = self.robot_id_lower
         if rid == "robot_left":
-            return [180, 0, 90, 90, 90, 90]
+            return [160, 30, 60, 80, 90, 90]
         # 기본은 오른팔 기준
-        return [0, 0, 90, 90, 90, 90]
+        return [20, 30, 60, 80, 90, 90]
 
     # ---- 단일 포즈 액션 템플릿 ----
     def run_pose(

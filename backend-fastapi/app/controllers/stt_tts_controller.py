@@ -23,6 +23,7 @@ def stt_tts_controller(
         summary="Speech to Text (JSON Base64)",
         description="Base64로 전달된 오디오를 텍스트로 변환합니다.",
         response_model=STTResponseDTO,
+        include_in_schema=False,
     )
     async def speech_to_text_endpoint(dto: STTRequestDTO = Body(...)):
         try:
@@ -46,6 +47,7 @@ def stt_tts_controller(
         summary="Speech to Text (file upload)",
         description="파일 업로드로 오디오를 전송하여 텍스트로 변환합니다.",
         response_model=STTResponseDTO,
+        include_in_schema=False,
     )
     async def speech_to_text_file_endpoint(file: UploadFile = File(...)):
         try:
@@ -61,6 +63,7 @@ def stt_tts_controller(
         "/text-to-speech",
         summary="Text to Speech",
         description="텍스트를 음성(Base64)으로 변환합니다.",
+        include_in_schema=False,
     )
     async def text_to_speech_endpoint(req: TTSRequestDTO = Body(...)):
         audio_bytes = await stt_tts_service.text_to_speech(req.text)

@@ -19,6 +19,7 @@ def s3_controller(
         summary="파일 업로드",
         description="파일을 S3에 업로드합니다.",
         response_model=S3UploadResponseDTO,
+        include_in_schema=False,
     )
     async def upload_file(
         file: UploadFile = File(..., description="업로드할 파일"),
@@ -31,6 +32,7 @@ def s3_controller(
         "",
         summary="파일 삭제",
         description="S3에서 파일을 삭제합니다.",
+        include_in_schema=False,
     )
     async def delete_file(file_key: str):
         result = s3_service.delete_file(file_key=file_key)

@@ -21,7 +21,11 @@ def mqtt_controller(
             data={"topic": request.topic, "payload": request.payload},
         )
 
-    @router.post("/subscribe", summary="토픽 구독")
+    @router.post(
+        "/subscribe",
+        summary="토픽 구독",
+        include_in_schema=False,
+    )
     async def subscribe_topic(request: MQTTSubscribeRequest):
         await mqtt_service.subscribe_topic(topic=request.topic)
         return BaseResponse.success_response(

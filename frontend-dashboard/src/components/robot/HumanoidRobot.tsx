@@ -127,14 +127,14 @@ const adjustedRightArm: JointAngles = {
               {/* 왼팔 */}
               <group position={[-0.4, 0.4, 0.3]}>
                 <group rotation={[0, 0, Math.PI / 2]} scale={[0.8, 0.8, 0.8]}>
-                  <RobotArm {...adjustedLeftArm} color="#00f0ff" />
+                  <RobotArm {...adjustedLeftArm} side="left" color="#00f0ff" />
                 </group>
               </group>
 
               {/* 오른팔 */}
               <group position={[1, 0.5, 0.3]}>
                 <group rotation={[0, 0, -Math.PI / 2]} scale={[-0.8, 0.8, -0.8]}>
-                  <RobotArm {...adjustedRightArm} color="#00f0ff" />
+                  <RobotArm {...adjustedRightArm} side="right" color="#00f0ff" />
                 </group>
               </group>
 

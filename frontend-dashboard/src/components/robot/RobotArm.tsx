@@ -84,7 +84,7 @@ export default function RobotArm({
     if (wrist1Ref.current) {
       wrist1Ref.current.rotation.x = degToRad(joint3 + 90)
       // 왼팔이면 90, 오른팔이면 -90
-      const yOffset = side === "left" ? 90 : -90
+      const yOffset = side === "left" ? -90 : 90
       wrist1Ref.current.rotation.y = degToRad(joint3 + yOffset)
       wrist1Ref.current.rotation.z = degToRad(joint3 + 90)
     }
@@ -92,7 +92,7 @@ export default function RobotArm({
       wrist2Ref.current.rotation.y = degToRad(joint4)
     }
     if (wrist3Ref.current) {
-      wrist3Ref.current.rotation.x = degToRad(joint5)
+      // wrist3Ref.current.rotation.x = degToRad(joint5)
     }
     // 그리퍼 동작 - 이미지에 맞게 (0도=세로, 180도=가로)
     const baseAngle = gripperToRad(gripper)

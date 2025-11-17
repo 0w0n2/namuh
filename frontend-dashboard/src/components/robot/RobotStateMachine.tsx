@@ -110,10 +110,7 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
   const clientRef = useRef<Client | null>(null)
 
   useEffect(() => {
-    const WS_URL =
-      process.env.NODE_ENV === 'production'
-        ? 'https://api.buriburi.monster/spring'
-        : 'https://api.buriburi.monster/spring'
+    const WS_URL = import.meta.env.VITE_WS_URL
 
     const socket = new SockJS(`${WS_URL}/ws-stomp`)
     const client = new Client({

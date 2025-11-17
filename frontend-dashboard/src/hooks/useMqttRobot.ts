@@ -32,7 +32,7 @@ const MQTT_CONFIG = {
     tx: 'buriburi/robot/joint',   // 로봇 -> 프론트엔드 (관절 각도)
     event: 'buriburi/robot/event' // 로봇 -> 백엔드 (로봇 시작/완료)
   }
-}
+} 
 
 const DEFAULT_ROBOT_STATUS: RobotStatus = {
   joint0: 90,

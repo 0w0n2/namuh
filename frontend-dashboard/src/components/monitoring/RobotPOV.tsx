@@ -25,7 +25,7 @@ export default function RobotPOV({
     loading,
     error,
     subscriber,
-    streamInfo,
+    // streamInfo,
     attachVideoElement
   } = useOpenViduSession({
     channelId,

@@ -155,7 +155,6 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
   const config = stateConfig[currentState]
   const styles = stateStyles[config.color]
 
-  // 호버 중 위치 갱신 (스크롤/리사이즈 대응)
   useEffect(() => {
     if (!isHovering) return
     const updateRect = () => {
@@ -213,8 +212,7 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
         </div>
       </div>
 
-      {/* 포털 툴팁 (LeftPanel 경계 밖으로 표시) */}
-      <PortalTooltip
+      {/* <PortalTooltip
         anchorRect={anchorRect}
         visible={isHovering}
         placement="right"

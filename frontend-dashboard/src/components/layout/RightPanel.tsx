@@ -1,39 +1,48 @@
 import EventTimeline from '../monitoring/EventTimeline'
-import AIInference from '../ai/AIInference'
+import RobotPOV from '../monitoring/RobotPOV'
+import Scene3D from '../3d/Scene3D'
 
-export default function RightPanel() {
-  const smileEvents = [
-    { time: '14:32:45', confidence: '96.5%', duration: '3.2s', status: 'saved' },
-    { time: '14:28:12', confidence: '94.8%', duration: '2.8s', status: 'saved' },
-    { time: '14:23:34', confidence: '89.2%', duration: '4.1s', status: 'processing' },
-    { time: '14:18:56', confidence: '97.3%', duration: '3.5s', status: 'saved' },
-    { time: '14:12:22', confidence: '91.7%', duration: '2.9s', status: 'saved' },
-  ]
+interface RightPanelProps {
+  onToggleSwap: () => void
+  isRobotInCenter: boolean
+}
 
-  const clips = [
-    { id: 1, time: '14:32', size: '4.2 MB' },
-    { id: 2, time: '14:28', size: '3.8 MB' },
-    { id: 3, time: '14:18', size: '4.5 MB' },
-  ]
-
+export default function RightPanel({ onToggleSwap, isRobotInCenter }: RightPanelProps) {
   return (
-    <div className="absolute top-16 right-0 bottom-0 w-80 bg-black/40 backdrop-blur-md border-l border-cyan-500/30 z-10 overflow-y-auto">
-      <div className="p-6">
+    <div className="col-span-1 w-full h-screen bg-black/40 backdrop-blur-md z-10 flex flex-col">
+      <div className="h-full py-4 pr-4 flex flex-col overflow-y-auto">
+        {/* Robot POV */}
+        <div className="mb-4">
+          <div
+            className="h-[30vh] cursor-pointer"
+            onDoubleClick={onToggleSwap}
+            title="더블클릭하여 중앙 화면과 교체"
+          >
+            {isRobotInCenter ? (
+              <RobotPOV />
+            ) : (
+              <div className="w-full h-full bg-black border border-cyan-500/30 rounded overflow-hidden">
+                <Scene3D />
+              </div>
+            )}
+          </div>
+        </div>
+
         {/* Event Timeline */}
-        <div className="mb-8">
+        <div className="flex-1 min-h-0">
           <EventTimeline />
         </div>
 
         {/* AI Inference Results */}
-        <h2 className="text-lg font-semibold text-cyan-400 mb-4">
+        {/* <h2 className="text-lg font-semibold text-cyan-400 mb-4">
           AI Inference
         </h2>
         <div className="mb-8">
           <AIInference />
-        </div>
+        </div> */}
 
         {/* Smile Detection Events */}
-        <h2 className="text-lg font-semibold text-cyan-400 mb-4">
+        {/* <h2 className="text-lg font-semibold text-cyan-400 mb-4">
           Smile Detection Events
         </h2>
 
@@ -61,10 +70,10 @@ export default function RightPanel() {
               </div>
             </div>
           ))}
-        </div>
+        </div> */}
 
         {/* Generated Clips */}
-        <h2 className="text-lg font-semibold text-purple-400 mb-4">
+        {/* <h2 className="text-lg font-semibold text-purple-400 mb-4">
           Generated Clips
         </h2>
 
@@ -93,7 +102,7 @@ export default function RightPanel() {
 
         <button className="w-full py-3 px-4 bg-gradient-to-r from-cyan-500/20 to-purple-500/20 hover:from-cyan-500/30 hover:to-purple-500/30 border border-cyan-500/50 rounded text-sm text-cyan-300 transition-all">
           View All Clips
-        </button>
+        </button> */}
       </div>
     </div>
   )

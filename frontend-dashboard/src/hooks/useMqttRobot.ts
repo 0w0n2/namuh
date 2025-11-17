@@ -1,5 +1,7 @@
+// useMqttRobot.ts
 import { useState, useEffect, useRef } from 'react'
 import mqtt, { MqttClient } from 'mqtt'
+import { useRobotLog } from '../hooks/useRobotLog'
 
 interface RobotStatus {
   joint0: number
@@ -26,10 +28,11 @@ const MQTT_CONFIG = {
   baseTopic: 'buriburi',
   clientId: 'frontend-web',
   topics: {
-    rx: 'buriburi/robot/rx', // 프론트엔드 -> 로봇 (사용안함)
-    tx: 'buriburi/robot/tx'  // 로봇 -> 프론트엔드 (구독용)
+    rx: 'buriburi/robot/rx',      // 프론트엔드 -> 로봇 (사용안함)
+    tx: 'buriburi/robot/joint',   // 로봇 -> 프론트엔드 (관절 각도)
+    event: 'buriburi/robot/event' // 로봇 -> 백엔드 (로봇 시작/완료)
   }
-}
+} 
 
 const DEFAULT_ROBOT_STATUS: RobotStatus = {
   joint0: 90,
@@ -51,14 +54,21 @@ export function useMqttRobot(): MqttRobotState {
 
   const clientRef = useRef<MqttClient | null>(null)
 
+  const initialized = useRef(false)
+
+  const { appendLog } = useRobotLog(20)
+
   useEffect(() => {
+    if (initialized.current) return
+    initialized.current = true
+
     const connect = () => {
       if (clientRef.current) return
 
       setState(prev => ({ ...prev, connectionStatus: 'connecting' }))
 
       const clientId = `${MQTT_CONFIG.clientId}-${Math.random().toString(16).slice(2)}`
-      
+
       try {
         const client = mqtt.connect(MQTT_CONFIG.brokerUrl, {
           clientId,
@@ -71,13 +81,22 @@ export function useMqttRobot(): MqttRobotState {
         client.on('connect', () => {
           console.log('MQTT Connected')
           setState(prev => ({ ...prev, connectionStatus: 'connected' }))
-          
-          // 로봇 상태 수신 토픽 구독
+
+          // 로봇 관절 각도 수신 토픽 구독
           client.subscribe(MQTT_CONFIG.topics.tx, (err) => {
             if (err) {
               console.error('Subscribe error:', err)
             } else {
               console.log('Subscribed to:', MQTT_CONFIG.topics.tx)
+            }
+          })
+
+          // 로봇 상태 이벤트 수신 토픽 구독
+          client.subscribe(MQTT_CONFIG.topics.event, (err) => {
+            if (err) {
+              console.error('Subscribe error:', err)
+            } else {
+              console.log('Subscribed to:', MQTT_CONFIG.topics.event)
             }
           })
 
@@ -89,15 +108,25 @@ export function useMqttRobot(): MqttRobotState {
           }))
         })
 
-        client.on('message', (_, payload) => {
+        client.on('message', (topic, payload) => {
           try {
             const data = JSON.parse(payload.toString())
-            
+            // console.log(data)
+
+            // 로컬스토리지 저장
+            if (topic === MQTT_CONFIG.topics.event) {
+              appendLog({
+                type: data.type,
+                ts: data.ts,
+                rb_command: data.command,
+              })
+            }
+
             // joint_state 메시지 처리
             if (data.type === 'joint_state' && Array.isArray(data.angles)) {
               const robotId = data.robot_id
               const angles = data.angles
-              
+
               if (robotId === 'robot_left' || robotId === 'robot_right') {
                 const robotStatus: RobotStatus = {
                   joint0: angles[0] ?? 90,
@@ -129,8 +158,8 @@ export function useMqttRobot(): MqttRobotState {
 
         client.on('close', () => {
           console.log('MQTT disconnected')
-          setState(prev => ({ 
-            ...prev, 
+          setState(prev => ({
+            ...prev,
             connectionStatus: 'disconnected',
             leftArm: { ...prev.leftArm, connected: false },
             rightArm: { ...prev.rightArm, connected: false }
@@ -158,7 +187,7 @@ export function useMqttRobot(): MqttRobotState {
         clientRef.current = null
       }
     }
-  }, [])
+  }, [appendLog])
 
   return state
 }

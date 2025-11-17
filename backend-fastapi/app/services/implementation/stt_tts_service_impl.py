@@ -26,6 +26,56 @@ class SttTtsServiceImpl(SttTtsService):
         self.logger.info(f"Received RSP response on {topic}: {payload}")
         self.handle_worker_response(payload)
 
+    async def _process_text(self, text: str) -> None:
+        if "체조" in text:
+            self.logger.info("Detected command to start exercise")
+            await self.exercise_handler.start_excercise_game(self.text_to_speech)
+            return
+
+        tts_response, command = match_stt_to_tts_response(text)
+
+        if tts_response:
+            self.logger.info(
+                f"Matched text to TTS response: {tts_response} for command: {command}"
+            )
+            await self.text_to_speech(tts_response)
+
+            if command:
+                await self._publish_command(command)
+        else:
+            self.logger.info("No matching TTS response found for input text")
+            await self.text_to_speech(text)
+
+    async def _publish_command(self, command: str) -> None:
+        try:
+            command_payload = json.dumps(
+                {
+                    "type": "command",
+                    "command": command,
+                    "who": "backend",
+                    "robot_id": "all",
+                }
+            )
+            await self.mqtt_client.publish(
+                payload=command_payload, topic="buriburi/robot/all/command"
+            )
+            self.logger.info(f"Published command {command} to MQTT")
+        except Exception as e:
+            self.logger.error(f"Failed to publish command {command} to MQTT: {e}")
+        finally:
+            await asyncio.sleep(1)
+            await self.mqtt_client.publish(
+                payload=json.dumps(
+                    {
+                        "type": "command",
+                        "command": "init_pose",
+                        "who": "backend",
+                        "robot_id": "all",
+                    }
+                ),
+                topic="buriburi/robot/all/command",
+            )
+
     async def text_to_text(self, text: str) -> str:
         self.logger.info("Text-to-Text requested")
 
@@ -99,16 +149,22 @@ class SttTtsServiceImpl(SttTtsService):
 
     async def text_to_speech(self, text: str) -> bytes:
         self.logger.info("Text-to-Speech requested")
-        audio_data = self.openai_util.tts(text=text)
+        try:
+            audio_data = await asyncio.to_thread(self.openai_util.tts, text)
 
-        payload = {
-            "audio_base64": base64.b64encode(audio_data).decode("utf-8"),
-            "mime_type": "audio/mpeg",
-        }
-        payload = json.dumps(payload)
+            payload = {
+                "audio_base64": base64.b64encode(audio_data).decode("utf-8"),
+                "mime_type": "audio/mpeg",
+            }
+            payload = json.dumps(payload)
 
-        await self.mqtt_client.publish(payload=payload, topic="buriburi/robot/all/tts")
-        return audio_data
+            await self.mqtt_client.publish(
+                payload=payload, topic="buriburi/robot/all/tts"
+            )
+            return audio_data
+        except Exception as e:
+            self.logger.error(f"Text-to-Speech failed: {e}")
+            raise
 
     def handle_worker_response(self, payload):
         self.exercise_handler.handle_worker_response(payload)

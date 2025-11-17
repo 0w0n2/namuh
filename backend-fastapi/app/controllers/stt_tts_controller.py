@@ -33,6 +33,15 @@ def stt_tts_controller(
             raise STTServiceException()
 
     @router.post(
+        "/text-to-text",
+        summary="Text to Text",
+        description="텍스트를 받아 동일한 텍스트를 반환합니다.",
+    )
+    async def text_to_text_endpoint(text: str = Body(...)):
+        text = await stt_tts_service.text_to_text(text)
+        return {"text": text}
+
+    @router.post(
         "/speech-to-text/file",
         summary="Speech to Text (file upload)",
         description="파일 업로드로 오디오를 전송하여 텍스트로 변환합니다.",

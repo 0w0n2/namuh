@@ -155,20 +155,6 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
   const config = stateConfig[currentState]
   const styles = stateStyles[config.color]
 
-  useEffect(() => {
-    if (!isHovering) return
-    const updateRect = () => {
-      if (cardRef.current) setAnchorRect(cardRef.current.getBoundingClientRect())
-    }
-    updateRect()
-    window.addEventListener('scroll', updateRect, true)
-    window.addEventListener('resize', updateRect)
-    return () => {
-      window.removeEventListener('scroll', updateRect, true)
-      window.removeEventListener('resize', updateRect)
-    }
-  }, [isHovering])
-
   return (
     <div className="h-full flex flex-col">
       <h2 className="text-md font-semibold text-white mb-2">ROBOT STATUS</h2>

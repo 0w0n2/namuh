@@ -13,5 +13,6 @@ public enum RobotStatus {
     GOOD_NIGHT,
     ATE_ALL,
     HUNGRY,
+    SET_JOINT,
     UNKNOWN // 오류 시
 }

@@ -1,15 +1,3 @@
-/*
-  ESP32 Servo Motor Control via MQTT
-
-  이 예제는 ESP32 보드를 사용하여 3개의 서보모터를 제어하고,
-  MQTT 프로토콜을 통해 백엔드로부터 명령을 받아 동작합니다.
-
-  필요한 라이브러리:
-  - PubSubClient (by Nick O'Leary)
-  - ArduinoJson (by Benoit Blanchon)
-  - ESP32Servo (by Kevin Harrington / John K. Bennett)
-    - Arduino IDE의 라이브러리 매니저나 PlatformIO에서 설치할 수 있습니다.
-*/
 #include <Arduino.h>
 #include "config.h" // WiFi, MQTT, 핀 설정
 
@@ -31,17 +19,33 @@ WiFiClient espClient;
 #endif
 PubSubClient mqttClient(espClient);
 
-// 서보모터 객체 생성 (기능에 맞는 이름 사용)
-Servo neckYawServo;       // 목 좌우 회전 (Pan)
-Servo neckPitchServo;     // 목 상하 끄덕임 (Tilt)
-Servo waistYawServo;      // 허리 좌우 회전 (Pan)`
+// 서보모터 객체
+Servo neckYawServo;     // 목 좌우 회전 (Pan)
+Servo neckPitchServo;   // 목 상하 끄덕임 (Tilt)
+Servo waistYawServo;    // 허리 좌우 회전 (Pan)`
 
 // ===== 상태 관리 (자동(idle)/명령) =====
 bool isIdle = true;
 unsigned long lastIdleMoveTime = 0;
 unsigned long lastCommandTime = 0;
-const long idle MoveInterval = 5000; // 5초마다 자동 동작
-const long commandTimeoutInterval = 10000; // 10초 명령 대기 타임아웃(마지막 명령 후 10초 지나면 idle로 복귀)
+
+unsigned long nextIdleMoveInterval = 5000;  // 랜덤 타이밍 값. 초기값=5초
+// 최소/최대 idle 간격
+const long idleMinInterval = 3000; // 최소 3초
+const long idleMaxInterval = 8000; // 최대 8초
+
+const long commandTimeoutInterval = 10000; // 10초 명령 대기 타임아웃
+
+// 비동기 액션 동작 관리를 위한 변수
+enum ActionType {
+  ACTION_NONE,
+  ACTION_HELLO,
+  ACTION_NOD,
+  ACTION_SHAKE
+};
+ActionType currentAction = ACTION_NONE; // 현재 수행 중인 액션 동작
+int actionStep = 0;  // 액션 단계
+unsigned long actionLastStepTime = 0; // 마지막 액션 *단계* 시간 (StepTime)
 
 // ===== 서보모터 제어 함수 =====
 // 초기 자세로 이동
@@ -52,7 +56,7 @@ void moveInitPose() {
   waistYawServo.write(90);
 }
 
-// idle 시 움직임 함수
+// idle 시 움직임 함수 (내부 delay(50)은 매우 짧으므로 유지)
 void performIdleMove() {
   long newYaw = random(75, 105);
   long newPitch = random(85, 95);
@@ -63,51 +67,165 @@ void performIdleMove() {
   delay(50);
   neckPitchServo.write(newPitch);
   delay(50);
-  waistYawServo.write(newYaw);
+
+  // 50% 확률로 허리도 살짝 움직임
+  if (random(10) < 5) {
+    long newWaistYaw = random(80, 100);
+    Serial.printf("Performing idle waist move: Waist Yaw=%ld\n", newWaistYaw);
+    waistYawServo.write(newWaistYaw);
+  }
 
   lastIdleMoveTime = millis();
-}
-  
-
-
-// 인사 동작
-void moveHello() {
-  Serial.println("Performing 'hello' motion...");
-  // 고개를 살짝 숙였다가 드는 동작
-  neckPitchServo.write(110);
-  delay(300);
-  neckPitchServo.write(90);
-  delay(300);
-  neckPitchServo.write(110);
-  delay(300);
-  neckPitchServo.write(90);
+  nextIdleMoveInterval = random(idleMinInterval, idleMaxInterval + 1);
+  Serial.printf("Next idle move in %ldms\n", nextIdleMoveInterval);
 }
 
-// 긍정(끄덕임) 동작
-void moveNod() {
-  Serial.println("Performing 'nod' motion...");
-  neckPitchServo.write(100);
-  delay(400);
-  neckPitchServo.write(80);
-  delay(400);
-  neckPitchServo.write(100);
-  delay(400);
-  neckPitchServo.write(90);
+// ===== 비동기(Non-blocking) 액션 함수들 =====
+void handleHelloAction() {
+  unsigned long now = millis();
+  const long stepInterval = 300; // 0.3초 간격
+
+  switch (actionStep) {
+    case 0: // Step 0: 시작 (고개 숙이기 1)
+      Serial.println("Non-blocking 'hello' - Step 1/4");
+      neckPitchServo.write(110);
+      actionStep = 1;
+      actionLastStepTime = now;
+      break;
+    case 1: // Step 1: 0.3초 대기 후 고개 들기
+      if (now - actionLastStepTime > stepInterval) {
+        Serial.println("Non-blocking 'hello' - Step 2/4");
+        neckPitchServo.write(90);
+        actionStep = 2;
+        actionLastStepTime = now;
+      }
+      break;
+    case 2: // Step 2: 0.3초 대기 후 고개 숙이기 2
+      if (now - actionLastStepTime > stepInterval) {
+        Serial.println("Non-blocking 'hello' - Step 3/4");
+        neckPitchServo.write(110);
+        actionStep = 3;
+        actionLastStepTime = now;
+      }
+      break;
+    case 3: // Step 3: 0.3초 대기 후 고개 들기 (원위치)
+      if (now - actionLastStepTime > stepInterval) {
+        Serial.println("Non-blocking 'hello' - Step 4/4 (Finish)");
+        neckPitchServo.write(90);
+        actionStep = 4;
+        actionLastStepTime = now;
+      }
+      break;
+    case 4: // Step 4: 완료
+      currentAction = ACTION_NONE; // 동작 완료
+      break;
+  }
 }
 
-// 부정(도리도리) 동작
-void moveShakeHead() {
-  Serial.println("Performing 'shake head' motion...");
-  neckYawServo.write(70);
-  delay(400);
-  neckYawServo.write(110);
-  delay(400);
-  neckYawServo.write(70);
-  delay(400);
-  neckYawServo.write(90);
+void handleNodAction() {
+  unsigned long now = millis();
+  const long stepInterval = 400; // 0.4초 간격
+
+  switch (actionStep) {
+    case 0: // Step 0: 시작 (숙이기 1)
+      Serial.println("Non-blocking 'nod' - Step 1/4");
+      neckPitchServo.write(100);
+      actionStep = 1;
+      actionLastStepTime = now;
+      break;
+    case 1: // Step 1: 0.4초 대기 후 (숙이기 2)
+      if (now - actionLastStepTime > stepInterval) {
+        Serial.println("Non-blocking 'nod' - Step 2/4");
+        neckPitchServo.write(80);
+        actionStep = 2;
+        actionLastStepTime = now;
+      }
+      break;
+    case 2: // Step 2: 0.4초 대기 후 (숙이기 1)
+      if (now - actionLastStepTime > stepInterval) {
+        Serial.println("Non-blocking 'nod' - Step 3/4");
+        neckPitchServo.write(100);
+        actionStep = 3;
+        actionLastStepTime = now;
+      }
+      break;
+    case 3: // Step 3: 0.4초 대기 후 (원위치)
+      if (now - actionLastStepTime > stepInterval) {
+        Serial.println("Non-blocking 'nod' - Step 4/4 (Finish)");
+        neckPitchServo.write(90);
+        actionStep = 4;
+        actionLastStepTime = now;
+      }
+      break;
+    case 4: // Step 4: 완료
+      currentAction = ACTION_NONE; // 동작 완료
+      break;
+  }
 }
 
+void handleShakeHeadAction() {
+  unsigned long now = millis();
+  const long stepInterval = 400; // 0.4초 간격
 
+  switch (actionStep) {
+    case 0: // Step 0: 시작 (좌)
+      Serial.println("Non-blocking 'shake' - Step 1/4");
+      neckYawServo.write(70);
+      actionStep = 1;
+      actionLastStepTime = now;
+      break;
+    case 1: // Step 1: 0.4초 대기 후 (우)
+      if (now - actionLastStepTime > stepInterval) {
+        Serial.println("Non-blocking 'shake' - Step 2/4");
+        neckYawServo.write(110);
+        actionStep = 2;
+        actionLastStepTime = now;
+      }
+      break;
+    case 2: // Step 2: 0.4초 대기 후 (좌)
+      if (now - actionLastStepTime > stepInterval) {
+        Serial.println("Non-blocking 'shake' - Step 3/4");
+        neckYawServo.write(70);
+        actionStep = 3;
+        actionLastStepTime = now;
+      }
+      break;
+    case 3: // Step 3: 0.4초 대기 후 (원위치)
+      if (now - actionLastStepTime > stepInterval) {
+        Serial.println("Non-blocking 'shake' - Step 4/4 (Finish)");
+        neckYawServo.write(90);
+        actionStep = 4;
+        actionLastStepTime = now;
+      }
+      break;
+    case 4: // Step 4: 완료
+      currentAction = ACTION_NONE; // 동작 완료
+      break;
+  }
+}
+
+void handleCommand() {
+  // (타임아웃 갱신: 액션이 진행중이면 타임아웃 시간을 계속 갱신)
+  lastCommandTime = millis(); 
+
+  switch (currentAction) {
+    case ACTION_HELLO:
+      handleHelloAction();
+      break;
+    case ACTION_NOD:
+      handleNodAction();
+      break;
+    case ACTION_SHAKE:
+      handleShakeHeadAction();
+      break;
+    case ACTION_NONE:
+    default:
+      // 할 일 없음
+      break;
+  }
+}
+
+// ===== WiFi 및 MQTT 함수 =====
 // WiFi에 연결하는 함수
 void connectWiFi() {
   if (WiFi.status() == WL_CONNECTED) {
@@ -165,11 +283,16 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   isIdle = false;
   lastCommandTime = millis();   // 마지막 명령 시간 갱신
 
-  moveIdle();
-  delay(300);
+  moveInitPose();
+  delay(300); // 90도로 돌아갈 시간을 주기 위한 유일한 delay
   // =======================================================
 
-  // "set_joint" 명령 처리: id 1=yaw, 2=pitch
+  // 액션 초기화
+  currentAction = ACTION_NONE;
+  actionStep = 0;
+  actionLastStepTime = millis(); // [수정됨] 변수 이름 통일
+
+  // ===== 명령 처리 =====
   if (strcmp(cmd, "set_joint") == 0) {
     int id = doc["id"];
     int angle = doc["angle"];
@@ -179,22 +302,22 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
       neckYawServo.write(angle);
     } else if (id == 2) {
       neckPitchServo.write(angle);
+    } else if (id == 3) {
+      waistYawServo.write(angle);
     }
-  } 
-  // FaceControl과 유사한 명령 처리
-  else if (strcmp(cmd, "init_pose") == 0) {
-    moveInitPose();
-  } else if (strcmp(cmd, "hello") == 0 || strcmp(cmd, "make_hello") == 0) {
-    moveHello();
-  } else if (strcmp(cmd, "good_morning") == 0) {
-    moveNod(); // 아침인사로 끄덕이기
-  } else if (strcmp(cmd, "good_night") == 0) {
-    neckPitchServo.write(120); // 잘자요 인사로 고개 숙이기
-  } else if (strcmp(cmd, "hungry") == 0) {
-    moveShakeHead(); // 배고플때 도리도리
   }
-  
-  lastCommandTime = millis();
+  else if (strcmp(cmd, "init_pose") == 0) {
+    // moveInitPose(); // 위에서 이미 호출됨
+  } 
+  else if (strcmp(cmd, "hello") == 0 || strcmp(cmd, "make_hello") == 0) {
+    currentAction = ACTION_HELLO;
+  } else if (strcmp(cmd, "good_morning") == 0) {
+    currentAction = ACTION_NOD;
+  } else if (strcmp(cmd, "good_night") == 0) {
+    neckPitchServo.write(120); // (단순 동작은 즉시 실행)
+  } else if (strcmp(cmd, "hungry") == 0) {
+    currentAction = ACTION_SHAKE;
+  }
 }
 
 // MQTT 브로커에 연결하고 토픽을 구독하는 함수
@@ -230,13 +353,15 @@ void ensureMqttConnected() {
   }
 }
 
+// ===== setup() 및 loop() =====
+
 void setup() {
   Serial.begin(115200);
   delay(100);
 
-  randomSeed(analogRead(36)); // 랜덤 시드 초기화(아날로그 핀의 노이즈를 시드로 사용(연결 X))
+  randomSeed(analogRead(36)); // 랜덤 시드 초기화
 
-  Serial.println("ESP32 Neck Servo Control via MQTT");
+  Serial.println("ESP32 Neck Servo Control via MQTT (Non-Blocking)");
 
   // 서보모터 초기화
   neckYawServo.attach(SERVO_PIN_NECK_YAW);
@@ -251,6 +376,9 @@ void setup() {
 
   // WiFi 및 MQTT 연결
   connectWiFi();
+
+  // 첫 IDLE 타이머 시작
+  lastIdleMoveTime = millis();
 }
 
 void loop() {
@@ -268,5 +396,28 @@ void loop() {
   } else {
     // 연결된 경우 메시지 루프 처리
     mqttClient.loop();
+  }
+
+  if (isIdle) { // IDLE 모드
+    if (millis() - lastIdleMoveTime > nextIdleMoveInterval) {
+      performIdleMove();
+    }
+  } else { // COMMAND 모드
+    
+    // 현재 진행 중인 액션(동작)이 있는지 확인
+    if (currentAction != ACTION_NONE) {
+      handleCommand();
+    }
+    
+    // 타임아웃 체크 (액션이 없을 때만 체크하도록)
+    if (millis() - lastCommandTime > commandTimeoutInterval) {
+      Serial.println("Command timeout. Returning to idle mode...");
+      moveInitPose();
+      isIdle = true;
+      currentAction = ACTION_NONE; // 타임아웃 시 액션 강제 중지
+      actionStep = 0;
+      lastIdleMoveTime = millis();
+      nextIdleMoveInterval = random(idleMinInterval, idleMaxInterval + 1);
+    }
   }
 }

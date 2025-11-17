@@ -37,7 +37,6 @@ class ActionGoodMorning(ActionBase):
             
             # 3차: 팔 내리기 연결 동작 (왼팔 기준)
             left_lower1 = [57, 143, 1, 1, 89, 54]
-            left_lower2 = [145, 163, 0, 1, 89, 54]
 
             def pick(left_pose: List[int], right_pose: List[int]) -> List[int]:
                 """왼팔/오른팔 전용 포즈 선택"""
@@ -52,8 +51,8 @@ class ActionGoodMorning(ActionBase):
             if not self.write6_with_overlap(pick(left_rotate, right_rotate), rotate_ms, 100, cancel_event):
                 return "good_morning_cancelled"
 
-            # 2차: 하늘로 뻗으며 펼치기 (3단계, 각 600ms)
-            stretch_ms = 600
+            # 2차: 하늘로 뻗으며 펼치기 (3단계, 각 1600ms)
+            stretch_ms = 1600   
             if not self.write6_with_overlap(pick(left_stretch1, right_stretch1), stretch_ms, 100, cancel_event):
                 return "good_morning_cancelled"
             if not self.write6_with_overlap(pick(left_stretch2, right_stretch2), stretch_ms, 100, cancel_event):
@@ -64,8 +63,6 @@ class ActionGoodMorning(ActionBase):
             # 3차: 팔 내리기 (왼팔 기준, 미러링 적용)
             lower_ms = 900
             if not self.write6_with_overlap(pick_symmetric(left_lower1), lower_ms, 100, cancel_event):
-                return "good_morning_cancelled"
-            if not self.write6_with_overlap(pick_symmetric(left_lower2), lower_ms, 100, cancel_event):
                 return "good_morning_cancelled"
 
             # 4차: 뉴트럴 복귀 (1800ms)

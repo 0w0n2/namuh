@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 @Getter
 @Setter
 @Component
-@ConfigurationProperties(prefix = "spring.scheduler.cron")
+@ConfigurationProperties(prefix = "robot.scheduler.cron")
 
 public class RobotSchedulerCronProperties {
     private String goodMorning;

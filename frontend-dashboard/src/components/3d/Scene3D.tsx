@@ -132,47 +132,49 @@ export default function Scene3D({ leftArm, rightArm }: Scene3DProps) {
   return (
     <div className="relative w-full h-full">
       <Canvas>
-        <PerspectiveCamera makeDefault position={[15.23, 12.69, 15.23]} fov={45} />
+        <group position={[0, -4, 0]}> 
+          <PerspectiveCamera makeDefault position={[15.23, 12.69, 15.23]} fov={45} />
 
-        {/* 조명 */}
-        <ambientLight intensity={0.2} />
-        <pointLight position={[10, 10, 10]} intensity={1} color="#00f0ff" />
-        <pointLight position={[-10, 5, -10]} intensity={0.5} color="#8b5cf6" />
+          {/* 조명 */}
+          <ambientLight intensity={0.2} />
+          <pointLight position={[10, 10, 10]} intensity={1} color="#00f0ff" />
+          <pointLight position={[-10, 5, -10]} intensity={0.5} color="#8b5cf6" />
 
-        {/* 3D 객체들 */}
-        <GridFloor />
-        <CentralObject leftArm={leftArm} rightArm={rightArm} />
+          {/* 3D 객체들 */}
+          <GridFloor />
+          <CentralObject leftArm={leftArm} rightArm={rightArm} />
 
-        {/* 컨트롤 */}
-        <OrbitControls
-          ref={controlsRef}
-          enableDamping
-          dampingFactor={0.05}
-          minDistance={10}
-          maxDistance={35}
-          maxPolarAngle={Math.PI / 2}
-          mouseButtons={{
-            LEFT: THREE.MOUSE.ROTATE,
-            MIDDLE: THREE.MOUSE.PAN,
-            RIGHT: THREE.MOUSE.PAN,
-          }}
-          onChange={handleMainControlsChange}
-        />
-
-        <CameraAnimator
-          desiredDir={desiredDir}
-          controlsRef={controlsRef}
-          onDone={() => setDesiredDir(null)}
-        />
-
-        {/* 포스트 프로세싱 (글로우 효과) */}
-        <EffectComposer>
-          <Bloom
-            intensity={0.5}
-            luminanceThreshold={0.2}
-            luminanceSmoothing={0.9}
+          {/* 컨트롤 */}
+          <OrbitControls
+            ref={controlsRef}
+            enableDamping
+            dampingFactor={0.05}
+            minDistance={10}
+            maxDistance={35}
+            maxPolarAngle={Math.PI / 2}
+            mouseButtons={{
+              LEFT: THREE.MOUSE.ROTATE,
+              MIDDLE: THREE.MOUSE.PAN,
+              RIGHT: THREE.MOUSE.PAN,
+            }}
+            onChange={handleMainControlsChange}
           />
-        </EffectComposer>
+
+          <CameraAnimator
+            desiredDir={desiredDir}
+            controlsRef={controlsRef}
+            onDone={() => setDesiredDir(null)}
+          />
+
+          {/* 포스트 프로세싱 (글로우 효과) */}
+          <EffectComposer>
+            <Bloom
+              intensity={0.5}
+              luminanceThreshold={0.2}
+              luminanceSmoothing={0.9}
+            />
+          </EffectComposer>
+        </group>
       </Canvas>
       {/* ViewBox 오버레이 (오른쪽 상단 고정) */}
       <div className="absolute top-2 right-2 w-28 h-28 pointer-events-auto">

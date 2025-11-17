@@ -24,8 +24,8 @@ export default function RightPanel({ onToggleSwap, isRobotInCenter }: RightPanel
   // ]
 
   return (
-    <div className="col-span-1 w-full h-full bg-black/40 backdrop-blur-md z-10">
-      <div className="p-6">
+    <div className="col-span-1 w-full h-screen bg-black/40 backdrop-blur-md z-10 flex flex-col">
+      <div className="h-full py-4 pr-4 flex flex-col overflow-y-auto">
         {/* Robot POV */}
         <div className="mb-6">
           <div
@@ -44,7 +44,7 @@ export default function RightPanel({ onToggleSwap, isRobotInCenter }: RightPanel
         </div>
 
         {/* Event Timeline */}
-        <div className="mb-8">
+        <div className="flex-1 min-h-0">
           <EventTimeline />
         </div>
 

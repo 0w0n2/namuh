@@ -18,7 +18,7 @@ interface RobotLogEntry {
 
 const LOG_KEY = 'LOG'
 
-// 🔥 상태별 색상 설정
+// 상태별 색상
 const eventTypeConfig: Record<EventType, {
   borderClass: string
   bgClass: string
@@ -51,6 +51,19 @@ const eventTypeConfig: Record<EventType, {
   },
 }
 
+function formatTimestamp(ts: string): string {
+  const date = new Date(ts)
+
+  const yyyy = date.getFullYear()
+  const mm = String(date.getMonth() + 1).padStart(2, '0')
+  const dd = String(date.getDate()).padStart(2, '0')
+  const hh = String(date.getHours()).padStart(2, '0')
+  const min = String(date.getMinutes()).padStart(2, '0')
+  const ss = String(date.getSeconds()).padStart(2, '0')
+
+  return `${yyyy}-${mm}-${dd} ${hh}:${min}:${ss}`
+}
+
 function mapLogToTimelineEvent(log: RobotLogEntry): TimelineEvent {
   const validTypes: EventType[] = ['동작시작', '동작중', '동작완료', '에러']
 
@@ -60,7 +73,7 @@ function mapLogToTimelineEvent(log: RobotLogEntry): TimelineEvent {
       : '에러'
 
   return {
-    timestamp: log.ts,
+    timestamp: formatTimestamp(log.ts),
     type: safeType,
     message: log.rb_command,
     details: log.sound,
@@ -80,7 +93,7 @@ export default function EventTimeline() {
 
         const mapped = logs
           .slice(-20)       // 최근 20개
-          .reverse()        // 최신이 위로
+          .reverse()        // 최신 위로
           .map(mapLogToTimelineEvent)
 
         setEvents(mapped)
@@ -97,12 +110,12 @@ export default function EventTimeline() {
   }, [])
 
   return (
-    <div className="bg-gray-700/40 rounded-2xl p-4">
+    <div className="bg-gray-700/40 rounded-2xl p-4 h-full flex flex-col">
       <div className="text-sm font-semibold text-white mb-3">
         EVENT TIMELINE
       </div>
 
-      <div className="space-y-2 max-h-[500px] overflow-y-auto">
+      <div className="space-y-2 flex-1 min-h-0 overflow-y-auto">
         {events.length === 0 ? (
           <div className="text-center text-gray-600 text-xs italic py-8">
             No events to display
@@ -118,7 +131,9 @@ export default function EventTimeline() {
               >
                 <div className="flex items-center gap-2 mb-1">
                   {/* 상태 태그 */}
-                  <span className={`text-xs px-1.5 py-0.5 rounded font-mono ${config.tagBgClass} ${config.textClass}`}>
+                  <span
+                    className={`text-xs px-1.5 py-0.5 rounded font-mono ${config.tagBgClass} ${config.textClass}`}
+                  >
                     {event.type}
                   </span>
 
@@ -136,7 +151,7 @@ export default function EventTimeline() {
                 {/* 상세 정보 (sound) */}
                 {event.details && (
                   <div className="text-xs text-gray-500 italic">
-                    {event.details}
+                    🔊 {event.details}
                   </div>
                 )}
               </div>

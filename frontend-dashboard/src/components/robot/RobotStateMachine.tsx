@@ -87,20 +87,11 @@ const stateStyles: Record<string, {
   },
 }
 
-// 백엔드에서 실제로 보내는 데이터 구조
 type BackendStatusMessage = {
   id: number      // robotId
   status: string  // 상태값 (string)
 }
 
-// 프론트엔드에서 사용할 데이터 구조 (현재는 사용하지 않지만 향후 확장용)
-// type StatusMessage = {
-//   robotId: number
-//   status: RobotState
-//   ts: number
-// }
-
-// 상태별 메시지 매핑
 const stateMessages: Record<RobotState, string> = {
   IDLE: '대기중',
   HEART: '사랑해',
@@ -130,7 +121,6 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
   const [isConnected, setIsConnected] = useState(false)
   const clientRef = useRef<Client | null>(null)
 
-  // WebSocket 연결 및 구독
   useEffect(() => {
     const WS_URL = process.env.NODE_ENV === 'production' 
       ? 'https://api.buriburi.monster/spring'
@@ -144,28 +134,15 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
         console.log('WebSocket connected')
         setIsConnected(true)
         
-        // 로봇 상태 구독
         client.subscribe(`/sub/robot/${robotId}`, (frame) => {
           try {
-            // 백엔드 데이터 구조로 파싱
             const backendMessage = JSON.parse(frame.body) as BackendStatusMessage
-            // console.log('robot_state: ', backendMessage)
-
-            // 상태값 검증 및 변환
             const statusString = backendMessage.status.toUpperCase()
             const isValidStatus = Object.keys(stateConfig).includes(statusString)
             const newState = isValidStatus ? (statusString as RobotState) : 'UNKNOWN'
             
-            // 타임스탬프 생성 (클라이언트에서)
             const timestamp = new Date().toLocaleTimeString()
             const previousState = currentState
-            
-            // console.log('WebSocket message received:', {
-            //   robotId: backendMessage.id,
-            //   status: backendMessage.status,
-            //   parsedState: newState,
-            //   timestamp
-            // })
             
             setCurrentState(newState)
             
@@ -202,12 +179,11 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
       client.deactivate()
       clientRef.current = null
     }
-  }, [robotId, currentState])
+  }, [robotId, currentState, setCurrentState])
 
   const config = stateConfig[currentState]
   const styles = stateStyles[config.color]
 
-  // 호버 중 위치 갱신 (스크롤/리사이즈 대응)
   useEffect(() => {
     if (!isHovering) return
     const updateRect = () => {
@@ -223,9 +199,11 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
   }, [isHovering])
 
   return (
-    <div className="space-y-3 bg-gray-700/40 rounded-2xl p-4">
-      <h2 className="text-lg font-semibold text-white mb-4">
-      Robot State Machine</h2>
+    <div className="h-full flex flex-col">
+      <h2 className="text-md font-semibold text-white mb-2">
+        ROBOT STATUS
+      </h2>
+
       {/* 현재 상태 */}
       <div
         ref={cardRef}
@@ -234,10 +212,10 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
           if (cardRef.current) setAnchorRect(cardRef.current.getBoundingClientRect())
         }}
         onMouseLeave={() => setIsHovering(false)}
-        className={`p-4 ${styles.background} border-2 ${styles.border} rounded-lg relative`}
+        className={`p-4 ${styles.background} border-2 ${styles.border} rounded-lg relative bg-gray-700/40 rounded-2xl p-4 mb-4`}
       >
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs text-gray-400 font-semibold">ROBOT #{robotId} STATE</span>
+          <span className="text-xs text-gray-400 font-semibold">ROBOT #{robotId} 상태</span>
           <div className="flex items-center gap-2">
             <div className={`w-2 h-2 rounded-full ${
               isConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'
@@ -256,7 +234,6 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
           </div>
         </div>
 
-        {/* 상태 바 */}
         <div className="mt-3 h-1 bg-black/60 rounded-full overflow-hidden">
           <div
             className={`h-full bg-${config.color}-400`}
@@ -266,14 +243,12 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
             }}
           />
         </div>
-
-        {/* 상태 다이어그램 툴팁 */}
       </div>
 
       {/* 상태 메시지 */}
-      <div className={`p-4 ${styles.background} border-2 ${styles.border} rounded-lg relative`}>
+      <div className={`p-4 ${styles.background} border-2 ${styles.border} rounded-lg relative bg-gray-700/40 rounded-2xl p-4`}>
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs text-gray-400 font-semibold">ROBOT #{robotId} MESSAGE</span>
+          <span className="text-xs text-gray-400 font-semibold">ROBOT #{robotId} 🔊</span>
           <div className="flex items-center gap-2">
             <div className={`w-2 h-2 rounded-full ${
               isConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'
@@ -292,7 +267,6 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
           </div>
         </div>
 
-        {/* 상태 바 */}
         <div className="mt-3 h-1 bg-black/60 rounded-full overflow-hidden">
           <div
             className={`h-full bg-${config.color}-400`}
@@ -304,8 +278,7 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
         </div>
       </div>
 
-      {/* 포털 툴팁 (LeftPanel 경계 밖으로 표시) */}
-      <PortalTooltip
+      {/* <PortalTooltip
         anchorRect={anchorRect}
         visible={isHovering}
         placement="right"
@@ -313,39 +286,7 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
         className="w-72"
       >
         <RobotDiagram currentState={currentState} />
-      </PortalTooltip>
-
-      {/* 상태 전환 히스토리 */}
-      <div className="bg-black/40 border border-cyan-500/20 rounded p-3">
-        <div className="text-xs text-gray-400 font-semibold mb-2">STATE TRANSITION HISTORY</div>
-        <div className="space-y-2 max-h-48 overflow-y-auto">
-          {stateHistory.map((history, index) => {
-            const fromConfig = stateConfig[history.from]
-            const toConfig = stateConfig[history.to]
-
-            return (
-              <div
-                key={index}
-                className="p-2 bg-black/40 border border-cyan-500/10 rounded text-xs hover:border-cyan-500/30 transition-all"
-              >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-gray-500 font-mono">{history.timestamp}</span>
-                  <div className="flex items-center gap-1">
-                    <span className={`text-${fromConfig.color}-400`}>{history.from}</span>
-                    <span className="text-gray-600">→</span>
-                    <span className={`text-${toConfig.color}-400 font-bold`}>{history.to}</span>
-                  </div>
-                </div>
-                {history.reason && (
-                  <div className="text-gray-600 text-xs italic">
-                    {history.reason}
-                  </div>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      </div>
+      </PortalTooltip> */}
     </div>
   )
 }

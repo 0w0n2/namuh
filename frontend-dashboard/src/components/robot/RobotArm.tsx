@@ -47,7 +47,7 @@ export default function RobotArm({
   joint2 = 90,
   joint3 = 90,
   joint4 = 90,
-  joint5 = 90,
+  // joint5 = 90,
   gripper = 0,
   color = "#00f0ff",
   side = "left",
@@ -83,8 +83,8 @@ export default function RobotArm({
     }
     if (wrist1Ref.current) {
       wrist1Ref.current.rotation.x = degToRad(joint3 + 90)
-      // 왼팔이면 90, 오른팔이면 -90
-      const yOffset = side === "left" ? -90 : 90
+      // 🔥 왼팔이면 -90, 오른팔이면 +90
+      const yOffset = side === "left" ? 90 : 90
       wrist1Ref.current.rotation.y = degToRad(joint3 + yOffset)
       wrist1Ref.current.rotation.z = degToRad(joint3 + 90)
     }

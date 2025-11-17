@@ -4,7 +4,11 @@ from datetime import datetime, timedelta, timezone
 
 Base = declarative_base()
 
-kst = timezone(timedelta(hours=9))
+KST = timezone(timedelta(hours=9))
+
+
+def get_kst_now():
+    return datetime.now(KST)
 
 
 class Media(Base):
@@ -16,10 +20,10 @@ class Media(Base):
     s3key_or_url = Column(String(255), nullable=False)
     seq_no = Column(Integer, nullable=True)
     type = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.now(kst), nullable=False)
+    created_at = Column(DateTime, default=get_kst_now, nullable=False)
     updated_at = Column(
         DateTime,
-        default=datetime.now(kst),
-        onupdate=datetime.now(kst),
+        default=get_kst_now,
+        onupdate=get_kst_now,
         nullable=False,
     )

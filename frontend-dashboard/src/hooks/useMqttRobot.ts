@@ -1,3 +1,4 @@
+// useMqttRobot.ts
 import { useState, useEffect, useRef } from 'react'
 import mqtt, { MqttClient } from 'mqtt'
 import { useRobotLog } from '../hooks/useRobotLog'
@@ -27,9 +28,9 @@ const MQTT_CONFIG = {
   baseTopic: 'buriburi',
   clientId: 'frontend-web',
   topics: {
-    rx: 'buriburi/robot/rx', // 프론트엔드 -> 로봇 (사용안함)
-    tx: 'buriburi/robot/joint',  // 로봇 -> 프론트엔드 (관절 각도)
-    event: 'buriburi/robot/event'  // 로봇 -> 백엔드 (로봇 시작/완료)
+    rx: 'buriburi/robot/rx',      // 프론트엔드 -> 로봇 (사용안함)
+    tx: 'buriburi/robot/joint',   // 로봇 -> 프론트엔드 (관절 각도)
+    event: 'buriburi/robot/event' // 로봇 -> 백엔드 (로봇 시작/완료)
   }
 }
 
@@ -53,17 +54,21 @@ export function useMqttRobot(): MqttRobotState {
 
   const clientRef = useRef<MqttClient | null>(null)
 
-  // 로컬스토리지 저장 로직 사용
+  const initialized = useRef(false)
+
   const { appendLog } = useRobotLog(20)
 
   useEffect(() => {
+    if (initialized.current) return
+    initialized.current = true
+
     const connect = () => {
       if (clientRef.current) return
 
       setState(prev => ({ ...prev, connectionStatus: 'connecting' }))
 
       const clientId = `${MQTT_CONFIG.clientId}-${Math.random().toString(16).slice(2)}`
-      
+
       try {
         const client = mqtt.connect(MQTT_CONFIG.brokerUrl, {
           clientId,
@@ -109,7 +114,7 @@ export function useMqttRobot(): MqttRobotState {
             // console.log(data)
 
             // 로컬스토리지 저장
-            if(topic == MQTT_CONFIG.topics.event){
+            if (topic === MQTT_CONFIG.topics.event) {
               appendLog({
                 type: data.type,
                 ts: data.ts,
@@ -121,7 +126,7 @@ export function useMqttRobot(): MqttRobotState {
             if (data.type === 'joint_state' && Array.isArray(data.angles)) {
               const robotId = data.robot_id
               const angles = data.angles
-              
+
               if (robotId === 'robot_left' || robotId === 'robot_right') {
                 const robotStatus: RobotStatus = {
                   joint0: angles[0] ?? 90,
@@ -153,8 +158,8 @@ export function useMqttRobot(): MqttRobotState {
 
         client.on('close', () => {
           console.log('MQTT disconnected')
-          setState(prev => ({ 
-            ...prev, 
+          setState(prev => ({
+            ...prev,
             connectionStatus: 'disconnected',
             leftArm: { ...prev.leftArm, connected: false },
             rightArm: { ...prev.rightArm, connected: false }
@@ -182,7 +187,7 @@ export function useMqttRobot(): MqttRobotState {
         clientRef.current = null
       }
     }
-  }, [])
+  }, [appendLog])
 
   return state
 }

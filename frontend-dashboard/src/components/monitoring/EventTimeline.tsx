@@ -111,7 +111,7 @@ export default function EventTimeline() {
 
   return (
     <div className="bg-gray-700/40 rounded-2xl p-4 h-full flex flex-col">
-      <div className="text-sm font-semibold text-white mb-3">
+      <div className="text-md font-semibold text-white mb-3">
         EVENT TIMELINE
       </div>
 
@@ -127,30 +127,30 @@ export default function EventTimeline() {
             return (
               <div
                 key={index}
-                className={`p-2 border-l-2 ${config.borderClass} ${config.bgClass} rounded transition-all`}
+                className={`p-3 border-l-3 ${config.borderClass} ${config.bgClass} rounded transition-all`}
               >
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex items-center gap-2 mb-3">
                   {/* 상태 태그 */}
                   <span
-                    className={`text-xs px-1.5 py-0.5 rounded font-mono ${config.tagBgClass} ${config.textClass}`}
+                    className={`text-sm px-1.5 py-0.5 rounded font-mono ${config.tagBgClass} ${config.textClass}`}
                   >
                     {event.type}
                   </span>
 
                   {/* 시간 */}
-                  <span className="text-xs text-gray-500 font-mono">
+                  <span className="text-sm text-gray-500 font-mono">
                     {event.timestamp}
                   </span>
                 </div>
 
                 {/* 명령어 */}
-                <div className="text-sm text-white font-medium mb-1">
+                <div className="text-md text-white font-medium mb-1">
                   {event.message}
                 </div>
 
                 {/* 상세 정보 (sound) */}
                 {event.details && (
-                  <div className="text-xs text-gray-500 italic">
+                  <div className="text-sm text-gray-500 italic">
                     🔊 {event.details}
                   </div>
                 )}

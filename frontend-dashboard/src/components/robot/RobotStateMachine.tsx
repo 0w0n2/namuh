@@ -215,12 +215,12 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
         className={`p-4 ${styles.background} border-2 ${styles.border} rounded-lg relative bg-gray-700/40 rounded-2xl p-4 mb-4`}
       >
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs text-gray-400 font-semibold">ROBOT #{robotId} 상태</span>
+          <span className="text-sm text-gray-400 font-semibold">ROBOT #{robotId} 상태</span>
           <div className="flex items-center gap-2">
             <div className={`w-2 h-2 rounded-full ${
               isConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'
             }`} />
-            <span className="text-xs text-gray-400">
+            <span className="text-sm text-gray-400">
               {isConnected ? 'Connected' : 'Disconnected'}
             </span>
           </div>
@@ -230,7 +230,7 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
           <div className="text-4xl">{config.emoji}</div>
           <div>
             <div className={`text-2xl font-bold ${styles.text}`}>{currentState}</div>
-            <div className="text-xs text-gray-500">{config.label}</div>
+            <div className="text-sm text-gray-500">{config.label}</div>
           </div>
         </div>
 
@@ -248,12 +248,12 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
       {/* 상태 메시지 */}
       <div className={`p-4 ${styles.background} border-2 ${styles.border} rounded-lg relative bg-gray-700/40 rounded-2xl p-4`}>
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs text-gray-400 font-semibold">ROBOT #{robotId} 🔊</span>
+          <span className="text-sm text-gray-400 font-semibold">ROBOT #{robotId} 🔊</span>
           <div className="flex items-center gap-2">
             <div className={`w-2 h-2 rounded-full ${
               isConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'
             }`} />
-            <span className="text-xs text-gray-400">
+            <span className="text-sm text-gray-400">
               {isConnected ? 'Connected' : 'Disconnected'}
             </span>
           </div>
@@ -263,7 +263,7 @@ export default function RobotStateMachine({ robotId = 1 }: { robotId?: number })
           <div className="text-4xl">{config.emoji}</div>
           <div>
             <div className={`text-2xl font-bold ${styles.text}`}>{stateMessages[currentState]}</div>
-            <div className="text-xs text-gray-500">{config.label}</div>
+            <div className="text-sm text-gray-500">{config.label}</div>
           </div>
         </div>
 

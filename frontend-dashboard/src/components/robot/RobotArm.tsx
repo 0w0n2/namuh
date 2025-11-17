@@ -38,6 +38,7 @@ interface RobotArmProps {
   joint5?: number  // wrist3 (0-180)
   gripper?: number // gripper (0-180) 0=closed(일자), 180=open(ㄷ자)
   color?: string   // 와이어프레임 색상
+  side?: 'left' | 'right'
 }
 
 export default function RobotArm({
@@ -48,7 +49,8 @@ export default function RobotArm({
   joint4 = 90,
   joint5 = 90,
   gripper = 0,
-  color = "#00f0ff"
+  color = "#00f0ff",
+  side = "left",
 }: RobotArmProps = {}) {
   const baseRef = useRef<Group>(null)
   const shoulderRef = useRef<Group>(null)
@@ -80,10 +82,14 @@ export default function RobotArm({
       elbowRef.current.rotation.z = degToRad(joint2)
     }
     if (wrist1Ref.current) {
-      wrist1Ref.current.rotation.x = degToRad(joint3)
+      wrist1Ref.current.rotation.x = degToRad(joint3 + 90)
+      // 왼팔이면 90, 오른팔이면 -90
+      const yOffset = side === "left" ? 90 : -90
+      wrist1Ref.current.rotation.y = degToRad(joint3 + yOffset)
+      wrist1Ref.current.rotation.z = degToRad(joint3 + 90)
     }
     if (wrist2Ref.current) {
-      wrist2Ref.current.rotation.z = degToRad(joint4)
+      wrist2Ref.current.rotation.y = degToRad(joint4)
     }
     if (wrist3Ref.current) {
       wrist3Ref.current.rotation.x = degToRad(joint5)

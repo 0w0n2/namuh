@@ -1,4 +1,4 @@
-export type RobotState = 'IDLE' | 'HEART' | 'HUG' | 'HI' | 'WARMUP' | 'ROCK' | 'SCISSORS' | 'PAPER' | 'GOOD_MORNING' | 'GOOD_NIGHT' | 'ATE_ALL' | 'HUNGRY' | 'UNKNOWN'
+export type RobotState = 'IDLE' | 'HEART' | 'HUG' | 'HI' | 'WARMUP' | 'ROCK' | 'SCISSORS' | 'PAPER' | 'GOOD_MORNING' | 'GOOD_NIGHT' | 'ATE_ALL' | 'HUNGRY' | 'SET_JOINT' | 'UNKNOWN'
 
 export const stateConfig: Record<RobotState, { color: string; label: string; emoji: string }> = {
   IDLE: { color: 'gray', label: '대기 상태', emoji: '😴' },
@@ -13,6 +13,7 @@ export const stateConfig: Record<RobotState, { color: string; label: string; emo
   GOOD_NIGHT: { color: 'indigo', label: '저녁 인사를 하는 상태', emoji: '🌙' },
   ATE_ALL: { color: 'green', label: '음식을 다 먹은 상태', emoji: '😋' },
   HUNGRY: { color: 'red', label: '배고픈 상태', emoji: '🍽️' },
+  SET_JOINT: { color: 'gray', label: '로봇 팔 동작 설정 상태', emoji: '⚙️' },
   UNKNOWN: { color: 'gray', label: 'Unknown', emoji: '❓' },
 }
 

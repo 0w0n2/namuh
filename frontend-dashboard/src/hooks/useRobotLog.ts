@@ -17,6 +17,7 @@ interface RobotLogInput {
 
 const commandToState: Record<string, string> = {
   init_pose: '',
+  set_joint: '로봇 팔 동작 세팅중',
   make_heart: '사랑해',
   make_hug: '안아줄게',
   make_hi: '안녕?',

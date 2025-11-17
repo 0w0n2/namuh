@@ -22,18 +22,20 @@ export default function HumanoidRobot({
   waistRotationX = 0,
   neckRotationY = 0,
   neckRotationX = 0,
-  robotState = 'IDLE'
 }: HumanoidRobotProps = {}) {
   const headRef = useRef<Group>(null)
   const torsoRef = useRef<Group>(null)
 
-  // IDLE 상태일 때 오른팔 첫 번째와 다섯 번째 관절을 아래로 내리기
-  const adjustedRightArm = robotState === 'IDLE' ? {
-    ...rightArm,
-    joint0: rightArm.joint0 + 180,  // 베이스에 180도 추가 (아래쪽으로)
-    joint4: rightArm.joint4 + 180   // 손목에 180도 추가 (아래쪽으로)
-  } : rightArm
+const adjustedLeftArm: JointAngles = {
+  ...leftArm,
+  joint3: -leftArm.joint3,
+  joint4: -leftArm.joint4,
+}
 
+const adjustedRightArm: JointAngles = {
+  ...rightArm,
+  joint3: -rightArm.joint3,
+}
   // 디버깅용 로그
   // console.log('Robot State:', robotState)
   // console.log('Original rightArm:', rightArm)
@@ -122,40 +124,16 @@ export default function HumanoidRobot({
                 <STLModel path="shoulder_right.stl" position={[0, 0.4, 2 ]} scale={0.01} color="#00f0ff" />
               </Suspense>
 
-              {/* 왼팔 시스템 */}
+              {/* 왼팔 */}
               <group position={[-0.4, 0.4, 0.3]}>
-                <Suspense fallback={null}>
-                  {/* 서보모터-상체 연결 - 핑크 */}
-                  {/* <STLModel path="servo_torso_left.stl" scale={0.01} color="#ff00ff" /> */}
-
-                  {/* 서보모터-팔 연결 - 핑크 */}
-                  {/* <STLModel path="servo_arm_left.stl" scale={0.01} color="#ff00ff" /> */}
-
-                  {/* 팔-로봇팔 연결 - 핑크 */}
-                  {/* <STLModel path="arm_connector.stl" scale={0.01} color="#ff00ff" /> */}
-                </Suspense>
-
-                {/* RobotArm - 허수아비 포즈 */}
                 <group rotation={[0, 0, Math.PI / 2]} scale={[0.8, 0.8, 0.8]}>
-                  <RobotArm {...leftArm} color="#00f0ff" />
+                  <RobotArm {...adjustedLeftArm} color="#00f0ff" />
                 </group>
               </group>
 
-              {/* 오른팔 시스템 */}
+              {/* 오른팔 */}
               <group position={[1, 0.5, 0.3]}>
-                <Suspense fallback={null}>
-                  {/* 서보모터-상체 연결 - 핑크 */}
-                  {/* <STLModel path="servo_torso_right.stl" scale={0.01} color="#ff00fe" /> */}
-
-                  {/* 서보모터-팔 연결 - 핑크 */}
-                  {/* <STLModel path="servo_arm_right.stl" scale={0.01} color="#ff00fe" /> */}
-
-                  {/* 팔-로봇팔 연결 - 핑크 */}
-                  {/* <STLModel path="arm_connector.stl" scale={0.01} color="#ff00ff" /> */}
-                </Suspense>
-
-                {/* RobotArm - 허수아비 포즈 */}
-                <group rotation={[0, 0, -Math.PI / 2]} scale={[-0.8, 0.8, 0.8]}>
+                <group rotation={[0, 0, -Math.PI / 2]} scale={[-0.8, 0.8, -0.8]}>
                   <RobotArm {...adjustedRightArm} color="#00f0ff" />
                 </group>
               </group>

@@ -5,6 +5,7 @@ from random import random
 from ..stt_tts_service import SttTtsService
 from ...utils.openai_util import OpenAIUtil
 from ...utils.rsp_util import ExerciseGameHandler
+from ...schemas.tts_enum import match_stt_to_tts_response
 from typing import Optional
 
 
@@ -25,6 +26,40 @@ class SttTtsServiceImpl(SttTtsService):
         self.logger.info(f"Received RSP response on {topic}: {payload}")
         self.handle_worker_response(payload)
 
+    async def text_to_text(self, text: str) -> str:
+        self.logger.info("Text-to-Text requested")
+
+        if "체조" in text:
+            self.logger.info("Detected command to start exercise")
+            await self.exercise_handler.start_excercise_game(self.text_to_speech)
+            return text
+        tts_response, command = match_stt_to_tts_response(text)
+
+        if tts_response:
+            self.logger.info(
+                f"Matched text to TTS response: {tts_response} for command: {command}"
+            )
+            await self.text_to_speech(tts_response)
+
+            if command:
+                command_payload = json.dumps(
+                    {
+                        "type": "command",
+                        "command": command,
+                        "who": "backend",
+                        "robot_id": "all",
+                    }
+                )
+                await self.mqtt_client.publish(
+                    payload=command_payload, topic="buriburi/robot/all/command"
+                )
+                self.logger.info(f"Published command {command} to MQTT")
+        else:
+            self.logger.info("No matching TTS response found for input text")
+            await self.text_to_speech(text)
+
+        return text
+
     async def speech_to_text(
         self, audio_data: bytes, filename: str = "audio.webm"
     ) -> str:
@@ -34,6 +69,31 @@ class SttTtsServiceImpl(SttTtsService):
         if "체조" in result:
             self.logger.info("Detected command to start exercise")
             await self.exercise_handler.start_excercise_game(self.text_to_speech)
+            return result
+
+        tts_response, command = match_stt_to_tts_response(result)
+        if tts_response:
+            self.logger.info(
+                f"Matched STT result to TTS response: {tts_response} for command: {command}"
+            )
+            await self.text_to_speech(tts_response)
+
+            if command:
+                command_payload = json.dumps(
+                    {
+                        "type": "command",
+                        "command": command,
+                        "who": "backend",
+                        "robot_id": "all",
+                    }
+                )
+                await self.mqtt_client.publish(
+                    payload=command_payload, topic="buriburi/robot/all/command"
+                )
+                self.logger.info(f"Published command {command} to MQTT")
+        else:
+            self.logger.info("No matching TTS response found for STT result")
+            await self.text_to_speech(result)
 
         return result
 

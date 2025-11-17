@@ -8,6 +8,10 @@ class SttTtsService(ABC):
         pass
 
     @abstractmethod
+    async def text_to_text(self, text: str) -> str:
+        pass
+
+    @abstractmethod
     async def text_to_speech(self, text: str) -> bytes:
         pass
 

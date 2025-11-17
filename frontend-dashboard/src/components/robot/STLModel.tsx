@@ -1,6 +1,6 @@
 import { useLoader } from '@react-three/fiber'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
-import { Mesh } from 'three'
+// import { Mesh } from 'three'
 
 interface STLModelProps {
   path: string

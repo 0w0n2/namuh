@@ -1,11 +1,11 @@
 import Scene3D from '../3d/Scene3D'
-import TopPanel from './TopPanel'
+// import TopPanel from './TopPanel'
 import LeftPanel from './LeftPanel'
 import RightPanel from './RightPanel'
 import { useState } from 'react'
 import { useMqttRobot } from '../../hooks/useMqttRobot'
-import { RobotStateProvider, useRobotState } from '../../context/RobotStateContext'
-import RobotDiagram from '../robot/RobotDiagram'
+import { RobotStateProvider } from '../../context/RobotStateContext'
+// import RobotDiagram from '../robot/RobotDiagram'
 import RobotPOV from '../monitoring/RobotPOV'
 
 export default function Dashboard() {
@@ -52,7 +52,7 @@ export default function Dashboard() {
   )
 }
 
-function DashboardDiagramProxy() {
-  const { currentState } = useRobotState()
-  return <RobotDiagram currentState={currentState} />
-}
+// function DashboardDiagramProxy() {
+//   const { currentState } = useRobotState()
+//   return <RobotDiagram currentState={currentState} />
+// }

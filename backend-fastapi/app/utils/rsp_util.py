@@ -58,6 +58,7 @@ class ExerciseGameHandler:
                 raise ConnectionError("MQTT client not connected")
             await self._send_prepare_status()
             await tts_callback("준비됐어? 하나 둘 셋!")
+            await asyncio.sleep(5)
 
             robot_choice = RspUtil.get_random_choice()
             self.logger.info(f"Robot choice: {robot_choice}")

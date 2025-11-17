@@ -1,13 +1,8 @@
 /*
   ESP32 Servo Motor Control via MQTT
 
-  이 예제는 ESP32 보드를 사용하여 2개의 서보모터를 제어하고,
+  이 예제는 ESP32 보드를 사용하여 3개의 서보모터를 제어하고,
   MQTT 프로토콜을 통해 백엔드로부터 명령을 받아 동작합니다.
-
-  참고 프로젝트:
-  - FaceControl: WiFi, MQTT 연결 및 메시지 처리 구조
-  - BotControl (MQTT_SPEC.md): MQTT 통신 규격
-  - ServoMotor: 서보 제어 기본 로직
 
   필요한 라이브러리:
   - PubSubClient (by Nick O'Leary)
@@ -37,16 +32,43 @@ WiFiClient espClient;
 PubSubClient mqttClient(espClient);
 
 // 서보모터 객체 생성 (기능에 맞는 이름 사용)
-Servo neckYawServo;   // 목 좌우 회전 (Pan)
-Servo neckPitchServo; // 목 상하 끄덕임 (Tilt)
+Servo neckYawServo;       // 목 좌우 회전 (Pan)
+Servo neckPitchServo;     // 목 상하 끄덕임 (Tilt)
+Servo waistYawServo;      // 허리 좌우 회전 (Pan)`
+
+// ===== 상태 관리 (자동(idle)/명령) =====
+bool isIdle = true;
+unsigned long lastIdleMoveTime = 0;
+unsigned long lastCommandTime = 0;
+const long idle MoveInterval = 5000; // 5초마다 자동 동작
+const long commandTimeoutInterval = 10000; // 10초 명령 대기 타임아웃(마지막 명령 후 10초 지나면 idle로 복귀)
 
 // ===== 서보모터 제어 함수 =====
 // 초기 자세로 이동
 void moveInitPose() {
-  Serial.println("Moving to initial pose...");
+  Serial.println("Moving to initial pose... (90 degree)");
   neckYawServo.write(90);
   neckPitchServo.write(90);
+  waistYawServo.write(90);
 }
+
+// idle 시 움직임 함수
+void performIdleMove() {
+  long newYaw = random(75, 105);
+  long newPitch = random(85, 95);
+
+  Serial.printf("Performing idle move: Yaw=%ld, Pitch=%ld\n", newYaw, newPitch);
+
+  neckYawServo.write(newYaw);
+  delay(50);
+  neckPitchServo.write(newPitch);
+  delay(50);
+  waistYawServo.write(newYaw);
+
+  lastIdleMoveTime = millis();
+}
+  
+
 
 // 인사 동작
 void moveHello() {
@@ -138,6 +160,15 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   
   const char* cmd = doc["command"] | "";
 
+  // ===== 명령 수신 시 idle 모드 중지 및 초기화 =====
+  Serial.println("Received command. Stopping idle mode...");
+  isIdle = false;
+  lastCommandTime = millis();   // 마지막 명령 시간 갱신
+
+  moveIdle();
+  delay(300);
+  // =======================================================
+
   // "set_joint" 명령 처리: id 1=yaw, 2=pitch
   if (strcmp(cmd, "set_joint") == 0) {
     int id = doc["id"];
@@ -156,14 +187,14 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   } else if (strcmp(cmd, "hello") == 0 || strcmp(cmd, "make_hello") == 0) {
     moveHello();
   } else if (strcmp(cmd, "good_morning") == 0) {
-    moveNod(); // 예시: 아침인사로 끄덕이기
+    moveNod(); // 아침인사로 끄덕이기
   } else if (strcmp(cmd, "good_night") == 0) {
-    neckPitchServo.write(120); // 예시: 잘자요 인사로 고개 숙이기
+    neckPitchServo.write(120); // 잘자요 인사로 고개 숙이기
   } else if (strcmp(cmd, "hungry") == 0) {
-    moveShakeHead(); // 예시: 배고플때 도리도리
+    moveShakeHead(); // 배고플때 도리도리
   }
-  // 여기에 다른 필요한 명령들을 추가할 수 있습니다.
-  // 예: else if (strcmp(cmd, "make_heart") == 0) { ... }
+  
+  lastCommandTime = millis();
 }
 
 // MQTT 브로커에 연결하고 토픽을 구독하는 함수
@@ -203,13 +234,17 @@ void setup() {
   Serial.begin(115200);
   delay(100);
 
+  randomSeed(analogRead(36)); // 랜덤 시드 초기화(아날로그 핀의 노이즈를 시드로 사용(연결 X))
+
   Serial.println("ESP32 Neck Servo Control via MQTT");
 
   // 서보모터 초기화
   neckYawServo.attach(SERVO_PIN_NECK_YAW);
   neckPitchServo.attach(SERVO_PIN_NECK_PITCH);
+  waistYawServo.attach(SERVO_PIN_WAIST_YAW);
   Serial.printf("Neck Yaw Servo attached to pin %d\n", SERVO_PIN_NECK_YAW);
   Serial.printf("Neck Pitch Servo attached to pin %d\n", SERVO_PIN_NECK_PITCH);
+  Serial.printf("Waist Yaw Servo attached to pin %d\n", SERVO_PIN_WAIST_YAW);
 
   // 초기 각도 설정 (90도)
   moveInitPose();

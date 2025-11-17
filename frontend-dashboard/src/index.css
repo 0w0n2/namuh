@@ -10,7 +10,7 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Tailwind의 base layer가 reset을 담당하므로 제거 */ 
+/* Tailwind의 base layer가 reset을 담당하므로 제거 */
 body {
   margin: 0;
   background-color: #0a0a0f;

@@ -19,6 +19,10 @@ WiFiClient espClient;
 #endif
 PubSubClient mqttClient(espClient);
 
+// 상태 발행을 위한 전역 변수
+unsigned long lastStatusPublishTime = 0; // 1. 타이머 변수
+const long statusPublishInterval = 250; // 2. 간격 변수 (이름이 잘못되었었음)
+
 // 서보모터 객체
 Servo neckYawServo;     // 목 좌우 회전 (Pan)
 Servo neckPitchServo;   // 목 상하 끄덕임 (Tilt)
@@ -290,7 +294,7 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   // 액션 초기화
   currentAction = ACTION_NONE;
   actionStep = 0;
-  actionLastStepTime = millis(); // [수정됨] 변수 이름 통일
+  actionLastStepTime = millis(); 
 
   // ===== 명령 처리 =====
   if (strcmp(cmd, "set_joint") == 0) {
@@ -396,8 +400,28 @@ void loop() {
   } else {
     // 연결된 경우 메시지 루프 처리
     mqttClient.loop();
-  }
 
+    // 주기적 상태 발행(수동 조작 위해)
+    unsigned long now = millis();
+    if (now - lastStatusPublishTime > statusPublishInterval) { 
+      lastStatusPublishTime = now;
+
+      StaticJsonDocument<200> doc;
+      doc["robot_id"] = "robot_backbone"; // HTML에서 사용할 ID
+      JsonArray angles = doc.createNestedArray("angles");
+      angles.add(neckYawServo.read());
+      angles.add(neckPitchServo.read());
+      angles.add(waistYawServo.read());
+
+      char buffer[128];
+      serializeJson(doc, buffer);
+
+      // 'buriburi/robot/joint' 토픽으로 상태 발행
+      mqttClient.publish(PUB_TOPIC_JOINT, buffer);
+    }
+  } 
+
+  // ===== 상태 머신 로직 =====
   if (isIdle) { // IDLE 모드
     if (millis() - lastIdleMoveTime > nextIdleMoveInterval) {
       performIdleMove();

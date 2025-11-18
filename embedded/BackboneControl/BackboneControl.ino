@@ -46,6 +46,11 @@ ActionType currentAction = ACTION_NONE;
 int actionStep = 0;
 unsigned long actionLastStepTime = 0;
 
+// set_joint 액션을 위한 전역 변수 정의
+int targetServoId = 0;
+int targetAngle = 90;
+int moveTimeMs = 0;
+
 // ===== 로직 파일 =====
 #include "servo_actions.h"
 #include "command_mapper.h"

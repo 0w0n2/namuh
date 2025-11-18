@@ -1,6 +1,6 @@
 #pragma once
 
-// ===== 공용으로 사용될 모든 전역 변수와 타입을 여기에 정의합니다 =====
+// ===== 공용으로 사용되는 전역 변수 및 타입 정의 =====
 
 // 비동기 액션(동작) 관리
 enum ActionType {
@@ -13,15 +13,20 @@ enum ActionType {
   ACTION_SCISSORS,
   ACTION_ROCK,
   ACTION_PAPER,
-  ACTION_ATE_ALL
+  ACTION_ATE_ALL,
+  ACTION_SET_JOINT,
+  ACTION_CALL_TORI
 };
 
-// extern 키워드: "이 변수들은 다른 파일(.ino)에 실제 정의되어 있으니, 여기서는 선언만 하고 가져다 쓰겠다"는 의미입니다.
 extern ActionType currentAction;
 extern int actionStep;
 extern unsigned long actionLastStepTime;
 
-// 서보모터 객체도 다른 파일에서 접근해야 하므로 extern으로 선언합니다.
+// set_joint 액션을 위한 전역 변수
+extern int targetServoId;
+extern int targetAngle;
+extern int moveTimeMs;
+
 #include <ESP32Servo.h>
 extern Servo neckYawServo;
 extern Servo neckPitchServo;

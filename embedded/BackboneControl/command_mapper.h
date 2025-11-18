@@ -30,13 +30,14 @@ struct CommandMapping {
   };
 };
 
-// 모든 명령어를 담은 매핑 테이블
+// 5. 모든 명령어를 담은 "매핑 테이블"을 만듭니다.
 static const CommandMapping commandMappings[] = {
   // --- 즉시 함수를 호출하는 명령어들 ---
   { "init_pose",    HANDLER_IMMEDIATE_FN, { .function = moveInitPose } },
 //   { "good_night",   HANDLER_IMMEDIATE_FN, { .function = []{ neckPitchServo.write(120); } } }, // 간단한 동작은 람다로 즉시 정의
 
   // --- 여러 단계의 동작(Action)을 실행하는 명령어들 ---
+  { "set_joint",    HANDLER_ACTION,     { .action = ACTION_SET_JOINT } }, // set_joint를 ACTION으로 변경
   { "good_night",   HANDLER_ACTION,     { .action = ACTION_HELLO } },
   { "hello",        HANDLER_ACTION,     { .action = ACTION_HELLO } },
   { "make_hello",   HANDLER_ACTION,     { .action = ACTION_HELLO } },
@@ -48,13 +49,20 @@ static const CommandMapping commandMappings[] = {
   { "rock",         HANDLER_ACTION,     { .action = ACTION_ROCK } },
   { "paper",        HANDLER_ACTION,     { .action = ACTION_PAPER } },
   { "ate_all",      HANDLER_ACTION,     { .action = ACTION_ATE_ALL } }
+  { "call_tori",   HANDLER_ACTION,      { .action = ACTION_CALL_TORI } }, 
 };
 
 // 명령어 문자열을 받아 테이블에서 맞는 동작을 찾아 실행하는 함수
-void executeCommand(const char* cmd) {
+void executeCommand(const char* cmd, const JsonDocument& doc) { // doc을 인자로 받도록 수정
   for (const auto& mapping : commandMappings) {
     if (strcmp(cmd, mapping.commandString) == 0) {
       if (mapping.handlerType == HANDLER_ACTION) {
+        // set_joint 액션일 경우, 파라미터를 전역 변수에 저장
+        if (mapping.action == ACTION_SET_JOINT) {
+          targetServoId = doc["id"];
+          targetAngle = doc["angle"];
+          moveTimeMs = doc["time_ms"] | 200; // 기본값 200ms
+        }
         currentAction = mapping.action; // 복잡한 동작은 currentAction에 등록
       } else if (mapping.handlerType == HANDLER_IMMEDIATE_FN) {
         mapping.function();             // 간단한 동작은 함수 즉시 호출

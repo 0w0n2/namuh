@@ -15,6 +15,8 @@ void handleScissorsAction();
 void handleRockAction();
 void handlePaperAction();
 void handleAteAllAction();
+void handleSetJointAction()
+void handleCallToriAction();
 
 // ===== 핵심 서보 유틸리티 함수 =====
 
@@ -92,13 +94,19 @@ void handleCommand() {
     case ACTION_ATE_ALL:
       handleAteAllAction();
       break;
+    case ACTION_CALL_TORI: 
+      handleCallToriAction();
+      break;
+    case ACTION_SET_JOINT:
+      handleSetJointAction();
+      break;
     case ACTION_NONE:
     default:
       break;
   }
 }
 
-// ===== 개별 동작 파일들 포함 =====
+// ===== 개별 동작 구현부 =====
 #include "actions/action_hello.h"
 #include "actions/action_nod.h"
 #include "actions/action_shake.h"
@@ -108,3 +116,5 @@ void handleCommand() {
 #include "actions/action_rock.h"
 #include "actions/action_paper.h"
 #include "actions/action_ate_all.h"
+#include "actions/action_set_joint.h"
+#include "actions/action_call_tori.h"

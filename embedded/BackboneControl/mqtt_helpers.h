@@ -127,19 +127,9 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   actionStep = 0;
   actionLastStepTime = millis(); 
 
-    // ===== 명령 처리 및 매핑 =====
-  if (strcmp(cmd, "set_joint") == 0) {
-    int id = doc["id"];
-    int angle = doc["angle"];
-    Serial.printf("Received set_joint: id=%d, angle=%d\n", id, angle);
-
-    if (id == 1)      neckYawServo.write(angle);
-    else if (id == 2) neckPitchServo.write(angle);
-    else if (id == 3) waistYawServo.write(angle);
-  } else {
-    // 'set_joint'를 제외한 모든 문자열 기반 명령어를 매핑 테이블로 처리
-    executeCommand(cmd);
-  }
+  // ===== 명령 처리 및 매핑 =====
+  // 모든 명령어 처리를 command_mapper.h의 executeCommand 함수에 위임
+  executeCommand(cmd, doc);
 }
 
 

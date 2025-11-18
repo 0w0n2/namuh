@@ -1,5 +1,6 @@
 #include <Arduino.h>
-#include "config.h" // WiFi, MQTT, 핀 설정
+#include "config.h" 
+#include "globals.h" // 모든 전역 변수 선언을 포함
 
 #include <WiFi.h>
 #if defined(MQTT_TLS) && MQTT_TLS
@@ -9,9 +10,10 @@
 #endif
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
-#include <ESP32Servo.h>
+// <ESP32Servo.h>는 globals.h에서 이미 포함됨
 
-// ===== 모든 전역 변수들 =====
+// ===== 모든 전역 변수들의 실제 정의 =====
+// (globals.h에서 extern으로 선언된 변수들의 실체를 여기서 만듭니다)
 
 // MQTT 클라이언트 객체
 #if defined(MQTT_TLS) && MQTT_TLS
@@ -26,9 +28,9 @@ unsigned long lastStatusPublishTime = 0;
 const long statusPublishInterval = 250; // 0.25초
 
 // 서보모터 객체
-Servo neckYawServo;     // 목 좌우 회전 (Pan)
-Servo neckPitchServo;   // 목 상하 끄덕임 (Tilt)
-Servo waistYawServo;    // 허리 좌우 회전 (Pan)`
+Servo neckYawServo;
+Servo neckPitchServo;
+Servo waistYawServo;
 
 // IDLE/COMMAND 상태 관리
 bool isIdle = true;
@@ -40,24 +42,13 @@ const long idleMaxInterval = 8000;
 const long commandTimeoutInterval = 10000;
 
 // 비동기 액션(동작) 관리
-enum ActionType {
-  ACTION_NONE,
-  ACTION_HELLO,
-  ACTION_NOD,
-  ACTION_SHAKE,
-  ACTION_MAKE_HEART,
-  ACTION_MAKE_HUG,
-  ACTION_SCISSORS,
-  ACTION_ROCK,
-  ACTION_PAPER,
-  ACTION_ATE_ALL
-};
 ActionType currentAction = ACTION_NONE;
 int actionStep = 0;
 unsigned long actionLastStepTime = 0;
 
 // ===== 로직 파일 =====
 #include "servo_actions.h"
+#include "command_mapper.h"
 #include "mqtt_helpers.h"
 
 // ===== setup() 및 loop() =====
@@ -81,23 +72,29 @@ void setup() {
 }
 
 void loop() {
-  // WiFi 연결 유지 (mqtt_helpers.h)
+  // WiFi 연결부터 확인하고, 끊겼으면 아무것도 하지 않음.
   if (WiFi.status() != WL_CONNECTED) {
-    connectWiFi();
+    // 10초마다 재연결 시도
+    static unsigned long lastWifiReconnectAttempt = 0;
+    if (millis() - lastWifiReconnectAttempt > 10000) {
+      lastWifiReconnectAttempt = millis();
+      connectWiFi(); // mqtt_helpers.h 에 있는 함수
+    }
+    return; // WiFi 연결될 때까지 아래 로직 실행 안 함
   }
 
-  // MQTT 연결 유지 및 상태 발행 (mqtt_helpers.h)
+  // MQTT 연결 확인
   if (!mqttClient.connected()) {
     // 5초마다 재연결 시도
-    static unsigned long lastReconnectAttempt = 0;
-    if (millis() - lastReconnectAttempt > 5000) {
-      lastReconnectAttempt = millis();
-      ensureMqttConnected();
+    static unsigned long lastMqttReconnectAttempt = 0;
+    if (millis() - lastMqttReconnectAttempt > 5000) {
+      lastMqttReconnectAttempt = millis();
+      ensureMqttConnected(); // 이제 이 함수는 WiFi가 연결된 상태에서만 호출됨
     }
   } else {
     // 연결된 경우 메시지 루프 처리 및 상태 발행
     mqttClient.loop();
-    publishStatus(); // 250ms마다 상태 발행
+    publishStatus();
   }
 
   // ===== 메인 상태 머신 로직 =====
@@ -107,7 +104,6 @@ void loop() {
       performIdleMove();
     }
   } else { // COMMAND 모드
-    
     // 현재 진행 중인 액션(동작)이 있는지 확인
     if (currentAction != ACTION_NONE) {
       handleCommand();

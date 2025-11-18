@@ -1,4 +1,5 @@
-#pragma once 
+#pragma once
+#include "globals.h" // 전역 변수 사용을 위해 포함
 
 // ===== Forward Declarations =====
 void moveInitPose();

@@ -15,13 +15,14 @@
 #define BASE_TOPIC          "buriburi"                  // 기본 토픽
 // 구독할 토픽 (로봇 명령 채널)
 #define SUB_TOPIC           BASE_TOPIC "/robot/all/command"
+#define SUB_TOPIC_BACKBONE  BASE_TOPIC "/robot/robot_backbone/command" // 백본 전용 명령 토픽
 #define PUB_TOPIC_JOINT     BASE_TOPIC "/robot/joint"   // 상태 발행(Publish) 토픽(수동 제어 시 사용)
 
 // ===== Servo Motors =====
 // 서보모터를 연결한 ESP32의 GPIO 핀 번호
 
 // --- 목 제어 ---
-#define SERVO_PIN_NECK_YAW   4      // 목 좌우 회전 (Pan)
+#define SERVO_PIN_NECK_YAW   16      // 목 좌우 회전 (Pan)
 #define SERVO_PIN_NECK_PITCH 17     // 목 상하 끄덕임 (Tilt)
 // --- 몸통 제어 ---
 #define SERVO_PIN_WAIST_YAW  18     // 허리 좌우 회전 (Pan)

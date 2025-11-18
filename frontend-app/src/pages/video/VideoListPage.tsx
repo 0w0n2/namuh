@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import FootNavbar from '../../components/footernavbar/FootNavbar'
 import VideoDetailModal from '../../components/video/VideoDetailModal'
 import BackButton from '../../components/Common/BackButton'
@@ -30,7 +29,6 @@ export default function VideoListPage() {
   const [videos, setVideos] = useState<SmileVideo[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
-  const navigate = useNavigate()
   const handleVideoDetailClick = (seqNo: number) => {
     setSelectedSeqNo(seqNo)
     setIsModalOpen(true)

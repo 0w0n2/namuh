@@ -101,6 +101,7 @@ const stateMessages: Record<RobotState, string> = {
   GOOD_NIGHT: '잘자',
   ATE_ALL: '배불러',
   HUNGRY: '배고파',
+  SET_JOINT: '동작 설정중',
   UNKNOWN: '모르겠어',
 }
 

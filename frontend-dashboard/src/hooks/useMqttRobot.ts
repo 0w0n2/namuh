@@ -115,17 +115,23 @@ export function useMqttRobot(): MqttRobotState {
 
             // 로컬스토리지 저장
             if (topic === MQTT_CONFIG.topics.event) {
-              appendLog({
-                type: data.type,
-                ts: data.ts,
-                rb_command: data.command,
-              })
+              if (data.robot_id === "robot_left") {
+                appendLog({
+                  type: data.type,
+                  ts: data.ts,
+                  rb_command: data.command,
+                })
+              }
             }
 
             // joint_state 메시지 처리
             if (data.type === 'joint_state' && Array.isArray(data.angles)) {
               const robotId = data.robot_id
               const angles = data.angles
+
+              if(data.robot_id == 'robot_left'){
+                // console.log(data)
+              }
 
               if (robotId === 'robot_left' || robotId === 'robot_right') {
                 const robotStatus: RobotStatus = {

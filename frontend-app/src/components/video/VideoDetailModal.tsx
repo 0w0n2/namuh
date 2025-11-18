@@ -75,7 +75,7 @@ export default function VideoDetailModal({ onClose, seqNo }: VideoDetailModalPro
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center" onClick={onClose}>
-      <div className="flex flex-col gap-4 bg-white rounded-2xl border border-gray-300 p-4 w-[90%] max-w-md" onClick={(e) => e.stopPropagation()}>
+      <div className="flex flex-col gap-4 bg-white rounded-2xl border border-gray-300 p-4 w-[90%] max-w-md theme-card select-none" onClick={(e) => e.stopPropagation()}>
         <h1 className="text-left text-md font-semibold">{formatDate(items[0]?.created_at) || ``}</h1>
 
         {isLoading && (

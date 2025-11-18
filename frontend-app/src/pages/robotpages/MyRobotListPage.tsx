@@ -1,11 +1,9 @@
-import { useNavigate } from 'react-router-dom'
 import MyRobotAddButton from '../../components/robot/MyRobotAddButton'
 import MyRobotButton from '../../components/HomePage/MyRobotButton'
 import FootNavbar from '../../components/footernavbar/FootNavbar'
 import BackButton from '../../components/Common/BackButton'
 
 export default function MyRobotListPage() {
-  const navigate = useNavigate()
   return (
     <div className="min-h-screen flex flex-col space-y-2">
       <header className="flex justify-between items-center pl-4 pr-6 py-4">

@@ -13,6 +13,7 @@ const stateDescriptions: Record<RobotState, string> = {
   GOOD_NIGHT: '저녁 인사를 하는 상태',
   ATE_ALL: '음식을 다 먹은 상태',
   HUNGRY: '배고픈 상태',
+  SET_JOINT: '로봇팔 세팅 중',
   UNKNOWN: '알 수 없는 상태 (오류)',
 }
 

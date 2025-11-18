@@ -25,7 +25,7 @@ class ActionInitPose(ActionBase):
                 # 기본은 오른팔 포즈로 취급 (robot_right 또는 미지정)
                 target = [20, 30, 60, 80, 90, 90]
 
-            time_ms = 1000
+            time_ms = 2000
             # 쓰기 시 Arm I/O 락 사용 (가능 시)
             if self._arm_lock is not None:
                 acquired = self._arm_lock.acquire(timeout=0.5)

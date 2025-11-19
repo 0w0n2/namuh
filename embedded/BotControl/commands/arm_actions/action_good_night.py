@@ -4,9 +4,10 @@ from .action_base import ActionBase
 
 
 class ActionGoodNight(ActionBase):
-    """"굿나잇" 제스처: 팔을 몸쪽으로 살짝 모으며 천천히 이완 후 뉴트럴로 복귀.
+    """"굿나잇" 제스처: 오른팔로 입에 손을 가져가 하품하는 동작.
 
-    - 부드러운 마무리를 위해 슬로우 무브와 짧은 유지 시간을 사용합니다.
+    - 오른팔만 사용하는 비대칭 동작 (왼팔은 뉴트럴 유지)
+    - 입에 손을 가져간 후 손목을 살짝 움직이며 하품 표현
     """
 
     def __init__(
@@ -15,38 +16,45 @@ class ActionGoodNight(ActionBase):
         robot_id: Optional[str] = None,
         arm_lock=None,
         config: Optional[Dict[str, Any]] = None,
+        send_callback=None,
     ):
-        super().__init__(arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config)
+        super().__init__(arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config, send_callback=send_callback)
 
     def run(self, cancel_event=None) -> str:
         try:
-            move_ms = int(self.config.get("gn_move_ms", 1300))
-            overlap_ms = int(self.config.get("gn_overlap_ms", 140))
-            hold_final_s = float(self.config.get("gn_hold_final_s", 0.25))
+            # 오른팔만 동작 (왼팔은 이 동작을 수행하지 않음)
+            if self.robot_id_lower == "robot_left":
+                # 왼팔은 뉴트럴 유지만 하고 종료
+                neutral = self.neutral_pose()
+                self.write6_reliable(neutral, 800)
+                if not self.sleep_interruptible(0.8, cancel_event):
+                    return "good_night_cancelled"
+                return "good_night_completed"
 
-            # 왼팔 기준: 몸쪽으로 당기는 포즈
-            left_curl1 = [90, 120, 50, 60, 90, 30]
-            left_curl2 = [90, 135, 35, 65, 90, 30]
+            # 오른팔 동작
+            # 1차: 입에 손 가져가기 (하품 느낌)
+            right_yawn = [135, 34, 0, 80, 119, 40]
+            
+            # 2차: 입에 가져간 팔 조금 움직이기
+            right_move1 = [134, 29, 3, 81, 133, 91]
+            right_move2 = [134, 29, 3, 81, 133, 120]
 
-            def pick(p: List[int]) -> List[int]:
-                return p if self.robot_id_lower == "robot_left" else self.mirror_s1_s5(p)
-
-            # 서서히 몸쪽으로 (오버랩)
-            if not self.write6_with_overlap(pick(left_curl1), move_ms, overlap_ms, cancel_event):
+            # 1차: 입에 손 가져가기 (1800ms)
+            if not self.write6_with_overlap(right_yawn, 1800, 100, cancel_event):
                 return "good_night_cancelled"
-            if not self.write6_with_overlap(pick(left_curl2), move_ms, overlap_ms, cancel_event):
-                return "good_night_cancelled"
 
-            # 잠깐 유지
-            if hold_final_s > 0:
-                if not self.sleep_interruptible(hold_final_s, cancel_event):
+            # 2차: 손목 움직이기 3회 반복 (천천히)
+            move_ms = 600
+            for _ in range(3):
+                if not self.write6_with_overlap(right_move1, move_ms, 80, cancel_event):
+                    return "good_night_cancelled"
+                if not self.write6_with_overlap(right_move2, move_ms, 80, cancel_event):
                     return "good_night_cancelled"
 
-            # 복귀
-            neutral = self.neutral_pose()
-            self.write6_reliable(neutral, move_ms)
-            if not self.sleep_interruptible(move_ms / 1000.0, cancel_event):
+            # 뉴트럴 복귀
+            if not self.return_to_neutral_and_notify(1200, cancel_event):
                 return "good_night_cancelled"
+            
             return "good_night_completed"
         except Exception as e:
             return f"error:{e}"

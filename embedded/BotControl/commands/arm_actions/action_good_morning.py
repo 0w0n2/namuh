@@ -4,10 +4,11 @@ from .action_base import ActionBase
 
 
 class ActionGoodMorning(ActionBase):
-    """"굿모닝" 제스처: 팔을 앞으로 올려 가볍게 스트레칭 후 손목을 살짝 흔듭니다.
+    """"굿모닝" 제스처: 기지개를 켜듯 팔을 하늘로 쭉 뻗으며 스트레칭합니다.
 
-    - 브로드캐스트 시 좌/우가 동시에 수행되면 양팔 스트레칭처럼 보입니다.
-    - 좌/우 팔 차이는 mirror_s1_s5로 처리합니다.
+    - 손을 위로 회전시켜 들어 올린 후, 하늘로 쭉 뻗으며 살짝 펼치는 동작
+    - 자연스럽게 팔을 내린 후 뉴트럴 포즈로 복귀
+    - 왼팔/오른팔 전용 각도로 비대칭 동작 구현
     """
 
     def __init__(
@@ -16,42 +17,59 @@ class ActionGoodMorning(ActionBase):
         robot_id: Optional[str] = None,
         arm_lock=None,
         config: Optional[Dict[str, Any]] = None,
+        send_callback=None,
     ):
-        super().__init__(arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config)
+        super().__init__(arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config, send_callback=send_callback)
 
     def run(self, cancel_event=None) -> str:
         try:
-            move_ms = int(self.config.get("gm_move_ms", 1000))
-            overlap_ms = int(self.config.get("gm_overlap_ms", 140))
-            wave_ms = int(self.config.get("gm_wave_ms", 380))
-            wave_overlap = int(self.config.get("gm_wave_overlap_ms", 100))
-            wave_repeat = int(self.config.get("gm_wave_repeat", 2))
+            # 1차: 손을 위로 들기 위한 회전
+            left_rotate = [50, 103, 0, 18, 76, 67]
+            right_rotate = [180, 180, 15, 0, 123, 90]
+            
+            # 2차: 하늘로 뻗으며 펼치기 (3단계)
+            left_stretch1 = [0, 66, 56, 19, 76, 66]
+            left_stretch2 = [0, 34, 73, 76, 0, 1]
+            left_stretch3 = [0, 18, 108, 94, 0, 55]
+            
+            right_stretch1 = [180, 65, 52, 60, 90, 0]
+            right_stretch2 = [179, 27, 48, 74, 179, 36]
+            right_stretch3 = [179, 29, 85, 83, 179, 57]
+            
+            # 3차: 팔 내리기 연결 동작 (왼팔 기준)
+            left_lower1 = [57, 143, 1, 1, 89, 54]
 
-            # 왼팔 기준: 팔을 앞으로 들어 올린 포즈
-            left_up = [90, 90, 60, 30, 90, 30]
-            # 손목 흔들기(wrist S6) 포즈들
-            left_wrist_a = [90, 90, 60, 30, 90, 100]
-            left_wrist_b = [90, 90, 60, 30, 90, 50]
+            def pick(left_pose: List[int], right_pose: List[int]) -> List[int]:
+                """왼팔/오른팔 전용 포즈 선택"""
+                return left_pose if self.robot_id_lower == "robot_left" else right_pose
+            
+            def pick_symmetric(left_pose: List[int]) -> List[int]:
+                """S1/S5 미러링 적용"""
+                return left_pose if self.robot_id_lower == "robot_left" else self.mirror_s1_s5(left_pose)
 
-            def pick(p: List[int]) -> List[int]:
-                return p if self.robot_id_lower == "robot_left" else self.mirror_s1_s5(p)
-
-            # 1) 팔 들어올리기 (오버랩으로 다음 동작과 연결)
-            if not self.write6_with_overlap(pick(left_up), move_ms, overlap_ms, cancel_event):
+            # 1차: 손 회전 (왼팔 1600ms, 오른팔 1800ms)
+            rotate_ms = 1600 if self.robot_id_lower == "robot_left" else 1800
+            if not self.write6_with_overlap(pick(left_rotate, right_rotate), rotate_ms, 100, cancel_event):
                 return "good_morning_cancelled"
 
-            # 2) 손목 흔들기 반복
-            for _ in range(max(1, wave_repeat)):
-                if not self.write6_with_overlap(pick(left_wrist_a), wave_ms, wave_overlap, cancel_event):
-                    return "good_morning_cancelled"
-                if not self.write6_with_overlap(pick(left_wrist_b), wave_ms, wave_overlap, cancel_event):
-                    return "good_morning_cancelled"
-
-            # 3) 뉴트럴 복귀
-            neutral = self.neutral_pose()
-            self.write6_reliable(neutral, move_ms)
-            if not self.sleep_interruptible(move_ms / 1000.0, cancel_event):
+            # 2차: 하늘로 뻗으며 펼치기 (3단계, 각 1200ms)
+            stretch_ms = 1200   
+            if not self.write6_with_overlap(pick(left_stretch1, right_stretch1), stretch_ms, 100, cancel_event):
                 return "good_morning_cancelled"
+            if not self.write6_with_overlap(pick(left_stretch2, right_stretch2), stretch_ms, 100, cancel_event):
+                return "good_morning_cancelled"
+            if not self.write6_with_overlap(pick(left_stretch3, right_stretch3), stretch_ms, 100, cancel_event):
+                return "good_morning_cancelled"
+
+            # 3차: 팔 내리기 (왼팔 기준, 미러링 적용)
+            # lower_ms = 900
+            # if not self.write6_with_overlap(pick_symmetric(left_lower1), lower_ms, 100, cancel_event):
+            #     return "good_morning_cancelled"
+
+            # 4차: 뉴트럴 복귀 (1800ms)
+            if not self.return_to_neutral_and_notify(1800, cancel_event):
+                return "good_morning_cancelled"
+            
             return "good_morning_completed"
         except Exception as e:
             return f"error:{e}"

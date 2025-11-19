@@ -5,7 +5,7 @@ import dotenv
 import os
 import ssl
 
-dotenv.load_dotenv()    
+dotenv.load_dotenv()
 
 MQTT_BROKER_HOST = os.environ.get("MQTT_BROKER_HOST")
 MQTT_BROKER_PORT = int(os.environ.get("MQTT_BROKER_PORT"))
@@ -16,15 +16,16 @@ MQTT_TOPIC = os.environ.get("MQTT_TOPIC")
 
 FILE_NAME = "binary_text.txt"
 
+
 def on_message(client, userdata, msg):
     try:
         print("Received message")
-        value = msg.payload.decode('utf-8')
+        value = msg.payload.decode("utf-8")
         value = json.loads(value)
 
         print(value)
-        
-        with open(FILE_NAME, 'w', encoding='utf-8') as f:
+
+        with open(FILE_NAME, "w", encoding="utf-8") as f:
             f.write(value.get("audio_base64", ""))
 
         if value.get("audio_base64") is not None:

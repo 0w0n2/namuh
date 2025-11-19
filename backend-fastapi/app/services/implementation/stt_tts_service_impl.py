@@ -116,7 +116,7 @@ class SttTtsServiceImpl(SttTtsService):
         self.logger.info("Speech-to-Text requested")
         result = await self.openai_util.stt(audio_data)
 
-        if "체조" in result:
+        if ("체조", "세수", "제조") in result:
             self.logger.info("Detected command to start exercise")
             await self.exercise_handler.start_excercise_game(self.text_to_speech)
             return result

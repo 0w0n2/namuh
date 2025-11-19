@@ -179,6 +179,7 @@ class RobotAppMQTT_SeparatedTopics:
                     arm_lock=self._arm_io_lock,
                     robot_id=self.robot_id,
                     config=self._config,
+                    send_callback=self._send,
                 )
                 if self.arm is not None
                 else None

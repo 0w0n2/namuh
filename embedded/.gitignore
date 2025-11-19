@@ -2,3 +2,6 @@
 /Dofbot
 /dofbot_ws
 *.pyc
+
+# IDE
+.vscode/

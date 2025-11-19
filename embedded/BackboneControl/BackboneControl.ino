@@ -102,7 +102,7 @@ void loop() {
     static unsigned long lastMqttReconnectAttempt = 0;
     if (millis() - lastMqttReconnectAttempt > 5000) {
       lastMqttReconnectAttempt = millis();
-      ensureMqttConnected(); // 이제 이 함수는 WiFi가 연결된 상태에서만 호출됨
+      ensureMqttConnected(); // WiFi가 연결된 상태에서만 호출됨
     }
   } else {
     // 연결된 경우 메시지 루프 처리 및 상태 발행

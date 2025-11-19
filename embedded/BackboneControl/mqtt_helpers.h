@@ -140,17 +140,14 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
     }
     return;
   }
-
-  // ============================================================
   // Case C: 일반 명령어
-  // ============================================================
   
-  // 어떤 액션을 시작하기 전에는, 진행중인 모든 애니메이션을 멈춥니다.
+  // 어떤 액션을 시작하기 전에는, 진행중인 모든 애니메이션을 멈춤
   for (int i=0; i<3; i++) {
     servoAnims[i].isMoving = false;
   }
   
-  // 현재 어떤 액션을 하고 있었는지 기록해둡니다.
+  // 현재 어떤 액션을 하고 있었는지 기록 (이전 액션 저장)
   ActionType previousAction = currentAction;
 
   Serial.println("Received normal command. Stopping idle mode...");
@@ -158,7 +155,7 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   isIdle = false;
   lastCommandTime = millis();   
 
-  // 실제 명령을 바로 실행하는 대신, '선-정렬' 동작을 실행하도록 설정합니다.
+  // 실제 명령을 바로 실행하는 대신, '선-정렬' 동작을 실행하도록 설정
   strncpy(pendingCommandPayload, msg, sizeof(pendingCommandPayload) - 1);
   pendingCommandPayload[sizeof(pendingCommandPayload) - 1] = '\0';
   hasPendingCommand = true;

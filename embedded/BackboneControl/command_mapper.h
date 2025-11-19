@@ -1,14 +1,12 @@
 #pragma once
 #include "globals.h" // 전역 변수와 ActionType enum을 가져옴
 
-// 'servo_actions.h'의 전체를 포함하는 대신, 필요한 함수만 "전방 선언"합니다.
-// 이렇게 하면 순환 참조 문제가 해결됩니다.
 void moveInitPose();
 
-// 2. 명령어의 처리 방식을 구분하기 위한 enum을 새로 만듭니다.
+// 명령어의 처리 방식을 구분하기 위한 enum
 enum CommandHandlerType {
   HANDLER_NONE,         // 아무것도 안함
-  HANDLER_ACTION,       // 여러 단계로 구성된 동작 (기존 방식)
+  HANDLER_ACTION,       // 여러 단계로 구성된 동작
   HANDLER_IMMEDIATE_FN  // 특정 함수를 즉시 호출
 };
 
@@ -30,14 +28,14 @@ struct CommandMapping {
   };
 };
 
-// 5. 모든 명령어를 담은 "매핑 테이블"을 만듭니다.
+// 명령어 매핑 테이블
 static const CommandMapping commandMappings[] = {
-  // --- 즉시 함수를 호출하는 명령어들 ---
+  // --- 함수를 즉시 호출하는 명령어들 (단순 동작의 경우 처리) ---
   { "init_pose",    HANDLER_IMMEDIATE_FN, { .function = moveInitPose } },
 //   { "good_night",   HANDLER_IMMEDIATE_FN, { .function = []{ neckPitchServo.write(120); } } }, // 간단한 동작은 람다로 즉시 정의
 
-  // --- 여러 단계의 동작(Action)을 실행하는 명령어들 ---
-  { "set_joint",    HANDLER_ACTION,     { .action = ACTION_SET_JOINT } }, // set_joint를 ACTION으로 변경
+  // --- 여러 단계의 동작을 실행하는 명령어들 ---
+  { "set_joint",    HANDLER_ACTION,     { .action = ACTION_SET_JOINT } }, 
   { "good_night",   HANDLER_ACTION,     { .action = ACTION_HELLO } },
   { "hello",        HANDLER_ACTION,     { .action = ACTION_HELLO } },
   { "make_hello",   HANDLER_ACTION,     { .action = ACTION_HELLO } },
@@ -53,16 +51,15 @@ static const CommandMapping commandMappings[] = {
 };
 
 // 명령어 문자열을 받아 테이블에서 맞는 동작을 찾아 실행하는 함수
-void executeCommand(const char* cmd, const JsonDocument& doc) { // doc을 인자로 받도록 수정
+void executeCommand(const char* cmd, const JsonDocument& doc) { 
   for (const auto& mapping : commandMappings) {
     if (strcmp(cmd, mapping.commandString) == 0) {
       if (mapping.handlerType == HANDLER_ACTION) {
-        // set_joint 액션은 mqtt_helpers.h에서 미리 처리하므로 여기서는 할당만 합니다.
         currentAction = mapping.action;
       } else if (mapping.handlerType == HANDLER_IMMEDIATE_FN) {
-        mapping.function();             // 간단한 동작은 함수 즉시 호출
+        mapping.function();        
       }
-      return; // 명령어 처리 완료
+      return; 
     }
   }
   Serial.printf("Unknown command: %s\n", cmd);

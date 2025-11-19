@@ -67,12 +67,6 @@ void updateServoAnimations() {
   }
 }
 
-// ===== 서보 상태 관리 (read() 대신 사용) =====
-// float를 사용하여 미세한 움직임을 누적시킵니다.
-// (이제 ServoAnimation 구조체로 대체됨)
-// float currentNeckYaw = 90.0;
-// float currentNeckPitch = 90.0;
-
 // ===== 핵심 서보 유틸리티 함수 =====
 
 // setup()에서 호출할 서보 초기화 함수

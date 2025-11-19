@@ -2,19 +2,18 @@
 // #include "globals.h
 
 void performIdleMove() {
-  if (isMoving()) return; // 애니메이션이 진행 중이면 IDLE 동작을 실행하지 않습니다.
+  if (isMoving()) return; // 애니메이션이 진행 중이면 IDLE 동작을 실행하지 않음
 
-  // 1. 타이머를 확인합니다.
   unsigned long now = millis();
   if (now - lastIdleMoveTime < nextIdleMoveInterval) {
     return;
   }
   
   lastIdleMoveTime = now;
-  // 동작 사이의 간격을 더 길고 불규칙하게 설정하여 자연스러움을 더합니다.
+  // 동작 사이의 간격 설정
   nextIdleMoveInterval = random(5000, 12000); 
   
-  // 2. 다양한 IDLE 동작 중 하나를 무작위로 선택합니다.
+  // 다양한 IDLE 동작 중 하나를 무작위로 선택
   int moveType = random(0, 5);
   
   float targetYaw, targetPitch, targetWaistYaw;

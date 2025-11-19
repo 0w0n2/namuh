@@ -22,7 +22,7 @@
 // 서보모터를 연결한 ESP32의 GPIO 핀 번호
 
 // --- 목 제어 ---
-#define SERVO_PIN_NECK_YAW   16      // 목 좌우 회전 (Pan)
+#define SERVO_PIN_NECK_YAW   16     // 목 좌우 회전 (Pan)
 #define SERVO_PIN_NECK_PITCH 17     // 목 상하 끄덕임 (Tilt)
 // --- 몸통 제어 ---
 #define SERVO_PIN_WAIST_YAW  18     // 허리 좌우 회전 (Pan)

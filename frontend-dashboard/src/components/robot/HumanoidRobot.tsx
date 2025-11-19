@@ -1,20 +1,62 @@
-import { useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
-import { Group } from 'three'
+import {useRef, Suspense} from 'react'
+import {useFrame} from '@react-three/fiber'
+import {Group} from 'three'
 import RobotArm from './RobotArm'
-import { JointAngles } from '../types/robot'
+import STLModel from './STLModel'
+import {JointAngles} from '../types/robot'
 
 interface HumanoidRobotProps {
   leftArm?: JointAngles
   rightArm?: JointAngles
+  waistRotationY?: number
+  waistRotationX?: number
+  neckRotationY?: number
+  neckRotationX?: number
+  robotState?: string
 }
 
 export default function HumanoidRobot({
-  leftArm = { joint0: 90, joint1: 90, joint2: 90, joint3: 90, joint4: 90, joint5: 90, gripper: 0 },
-  rightArm = { joint0: 90, joint1: 90, joint2: 90, joint3: 90, joint4: 90, joint5: 90, gripper: 0 }
-}: HumanoidRobotProps = {}) {
+                                        leftArm = {
+                                          joint0: 90,
+                                          joint1: 90,
+                                          joint2: 90,
+                                          joint3: 90,
+                                          joint4: 90,
+                                          joint5: 90,
+                                          gripper: 0
+                                        },
+                                        rightArm = {
+                                          joint0: 90,
+                                          joint1: 90,
+                                          joint2: 90,
+                                          joint3: 90,
+                                          joint4: 90,
+                                          joint5: 90,
+                                          gripper: 0
+                                        },
+                                        waistRotationY = 0,
+                                        waistRotationX = 0,
+                                        neckRotationY = 0,
+                                        neckRotationX = 0,
+                                      }: HumanoidRobotProps = {}) {
   const headRef = useRef<Group>(null)
   const torsoRef = useRef<Group>(null)
+
+  const adjustedLeftArm: JointAngles = {
+    ...leftArm,
+    joint3: -leftArm.joint3,
+    joint4: -leftArm.joint4,
+  }
+
+  const adjustedRightArm: JointAngles = {
+    ...rightArm,
+    joint3: -rightArm.joint3,
+    joint0: 180 - rightArm.joint0,
+  }
+  // 디버깅용 로그
+  // console.log('Robot State:', robotState)
+  // console.log('Original rightArm:', rightArm)
+  // console.log('Adjusted rightArm:', adjustedRightArm)
 
   // 부드러운 호흡 애니메이션
   useFrame((state) => {
@@ -31,72 +73,112 @@ export default function HumanoidRobot({
     }
   })
 
-  // 화이트 상체 - 매끈한 쉘
-  const whiteTorsoMaterial = {
-    color: '#f0f0f0',
-    metalness: 0.3,
-    roughness: 0.2,
+  // 네온 시안 와이어프레임 머티리얼
+  const neonMaterial = {
+    color: '#00f0ff',
+    wireframe: true,
+    transparent: true,
+    opacity: 0.8,
   }
 
-  // 블랙 하체/팔 - 메커니컬
-  const blackMaterial = {
-    color: '#1a1a1a',
-    metalness: 0.6,
-    roughness: 0.3,
+  // 네온 옐로우 와이어프레임 머티리얼
+  const neonYellowMaterial = {
+    color: '#ffff00',
+    wireframe: true,
+    transparent: true,
+    opacity: 0.8,
   }
 
 
   return (
-    <group position={[0, 0, 0]} scale={[1.5, 1.5, 1.5]}>
-      {/* 베이스 플랫폼 - 블랙 */}
+    <group position={[0, 0, 0]} scale={[1.5, 1.5, 1.5]} rotation={[0, Math.PI, 0]}>
+      {/* 베이스 플랫폼 - 네온 */}
       <mesh position={[0, 0.2, 0]}>
-        <cylinderGeometry args={[1.2, 1.4, 0.3, 32]} />
-        <meshStandardMaterial {...blackMaterial} />
+        <cylinderGeometry args={[1.2, 1.4, 0.3, 32]}/>
+        <meshBasicMaterial {...neonMaterial} />
       </mesh>
 
-      {/* 몸통 */}
-      <group ref={torsoRef} position={[0, 2.5, 0]}>
-        {/* 하체 연결부 - 블랙 */}
-        <mesh position={[0, -1.8, 0]}>
-          <cylinderGeometry args={[0.5, 0.7, 1, 16]} />
-          <meshStandardMaterial {...blackMaterial} />
-        </mesh>
+      {/* 하체 연결부 - 네온 */}
+      <mesh position={[0, 0.7, 0]}>
+        <cylinderGeometry args={[0.5, 0.7, 1, 16]}/>
+        <meshBasicMaterial {...neonMaterial} />
+      </mesh>
 
-        {/* 골반/복부 - 블랙 */}
-        <mesh position={[0, -0.8, 0]}>
-          <boxGeometry args={[1.4, 1, 0.8]} />
-          <meshStandardMaterial {...blackMaterial} />
-        </mesh>
+      {/* 골반/복부 - 네온 */}
+      <mesh position={[0, 1.7, 0]}>
+        <boxGeometry args={[1.4, 1, 0.8]}/>
+        <meshBasicMaterial {...neonMaterial} />
+      </mesh>
 
-        {/* 가슴 - 화이트 매끈한 쉘 (약간 볼록) */}
-        <mesh position={[0, 0.4, 0]} scale={[1, 1, 1.1]}>
-          <boxGeometry args={[1.8, 1.6, 1]} />
-          <meshStandardMaterial {...whiteTorsoMaterial} />
-        </mesh>
-
-        {/* 목 - 블랙 */}
-        <mesh position={[0, 1.4, 0]}>
-          <cylinderGeometry args={[0.3, 0.35, 0.5, 16]} />
-          <meshStandardMaterial {...blackMaterial} />
-        </mesh>
-
-        {/* 머리 */}
-        <group ref={headRef} position={[0, 2, 0]}>
-          {/* 머리 메인 - 블랙, 매끈한 헬멧 */}
+      {/* ========== 허리 관절 시스템 ========== */}
+      <group position={[0, 2.3, 0]}>
+        {/* 허리 아래쪽 - Y축 좌우 회전 - 옐로우 */}
+        <group rotation={[0, waistRotationY, 0]}>
           <mesh>
-            <sphereGeometry args={[0.65, 32, 32]} />
-            <meshStandardMaterial {...blackMaterial} />
+            <cylinderGeometry args={[0.4, 0.45, 0.3, 16]}/>
+            <meshBasicMaterial {...neonYellowMaterial} />
           </mesh>
-        </group>
 
-        {/* 왼팔 - 허수아비 포즈 */}
-        <group position={[-1.2, 0.9, 0]} rotation={[0, 0, Math.PI / 2]} scale={[0.8, 0.8, 0.8]}>
-          <RobotArm {...leftArm} />
-        </group>
+          {/* 허리 위쪽 - X축 앞뒤 끄덕 - 옐로우 */}
+          <group position={[0, 0.2, 0]} rotation={[waistRotationX, 0, 0]}>
+            <mesh>
+              <cylinderGeometry args={[0.35, 0.4, 0.3, 16]}/>
+              <meshBasicMaterial {...neonYellowMaterial} />
+            </mesh>
 
-        {/* 오른팔 - 허수아비 포즈 */}
-        <group position={[1.2, 0.9, 0]} rotation={[0, 0, -Math.PI / 2]} scale={[-0.8, 0.8, 0.8]}>
-          <RobotArm {...rightArm} />
+            {/* ========== 상체 (가슴) ========== */}
+            <group ref={torsoRef} position={[-0.25, 1.5, 0.6]} rotation={[Math.PI / -2, 0, 0]}>
+              <Suspense fallback={null}>
+                {/* 상체 내부 척추 */}
+                {/* <STLModel path="torso_spine.stl" position={[0, 0.4, 0]} scale={0.01} /> */}
+
+                {/* 상체 커버 - 앞면/뒷면 */}
+                <STLModel path="torso_front.stl" position={[0, 0.4, 2]} scale={0.01}/>
+                <STLModel path="torso_back.stl" position={[0, 0.4, 2]} scale={0.01}/>
+
+                {/* 어깨 커버 - 네온 그린 */}
+                <STLModel path="shoulder_left.stl" position={[0, 0.4, 2]} scale={0.01} color="#00f0ff"/>
+                <STLModel path="shoulder_right.stl" position={[0, 0.4, 2]} scale={0.01} color="#00f0ff"/>
+              </Suspense>
+
+              {/* 왼팔 */}
+              <group position={[-0.4, 0.4, 0.3]}>
+                <group rotation={[0, 0, Math.PI / 2]} scale={[0.8, 0.8, 0.8]}>
+                  <RobotArm {...adjustedLeftArm} side="left" color="#00f0ff"/>
+                </group>
+              </group>
+
+              {/* 오른팔 */}
+              <group position={[1, 0.5, 0.3]}>
+                <group rotation={[0, 0, -Math.PI / 2]} scale={[-0.8, 0.8, 0.8]}>
+                  <RobotArm {...adjustedRightArm} side="right" color="#00f0ff"/>
+                </group>
+              </group>
+
+              {/* ========== 목 관절 시스템 (STL) ========== */}
+              <group position={[0, 1.2, 0]}>
+                <Suspense fallback={null}>
+                  {/* 목 좌우 회전 그룹 - 옐로우 */}
+                  <group rotation={[0, neckRotationY, 0]}>
+                    {/* 목 아래쪽 (좌우 회전만 적용) */}
+                    <STLModel path="neck_lower.stl" position={[0, -0.9, 2]} scale={0.01} color="#ffff00"/>
+                    {/* 목 위쪽 (좌우 회전만 적용) */}
+                    <STLModel path="neck_upper.stl" position={[0, -0.9, 2]} scale={0.01} color="#ffff00"/>
+
+                    {/* 머리 끄덕 회전 그룹 */}
+                    <group position={[0, 0.25, 0]} rotation={[neckRotationX, 0, 0]}>
+                      {/* 머리만 끄덕 */}
+                      <group ref={headRef} position={[0, -1.25, 1.75]}>
+                        <STLModel path="head_jaw.stl" position={[0, 0.3, 0]} scale={0.01}/>
+                        <STLModel path="head_connector.stl" position={[0, 0.15, 0]} scale={0.01}/>
+                        <STLModel path="head_top.stl" position={[0, 0.3, 0]} scale={0.01}/>
+                      </group>
+                    </group>
+                  </group>
+                </Suspense>
+              </group>
+            </group>
+          </group>
         </group>
       </group>
     </group>

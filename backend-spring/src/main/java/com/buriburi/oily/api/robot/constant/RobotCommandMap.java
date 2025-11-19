@@ -23,7 +23,8 @@ public final class RobotCommandMap {
             Map.entry("good_morning", RobotStatus.GOOD_MORNING),
             Map.entry("good_night", RobotStatus.GOOD_NIGHT),
             Map.entry("ate_all", RobotStatus.ATE_ALL),
-            Map.entry("hungry", RobotStatus.HUNGRY)
+            Map.entry("hungry", RobotStatus.HUNGRY),
+            Map.entry("set_joint", RobotStatus.SET_JOINT)
     );
 
     public static RobotStatus getStatus(String command) {

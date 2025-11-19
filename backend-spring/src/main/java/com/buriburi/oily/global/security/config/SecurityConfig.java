@@ -3,6 +3,7 @@ package com.buriburi.oily.global.security.config;
 import com.buriburi.oily.api.member.entity.Role;
 import com.buriburi.oily.global.properties.SecurityCorsProperties;
 import com.buriburi.oily.global.properties.SecurityOAuth2Properties;
+
 import com.buriburi.oily.global.properties.SecurityRoleProperties;
 import com.buriburi.oily.global.properties.SecurityWhitelistProperties;
 import com.buriburi.oily.global.security.filter.BaseExceptionHandlerFilter;

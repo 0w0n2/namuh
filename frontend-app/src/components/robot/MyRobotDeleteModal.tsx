@@ -20,11 +20,12 @@ export default function MyRobotDeleteModal({ isOpen, onClose }: MyRobotDeleteMod
       <div className="absolute inset-0 bg-black/40 z-0" />
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 w-full max-w-md bg-white p-6 rounded-t-4xl border border-gray-300 transform transition-transform duration-300 ease-out translate-y-0"
+        className="relative z-10 w-full max-w-md p-6 rounded-t-4xl border border-gray-300 transform
+        transition-transform duration-300 ease-out translate-y-0 theme-card select-none"
       >
         {/* 드래그 바 */}
         <div className="flex justify-center py-2">
-          <div className="h-1.5 w-12 rounded-full bg-black" />
+          <div className="h-1.5 w-12 rounded-full dragbar" />
         </div>
         
         {/* 로봇삭제 안내 */}
@@ -38,11 +39,12 @@ export default function MyRobotDeleteModal({ isOpen, onClose }: MyRobotDeleteMod
           <input
             id="agree"
             type="checkbox"
-            className="w-5 h-5"
+            className="w-5 h-5 cursor-pointer"
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
           />
-          <label htmlFor="agree">로봇 연동 해제 및 데이터 삭제에 동의합니다.</label>
+          <label
+          htmlFor="agree" className="cursor-pointer">로봇 연동 해제 및 데이터 삭제에 동의합니다.</label>
         </div>
 
         {/* 삭제하기 버튼 */}
@@ -50,7 +52,7 @@ export default function MyRobotDeleteModal({ isOpen, onClose }: MyRobotDeleteMod
           type="button"
           disabled={!agreed}
           onClick={handleMyRobotDeleteClick}
-          className="w-full rounded-2xl p-4 select-none bg-gray-300 active:bg-red-500 active:font-bold active:text-white disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed">
+          className="w-full rounded-2xl p-4 select-none active:bg-red-500 active:font-bold active:text-white disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed theme-button cursor-pointer border select-none">
           연동 해제
         </button>
       </div>

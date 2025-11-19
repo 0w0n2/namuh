@@ -15,15 +15,17 @@ def mqtt_controller(
 
     @router.post("/publish", summary="메시지 발행")
     async def publish_message(request: MQTTPublishRequest):
-        await mqtt_service.publish_message(
-            payload=request.payload,
-        )
+        await mqtt_service.publish_message(request)
         return BaseResponse.success_response(
             message="메시지 발행 성공",
             data={"topic": request.topic, "payload": request.payload},
         )
 
-    @router.post("/subscribe", summary="토픽 구독")
+    @router.post(
+        "/subscribe",
+        summary="토픽 구독",
+        include_in_schema=False,
+    )
     async def subscribe_topic(request: MQTTSubscribeRequest):
         await mqtt_service.subscribe_topic(topic=request.topic)
         return BaseResponse.success_response(

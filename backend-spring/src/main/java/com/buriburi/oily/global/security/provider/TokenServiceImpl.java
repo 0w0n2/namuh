@@ -1,5 +1,7 @@
 package com.buriburi.oily.global.security.provider;
 
+import com.buriburi.oily.api.member.entity.Member;
+import com.buriburi.oily.api.member.repository.MemberRepository;
 import com.buriburi.oily.global.constant.SecurityConstants;
 import com.buriburi.oily.global.dto.JwtToken;
 import com.buriburi.oily.global.dto.MemberPayload;
@@ -11,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.Duration;
@@ -28,6 +31,7 @@ public class TokenServiceImpl implements TokenService {
     private final TokenProvider tokenProvider;
     private final RedisUtils redisUtils;
     private final TokenBlackListService tokenBlackListService;
+    private final MemberRepository memberRepository;
 
     @Value("${security.jwt.expire-time.access-token}")
     private Duration accessExpiration;
@@ -46,7 +50,7 @@ public class TokenServiceImpl implements TokenService {
 
         /* AccessToken 생성 */
         Date accessExpirationDate = new Date(now + accessExpiration.toMillis());
-        String accessToken = tokenProvider.generateAccessToken(memberUuid, authorities, accessExpirationDate);
+        String accessToken = tokenProvider.generateAccessToken(memberUuid, authorities, userDetails.getMember(), accessExpirationDate);
 
         /* RefreshToken 생성 */
         String refreshToken = generateAndStoreRefreshToken(memberUuid, authorities);
@@ -59,6 +63,7 @@ public class TokenServiceImpl implements TokenService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public JwtToken refresh(String refreshToken) {
         if (!tokenProvider.validateToken(refreshToken) || tokenBlackListService.isBlacklistRefreshToken(refreshToken)) {
             throw new BaseException(BaseResponseStatus.INVALID_JWT_TOKEN);
@@ -73,9 +78,13 @@ public class TokenServiceImpl implements TokenService {
         String memberUuid = memberPayload.memberUuid();
         String authorities = memberPayload.authorities();
 
+        // DB 에서 최신 Member 정보 조회 (TODO: 요청 속도 개선을 위해 MySQL이 아닌 Redis(MemberPayload)에 추가 유저정보 저장하는 로직으로 변경 가능
+        Member member = memberRepository.findByUuid(memberUuid)
+                .orElseThrow(() -> new BaseException(BaseResponseStatus.NO_EXIST_USER));
+
         long now = System.currentTimeMillis();
         Date accessExpirationDate = new Date(now + accessExpiration.toMillis());
-        String newAccessToken = tokenProvider.generateAccessToken(memberUuid, authorities, accessExpirationDate);
+        String newAccessToken = tokenProvider.generateAccessToken(memberUuid, authorities, member, accessExpirationDate);
 
         deleteRefreshToken(memberUuid);   // 기존 refreshToken은 제거
 

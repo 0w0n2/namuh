@@ -86,3 +86,11 @@ security:
     admin: ${SECURITY_ROLE_ADMIN}
 expire-time:
   sign-up-expire-time: ${SING_UP_EXPIRE_TIME}
+
+robot:
+  scheduler:
+    cron:
+      good-morning: ${SCHEDULE_GOOD_MORNING}
+      good-night: ${SCHEDULE_GOOD_NIGHT}
+      ate-all: ${SCHEDULE_ATE_ALL}
+      hungry: ${SCHEDULE_HUNGRY}

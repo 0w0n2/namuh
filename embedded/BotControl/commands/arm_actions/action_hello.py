@@ -11,10 +11,9 @@ class ActionHello(ActionBase):
         robot_id: Optional[str] = None,
         arm_lock=None,
         config: Optional[dict] = None,
-        send_callback=None,
     ):
         super().__init__(
-            arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config, send_callback=send_callback
+            arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config
         )
 
     def run(self, cancel_event=None) -> str:
@@ -64,7 +63,12 @@ class ActionHello(ActionBase):
                     return "hello_cancelled"
 
             # 3) 뉴트럴 복귀 (사이드별) - 조금 더 천천히 복귀
-            if not self.return_to_neutral_and_notify(return_ms, cancel_event):
+            neutral = self.neutral_pose()
+            try:
+                self.write6_reliable(neutral, return_ms)
+            except Exception:
+                pass
+            if not self.sleep_interruptible(return_ms / 1000.0, cancel_event):
                 return "hello_cancelled"
             if hold_neutral_s > 0:
                 if not self.sleep_interruptible(hold_neutral_s, cancel_event):

@@ -17,9 +17,8 @@ class ActionGoodMorning(ActionBase):
         robot_id: Optional[str] = None,
         arm_lock=None,
         config: Optional[Dict[str, Any]] = None,
-        send_callback=None,
     ):
-        super().__init__(arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config, send_callback=send_callback)
+        super().__init__(arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config)
 
     def run(self, cancel_event=None) -> str:
         try:
@@ -52,8 +51,8 @@ class ActionGoodMorning(ActionBase):
             if not self.write6_with_overlap(pick(left_rotate, right_rotate), rotate_ms, 100, cancel_event):
                 return "good_morning_cancelled"
 
-            # 2차: 하늘로 뻗으며 펼치기 (3단계, 각 1200ms)
-            stretch_ms = 1200   
+            # 2차: 하늘로 뻗으며 펼치기 (3단계, 각 1600ms)
+            stretch_ms = 1600   
             if not self.write6_with_overlap(pick(left_stretch1, right_stretch1), stretch_ms, 100, cancel_event):
                 return "good_morning_cancelled"
             if not self.write6_with_overlap(pick(left_stretch2, right_stretch2), stretch_ms, 100, cancel_event):
@@ -62,12 +61,14 @@ class ActionGoodMorning(ActionBase):
                 return "good_morning_cancelled"
 
             # 3차: 팔 내리기 (왼팔 기준, 미러링 적용)
-            # lower_ms = 900
-            # if not self.write6_with_overlap(pick_symmetric(left_lower1), lower_ms, 100, cancel_event):
-            #     return "good_morning_cancelled"
+            lower_ms = 900
+            if not self.write6_with_overlap(pick_symmetric(left_lower1), lower_ms, 100, cancel_event):
+                return "good_morning_cancelled"
 
             # 4차: 뉴트럴 복귀 (1800ms)
-            if not self.return_to_neutral_and_notify(1800, cancel_event):
+            neutral = self.neutral_pose()
+            self.write6_reliable(neutral, 1800)
+            if not self.sleep_interruptible(1.8, cancel_event):
                 return "good_morning_cancelled"
             
             return "good_morning_completed"

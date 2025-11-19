@@ -23,12 +23,10 @@ class ArmActions:
         arm_lock: Optional[threading.Lock] = None,
         robot_id: Optional[str] = None,
         config: Optional[dict] = None,
-        send_callback=None,
     ):
         """이미 초기화된 팔(arm) 디바이스 위에 고수준 액션을 감싸는 래퍼.
 
         arm_device는 Arm_Lib.Arm_Device()와 호환되는 인스턴스여야 합니다.
-        send_callback: MQTT 메시지 전송 콜백 함수
         """
         if arm_device is None:
             raise RuntimeError("arm_device is required")
@@ -39,8 +37,6 @@ class ArmActions:
         self.robot_id = robot_id or os.getenv("CAREBOT_ROBOT_ID")
         # 전체 구성 전달(타이밍, 포트 등)
         self.config = config or {}
-        # MQTT 메시지 전송 콜백
-        self._send_callback = send_callback
 
     def set_ready_pose(self, time_ms: int = 1500):
         """팔을 뉴트럴/대기 자세로 이동시킵니다."""
@@ -72,7 +68,6 @@ class ArmActions:
             robot_id=self.robot_id,
             arm_lock=self._arm_lock,
             config=self.config,
-            send_callback=self._send_callback,
         ).run(cancel_event=cancel_event)
 
     def hug(self, cancel_event=None) -> str:
@@ -82,7 +77,6 @@ class ArmActions:
             robot_id=self.robot_id,
             arm_lock=self._arm_lock,
             config=self.config,
-            send_callback=self._send_callback,
         ).run(cancel_event=cancel_event)
 
     def init_pose(self, cancel_event=None) -> str:
@@ -108,7 +102,6 @@ class ArmActions:
             robot_id=self.robot_id,
             arm_lock=self._arm_lock,
             config=self.config,
-            send_callback=self._send_callback,
         ).run(cancel_event=cancel_event)
 
     # -------- 수동 제어 헬퍼 --------
@@ -195,7 +188,6 @@ class ArmActions:
             robot_id=self.robot_id,
             arm_lock=self._arm_lock,
             config=self.config,
-            send_callback=self._send_callback,
         ).run(cancel_event=cancel_event)
 
     def good_night(self, cancel_event=None) -> str:
@@ -204,17 +196,11 @@ class ArmActions:
             robot_id=self.robot_id,
             arm_lock=self._arm_lock,
             config=self.config,
-            send_callback=self._send_callback,
         ).run(cancel_event=cancel_event)
 
     def hungry(self, cancel_event=None) -> str:
         return ActionHungry(
             self.arm,
-            robot_id=self.robot_id,
-            arm_lock=self._arm_lock,
-            config=self.config,
-            send_callback=self._send_callback,
-        ).run(cancel_event=cancel_event)
             robot_id=self.robot_id,
             arm_lock=self._arm_lock,
             config=self.config,
@@ -226,5 +212,4 @@ class ArmActions:
             robot_id=self.robot_id,
             arm_lock=self._arm_lock,
             config=self.config,
-            send_callback=self._send_callback,
         ).run(cancel_event=cancel_event)

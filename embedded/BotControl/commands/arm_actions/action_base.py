@@ -23,7 +23,6 @@ class ActionBase:
         robot_id: Optional[str] = None,
         arm_lock: Optional[threading.Lock] = None,
         config: Optional[Dict[str, Any]] = None,
-        send_callback=None,
     ):
         if arm_device is None:
             raise RuntimeError("arm_device는 필수입니다")
@@ -34,8 +33,6 @@ class ActionBase:
         # 과거 액션들과 호환성을 위해 두 이름(config/_config)을 모두 유지
         self.config: Dict[str, Any] = dict(config or {})
         self._config = self.config
-        # MQTT 메시지 전송 콜백
-        self._send_callback = send_callback
 
     # ---- 쓰기 유틸 ----
     def write6(self, arr: List[int], t: int):
@@ -137,35 +134,6 @@ class ActionBase:
             return [160, 30, 60, 80, 90, 90]
         # 기본은 오른팔 기준
         return [20, 30, 60, 80, 90, 90]
-
-    def return_to_neutral_and_notify(self, time_ms: int, cancel_event) -> bool:
-        """뉴트럴 포즈로 복귀하고 init_completed 메시지를 전송합니다.
-        
-        Args:
-            time_ms: 이동 시간 (밀리초)
-            cancel_event: 취소 이벤트
-        
-        Returns:
-            취소되지 않으면 True, 취소되면 False
-        """
-        neutral = self.neutral_pose()
-        self.write6_reliable(neutral, time_ms)
-        if not self.sleep_interruptible(time_ms / 1000.0, cancel_event):
-            return False
-        
-        # init_completed 메시지 전송
-        if self._send_callback is not None:
-            try:
-                self._send_callback({
-                    "type": "result",
-                    "command": "init_pose",
-                    "status": "completed",
-                    "outcome": "init_completed"
-                })
-            except Exception:
-                pass
-        
-        return True
 
     # ---- 단일 포즈 액션 템플릿 ----
     def run_pose(

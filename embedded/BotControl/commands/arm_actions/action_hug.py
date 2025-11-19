@@ -11,10 +11,9 @@ class ActionHug(ActionBase):
         robot_id: Optional[str] = None,
         arm_lock: Optional[threading.Lock] = None,
         config: Optional[Dict[str, Any]] = None,
-        send_callback=None,
     ):
         super().__init__(
-            arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config, send_callback=send_callback
+            arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config
         )
 
     def run(self, cancel_event=None) -> str:
@@ -44,16 +43,18 @@ class ActionHug(ActionBase):
             if not self.write6_with_overlap(pick(left_light_hug), 3000, 150, cancel_event):
                 return "hug_cancelled"
 
-            # 3차: 진짜 껴안기 (3000ms)
-            if not self.write6_with_overlap(pick(left_full_hug), 3000, 150, cancel_event):
+            # 3차: 진짜 껴안기 (4000ms)
+            if not self.write6_with_overlap(pick(left_full_hug), 4000, 150, cancel_event):
                 return "hug_cancelled"
 
             # 4차: 다시 살짝 껴안기로 복귀 (3000ms)
             if not self.write6_with_overlap(pick(left_light_hug), 3000, 150, cancel_event):
                 return "hug_cancelled"
 
-            # 5차: 뉴트럴 복귀 (2000ms)
-            if not self.return_to_neutral_and_notify(2000, cancel_event):
+            # 5차: 뉴트럴 복귀 (4000ms)
+            neutral = self.neutral_pose()
+            self.write6_reliable(neutral, 4000)
+            if not self.sleep_interruptible(4.0, cancel_event):
                 return "hug_cancelled"
 
         except Exception:

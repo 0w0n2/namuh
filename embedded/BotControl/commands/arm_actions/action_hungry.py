@@ -15,9 +15,8 @@ class ActionHungry(ActionBase):
         robot_id: Optional[str] = None,
         arm_lock=None,
         config: Optional[Dict[str, Any]] = None,
-        send_callback=None,
     ):
-        super().__init__(arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config, send_callback=send_callback)
+        super().__init__(arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config)
 
     def run(self, cancel_event=None) -> str:
         try:
@@ -65,8 +64,12 @@ class ActionHungry(ActionBase):
             if not self.write6_with_overlap(pick(left_raise), raise_ms, overlap_ms, cancel_event):
                 return "hungry_cancelled"
 
-            # 4) 뉴트럴 복귀 후 선택적 추가 유지
-            if not self.return_to_neutral_and_notify(raise_ms, cancel_event):
+            # 4) 뉴트럴 복귀 (오버랩) 후 선택적 추가 유지
+            neutral = self.neutral_pose()
+            if not self.write6_with_overlap(neutral, raise_ms, overlap_ms, cancel_event):
+                return "hungry_cancelled"
+            # 오버랩 잔여 대기
+            if not self.sleep_interruptible(max(0.0, (raise_ms - overlap_ms) / 1000.0), cancel_event):
                 return "hungry_cancelled"
             if return_hold_s > 0:
                 if not self.sleep_interruptible(return_hold_s, cancel_event):

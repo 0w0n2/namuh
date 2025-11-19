@@ -16,9 +16,8 @@ class ActionAteAll(ActionBase):
         robot_id: Optional[str] = None,
         arm_lock=None,
         config: Optional[Dict[str, Any]] = None,
-        send_callback=None,
     ):
-        super().__init__(arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config, send_callback=send_callback)
+        super().__init__(arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config)
 
     def run(self, cancel_event=None) -> str:
         try:
@@ -64,7 +63,9 @@ class ActionAteAll(ActionBase):
                 return "ate_all_cancelled"
 
             # 3차: 뉴트럴
-            if not self.return_to_neutral_and_notify(move_ms, cancel_event):
+            neutral = self.neutral_pose()
+            self.write6_reliable(neutral, move_ms)
+            if not self.sleep_interruptible(move_ms / 1000.0, cancel_event):
                 return "ate_all_cancelled"
 
             return "ate_all_completed"

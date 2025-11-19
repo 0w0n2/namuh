@@ -17,8 +17,8 @@ class ActionPaper(ActionBase):
             if not self.write6_with_overlap(pick(left_ready), 1500, 100, cancel_event):
                 return "paper_cancelled"
 
-            # 2차: 보 (500ms, 미러링 없음)
-            if not self.write6_with_overlap(paper_angles, 500, 80, cancel_event):
+            # 2차: 보 (400ms, 미러링 없음)
+            if not self.write6_with_overlap(paper_angles, 400, 80, cancel_event):
                 return "paper_cancelled"
 
             return "paper_completed"

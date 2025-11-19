@@ -17,8 +17,8 @@ class ActionRock(ActionBase):
             if not self.write6_with_overlap(pick(left_ready), 1500, 100, cancel_event):
                 return "rock_cancelled"
 
-            # 2차: 바위 (500ms)
-            if not self.write6_with_overlap(pick(left_rock), 500, 80, cancel_event):
+            # 2차: 바위 (400ms)
+            if not self.write6_with_overlap(pick(left_rock), 400, 80, cancel_event):
                 return "rock_cancelled"
 
             return "rock_completed"

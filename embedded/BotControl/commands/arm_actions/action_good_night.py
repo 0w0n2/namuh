@@ -16,8 +16,9 @@ class ActionGoodNight(ActionBase):
         robot_id: Optional[str] = None,
         arm_lock=None,
         config: Optional[Dict[str, Any]] = None,
+        send_callback=None,
     ):
-        super().__init__(arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config)
+        super().__init__(arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config, send_callback=send_callback)
 
     def run(self, cancel_event=None) -> str:
         try:
@@ -42,17 +43,16 @@ class ActionGoodNight(ActionBase):
             if not self.write6_with_overlap(right_yawn, 1800, 100, cancel_event):
                 return "good_night_cancelled"
 
-            # 2차: 손목 움직이기 (천천히)
+            # 2차: 손목 움직이기 3회 반복 (천천히)
             move_ms = 600
-            if not self.write6_with_overlap(right_move1, move_ms, 80, cancel_event):
-                return "good_night_cancelled"
-            if not self.write6_with_overlap(right_move2, move_ms, 80, cancel_event):
-                return "good_night_cancelled"
+            for _ in range(3):
+                if not self.write6_with_overlap(right_move1, move_ms, 80, cancel_event):
+                    return "good_night_cancelled"
+                if not self.write6_with_overlap(right_move2, move_ms, 80, cancel_event):
+                    return "good_night_cancelled"
 
             # 뉴트럴 복귀
-            neutral = self.neutral_pose()
-            self.write6_reliable(neutral, 1200)
-            if not self.sleep_interruptible(1.2, cancel_event):
+            if not self.return_to_neutral_and_notify(1200, cancel_event):
                 return "good_night_cancelled"
             
             return "good_night_completed"

@@ -23,8 +23,8 @@ class ActionScissors(ActionBase):
             if not self.write6_with_overlap(pick_ready(left_ready), 1500, 100, cancel_event):
                 return "scissors_cancelled"
 
-            # 2차: 가위 (500ms)
-            if not self.write6_with_overlap(pick_scissors(), 500, 80, cancel_event):
+            # 2차: 가위 (400ms)
+            if not self.write6_with_overlap(pick_scissors(), 400, 80, cancel_event):
                 return "scissors_cancelled"
 
             return "scissors_completed"

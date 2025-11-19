@@ -1,31 +1,31 @@
 #pragma once
 
 void handlePaperAction() {
-  unsigned long now = millis();
-  const long recoilInterval = 150;
-  const long moveInterval = 300;
-  
-  static int startWaist = 90;
+  static float startWaist;
 
   switch (actionStep) {
     case 0: // 반동 준비
-      Serial.println("[ACTION] Paper: Step 0 (Recoil)");
-      startWaist = waistYawServo.read();
-      safeWriteWaistYaw(startWaist - 15); // 왼쪽으로 살짝
+      Serial.println("[ACTION] Paper (Smooth): Step 0");
+      startWaist = servoAnims[2].currentAngle;
+      moveTo(2, startWaist - 15, 150); // 왼쪽으로 살짝
       actionStep = 1;
-      actionLastStepTime = now;
       break;
     case 1: // 오른쪽으로 확 틀기
-      if (now - actionLastStepTime > recoilInterval) {
-        Serial.println("[ACTION] Paper: Step 1 (Move)");
-        safeWriteWaistYaw(startWaist + 30); // 오른쪽 끝으로
+      if (!isMoving()) {
+        Serial.println("[ACTION] Paper (Smooth): Step 1");
+        moveTo(2, startWaist + 30, 300); // 오른쪽 끝으로
         actionStep = 2;
-        actionLastStepTime = now;
       }
       break;
-    case 2: // 잠시 유지 후 종료
-      if (now - actionLastStepTime > moveInterval) {
-        Serial.println("[ACTION] Paper: Step 2 (Finish)");
+    case 2: // 원위치로 복귀
+      if (!isMoving()) {
+        Serial.println("[ACTION] Paper (Smooth): Step 2 (Finish)");
+        moveTo(2, startWaist, 300);
+        actionStep = 3;
+      }
+      break;
+    case 3: // 종료
+      if (!isMoving()) {
         currentAction = ACTION_NONE;
         detachWaistServo();
       }

@@ -25,10 +25,47 @@ void handleSetJointAction();
 void handleCallToriAction();
 void handleTrackingAction();
 
+// ===== 애니메이션 엔진 함수 =====
+void moveTo(int servoIndex, float targetAngle, unsigned long duration) {
+  if (servoIndex < 0 || servoIndex > 2) return;
+
+  servoAnims[servoIndex].startAngle = servoAnims[servoIndex].currentAngle;
+  servoAnims[servoIndex].targetAngle = targetAngle;
+  servoAnims[servoIndex].startTime = millis();
+  servoAnims[servoIndex].duration = duration;
+  servoAnims[servoIndex].isMoving = true;
+}
+
+bool isMoving() {
+  return servoAnims[0].isMoving || servoAnims[1].isMoving || servoAnims[2].isMoving;
+}
+
+void updateServoAnimations() {
+  unsigned long now = millis();
+  for (int i = 0; i < 3; i++) {
+    if (!servoAnims[i].isMoving) continue;
+
+    float progress = (float)(now - servoAnims[i].startTime) / servoAnims[i].duration;
+    
+    if (progress >= 1.0) {
+      progress = 1.0;
+      servoAnims[i].isMoving = false;
+    }
+
+    float easedProgress = easeInOutCubic(progress);
+    servoAnims[i].currentAngle = servoAnims[i].startAngle + (servoAnims[i].targetAngle - servoAnims[i].startAngle) * easedProgress;
+
+    if (i == 0) safeWriteNeckYaw(servoAnims[i].currentAngle);
+    else if (i == 1) safeWriteNeckPitch(servoAnims[i].currentAngle);
+    else if (i == 2) safeWriteWaistYaw(servoAnims[i].currentAngle);
+  }
+}
+
 // ===== 서보 상태 관리 (read() 대신 사용) =====
 // float를 사용하여 미세한 움직임을 누적시킵니다.
-float currentNeckYaw = 90.0;
-float currentNeckPitch = 90.0;
+// (이제 ServoAnimation 구조체로 대체됨)
+// float currentNeckYaw = 90.0;
+// float currentNeckPitch = 90.0;
 
 // ===== 핵심 서보 유틸리티 함수 =====
 
@@ -37,8 +74,17 @@ void initServos() {
   Serial.println("[INIT] Attaching all servos...");
   attachAllServos();
   
-  moveInitPose();
-  delay(500); // 서보가 초기 위치로 이동할 시간을 줍니다.
+  // Move to initial pose synchronously for the first time
+  safeWriteNeckYaw(SERVO_NECK_YAW_INIT);
+  safeWriteNeckPitch(SERVO_NECK_PITCH_INIT);
+  safeWriteWaistYaw(SERVO_WAIST_YAW_INIT);
+
+  // Set initial angles for animation engine state
+  servoAnims[0].currentAngle = SERVO_NECK_YAW_INIT;
+  servoAnims[1].currentAngle = SERVO_NECK_PITCH_INIT;
+  servoAnims[2].currentAngle = SERVO_WAIST_YAW_INIT;
+  
+  delay(500); // Give time for servos to move
 
   Serial.println("[INIT] Detaching waist servo to prevent overheating...");
   detachWaistServo();
@@ -59,10 +105,10 @@ void detachWaistServo() {
 // 초기 자세로 이동
 void moveInitPose() {
   attachAllServos(); // 움직이기 전에 항상 서보 전원을 확인하고 인가합니다.
-  Serial.println("[INIT] Moving to initial pose... (90 degree)");
-  safeWriteNeckYaw(90);
-  safeWriteNeckPitch(90);
-  safeWriteWaistYaw(90);
+  Serial.println("[INIT] Moving to initial pose...");
+  moveTo(0, SERVO_NECK_YAW_INIT, 1000);
+  moveTo(1, SERVO_NECK_PITCH_INIT, 1000);
+  moveTo(2, SERVO_WAIST_YAW_INIT, 1200);
 }
 
 // ===== 안전 장치(Safety Features) =====

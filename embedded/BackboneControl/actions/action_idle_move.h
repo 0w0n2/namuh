@@ -1,60 +1,39 @@
 #pragma once
 // #include "globals.h
 
-// IDLE 모드일 때 주기적으로 호출되는 함수 (상대 위치 기반)
 void performIdleMove() {
-  // 현재 각도를 기준으로 랜덤하게 움직일 목표 각도 설정
-  int currentYaw = neckYawServo.read();
-  int currentPitch = neckPitchServo.read();
-  int currentWaistYaw = waistYawServo.read();
+  if (isMoving()) return; // 애니메이션 중에는 IDLE 동작 실행 안함
 
-  long newYaw = currentYaw + random(-15, 16); // 현재 위치에서 -15 ~ +15도 범위
-  long newPitch = currentPitch + random(-5, 6);   // 현재 위치에서 -5 ~ +5도 범위
-  
-  // 각도 범위 제한 - 이제 안전 함수가 담당
-  // newYaw = constrain(newYaw, 60, 120);
-
-  Serial.printf("[IDLE] Performing relative idle move: Yaw=%ld, Pitch=%ld\n", newYaw, newPitch);
-  safeWriteNeckYaw(newYaw);
-  safeWriteNeckPitch(newPitch);
-
-  // 50% 확률로 허리도 살짝 움직임
-  if (random(10) < 5) {
-    long newWaistYaw = currentWaistYaw + random(-10, 11);
-    newWaistYaw = constrain(newWaistYaw, 70, 110);
-    Serial.printf("[IDLE] Performing relative idle waist move: Waist Yaw=%ld\n", newWaistYaw);
-    waistYawServo.write(newWaistYaw);
+  // 1. 타이머 체크
+  unsigned long now = millis();
+  if (now - lastIdleMoveTime < nextIdleMoveInterval) {
+    return;
   }
-
-  lastIdleMoveTime = millis();
+  
+  lastIdleMoveTime = now;
   nextIdleMoveInterval = random(idleMinInterval, idleMaxInterval + 1);
   
   // 2. 랜덤한 움직임 선택
-  int moveType = random(0, 4); // 0, 1, 2, 3 중 하나
+  int moveType = random(0, 3); // 0, 1, 2
   
-  int targetYaw, targetPitch, targetWaistYaw;
+  float targetYaw, targetPitch, targetWaistYaw;
 
   switch (moveType) {
     case 0: // 목 움직임
-      targetYaw = currentYaw + random(-15, 16);
-      targetPitch = currentPitch + random(-5, 6);
-      safeWriteNeckYaw(targetYaw);
-      safeWriteNeckPitch(targetPitch);
-      Serial.printf("[IDLE] Performing relative idle neck move: Yaw=%ld, Pitch=%ld\n", targetYaw, targetPitch);
+      targetYaw = servoAnims[0].currentAngle + random(-15, 16);
+      targetPitch = servoAnims[1].currentAngle + random(-10, 11);
+      moveTo(0, targetYaw, 1500);
+      moveTo(1, targetPitch, 1500);
+      Serial.printf("[IDLE] Smooth neck move -> Yaw: %.1f, Pitch: %.1f\n", targetYaw, targetPitch);
       break;
     case 1: // 허리 움직임
-      targetWaistYaw = waistYawServo.read() + random(-10, 11);
-      safeWriteWaistYaw(targetWaistYaw);
-      Serial.printf("[IDLE] Performing relative idle waist move: Waist Yaw=%ld\n", targetWaistYaw);
+      targetWaistYaw = servoAnims[2].currentAngle + random(-15, 16);
+      moveTo(2, targetWaistYaw, 2000);
+      Serial.printf("[IDLE] Smooth waist move -> Waist: %.1f\n", targetWaistYaw);
       break;
     case 2: // 정면 보기
       moveInitPose();
-      Serial.println("[IDLE] Looking forward");
-      break;
-    case 3: // 허리 돌리기
-      int targetWaistYaw = random(75, 106); // 75-105
-      safeWriteWaistYaw(targetWaistYaw);
-      Serial.printf("[IDLE] Turning waist (Waist Yaw: %d)\n", targetWaistYaw);
+      Serial.println("[IDLE] Smoothly moving to init pose");
       break;
   }
 }

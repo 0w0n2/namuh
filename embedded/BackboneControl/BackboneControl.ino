@@ -51,7 +51,11 @@ int moveTimeMs = 0;
 float trackingTargetX = 0.5;
 float trackingTargetY = 0.5;
 
+// ===== 애니메이션 엔진 상태 변수 =====
+ServoAnimation servoAnims[3];
+
 // ===== 로직 파일 =====
+#include "Animation.h"
 #include "servo_actions.h"
 #include "command_mapper.h"
 #include "mqtt_helpers.h"
@@ -101,6 +105,9 @@ void loop() {
     mqttClient.loop();
     publishStatus();
   }
+
+  // ===== 애니메이션 및 상태 업데이트 =====
+  updateServoAnimations();
 
   // ===== 메인 상태 머신 로직 =====
   // (로직은 servo_actions.h의 함수들을 호출)

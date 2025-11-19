@@ -25,29 +25,30 @@ void handleTrackingAction() {
   float deadzone = 0.04; 
   float speedGain = 2.5; 
 
-  // Yaw 제어 (좌우)
+  // 3. Yaw 제어 (좌우)
   if (abs(errorX) > deadzone) {
-    currentNeckYaw += (errorX * DIR_YAW * speedGain * 5.0);
+    servoAnims[0].currentAngle += (errorX * DIR_YAW * speedGain * 5.0);
   }
 
-  // Pitch 제어 (상하)
+  // 4. Pitch 제어 (상하)
   if (abs(errorY) > deadzone) {
-    currentNeckPitch += (errorY * DIR_PITCH * speedGain * 5.0);
+    servoAnims[1].currentAngle += (errorY * DIR_PITCH * speedGain * 5.0);
   }
 
-  // 각도 제한
-  if (currentNeckYaw < SERVO_NECK_YAW_MIN) currentNeckYaw = SERVO_NECK_YAW_MIN;
-  if (currentNeckYaw > SERVO_NECK_YAW_MAX) currentNeckYaw = SERVO_NECK_YAW_MAX;
+  // 5. 각도 제한
+  if (servoAnims[0].currentAngle < SERVO_NECK_YAW_MIN) servoAnims[0].currentAngle = SERVO_NECK_YAW_MIN;
+  if (servoAnims[0].currentAngle > SERVO_NECK_YAW_MAX) servoAnims[0].currentAngle = SERVO_NECK_YAW_MAX;
   
-  if (currentNeckPitch < SERVO_NECK_PITCH_MIN) currentNeckPitch = SERVO_NECK_PITCH_MIN;
-  if (currentNeckPitch > SERVO_NECK_PITCH_MAX) currentNeckPitch = SERVO_NECK_PITCH_MAX;
+  if (servoAnims[1].currentAngle < SERVO_NECK_PITCH_MIN) servoAnims[1].currentAngle = SERVO_NECK_PITCH_MIN;
+  if (servoAnims[1].currentAngle > SERVO_NECK_PITCH_MAX) servoAnims[1].currentAngle = SERVO_NECK_PITCH_MAX;
 
-  // 정수 변환 및 서보 출력
-  int nextYaw = (int)currentNeckYaw;
-  int nextPitch = (int)currentNeckPitch;
+  // 6. 정수 변환 및 서보 출력
+  int nextYaw = (int)servoAnims[0].currentAngle;
+  int nextPitch = (int)servoAnims[1].currentAngle;
 
-  neckYawServo.write(nextYaw);
-  neckPitchServo.write(nextPitch);
+  safeWriteNeckYaw(nextYaw);
+  safeWriteNeckPitch(nextPitch);
 
+  // 7. 디버깅 로그 (제대로 따라오는지 확인용)
   // Serial.printf("[TRACK] Target(%.2f, %.2f) -> Servo(%d, %d)\n", trackingTargetX, trackingTargetY, nextYaw, nextPitch);
 }

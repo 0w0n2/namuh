@@ -1,52 +1,41 @@
 #pragma once
 
 void handleNodAction() {
-  unsigned long now = millis();
-  const long stepInterval = 300;
-  
-  static int startPitch = 90;
-  static int startWaist = 90;
+  static float startPitch;
 
   switch (actionStep) {
-    case 0:
-      Serial.println("[ACTION] Nod: Step 0");
-      startPitch = neckPitchServo.read();
-      startWaist = waistYawServo.read();
-      safeWriteNeckPitch(startPitch + 20);
-      safeWriteWaistYaw(startWaist - 5);
+    case 0: // 첫번째 끄덕임
+      Serial.println("[ACTION] Nod (Smooth): Step 0");
+      startPitch = servoAnims[1].currentAngle;
+      moveTo(1, startPitch - 20, 300);
       actionStep = 1;
-      actionLastStepTime = now;
       break;
-    case 1:
-      if (now - actionLastStepTime > stepInterval) {
-        Serial.println("[ACTION] Nod: Step 1");
-        safeWriteNeckPitch(startPitch);
-        safeWriteWaistYaw(startWaist);
+    case 1: // 첫번째 복귀
+      if (!isMoving()) {
+        Serial.println("[ACTION] Nod (Smooth): Step 1");
+        moveTo(1, startPitch, 300);
         actionStep = 2;
-        actionLastStepTime = now;
       }
       break;
-    case 2:
-      if (now - actionLastStepTime > stepInterval) {
-        Serial.println("[ACTION] Nod: Step 2");
-        safeWriteNeckPitch(startPitch + 20);
-        safeWriteWaistYaw(startWaist - 5);
+    case 2: // 두번째 끄덕임
+      if (!isMoving()) {
+        Serial.println("[ACTION] Nod (Smooth): Step 2");
+        moveTo(1, startPitch - 20, 300);
         actionStep = 3;
-        actionLastStepTime = now;
       }
       break;
-    case 3:
-       if (now - actionLastStepTime > stepInterval) {
-        Serial.println("[ACTION] Nod: Step 3 (Finish)");
-        safeWriteNeckPitch(startPitch);
-        safeWriteWaistYaw(startWaist);
+    case 3: // 두번째 복귀
+      if (!isMoving()) {
+        Serial.println("[ACTION] Nod (Smooth): Step 3 (Finish)");
+        moveTo(1, startPitch, 300);
         actionStep = 4;
-        actionLastStepTime = now;
       }
       break;
-    case 4:
-      currentAction = ACTION_NONE;
-      detachWaistServo();
+    case 4: // 종료
+      if (!isMoving()) {
+        currentAction = ACTION_NONE;
+        detachWaistServo();
+      }
       break;
   }
 }

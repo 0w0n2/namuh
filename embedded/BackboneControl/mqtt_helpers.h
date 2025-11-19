@@ -121,6 +121,7 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
     isIdle = false;             
     lastCommandTime = millis(); 
     currentAction = ACTION_TRACKING; 
+    actionStep = 0; // 트래킹 중에는 다른 액션 step이 간섭하지 않도록 초기화
 
     if (doc.containsKey("x") && doc.containsKey("y")) {
       trackingTargetX = doc["x"];
@@ -144,6 +145,11 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   // Case C: 일반 명령어
   // ============================================================
   
+  // 어떤 액션을 시작하기 전에는, 진행중인 모든 애니메이션을 멈춥니다.
+  for (int i=0; i<3; i++) {
+    servoAnims[i].isMoving = false;
+  }
+  
   // 현재 어떤 액션을 하고 있었는지 기록해둡니다.
   ActionType previousAction = currentAction;
 
@@ -152,11 +158,8 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   isIdle = false;
   lastCommandTime = millis();   
 
-  // 만약 직전의 행동이 얼굴 추적이 아니었을 때만 초기 자세로 돌아갑니다.
-  // 이렇게 하면 얼굴 추적 중단 시에는 현재 자세를 유지한 채 다음 동작으로 넘어갑니다.
-  if (strcmp(cmd, "set_joint") != 0 && previousAction != ACTION_TRACKING) {
-    moveInitPose(); 
-  }
+  // 더 이상 초기 자세로 강제 복귀하지 않습니다.
+  // 모든 액션은 현재 서보 위치에서 자연스럽게 시작됩니다.
 
   currentAction = ACTION_NONE;
   actionStep = 0;

@@ -37,3 +37,8 @@
 // --- 허리 제어 ---
 #define SERVO_WAIST_YAW_MIN  60     // 허리 좌우 최소 각도
 #define SERVO_WAIST_YAW_MAX  120    // 허리 좌우 최대 각도
+
+// ===== Initial Pose =====
+#define SERVO_NECK_YAW_INIT   75
+#define SERVO_NECK_PITCH_INIT 90
+#define SERVO_WAIST_YAW_INIT  90

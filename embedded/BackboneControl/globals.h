@@ -41,6 +41,18 @@ extern int moveTimeMs;
 extern float trackingTargetX; // 0.0 ~ 1.0
 extern float trackingTargetY; // 0.0 ~ 1.0
 
+// ===== 애니메이션 엔진 =====
+struct ServoAnimation {
+  bool isMoving;
+  float currentAngle;
+  float startAngle;
+  float targetAngle;
+  unsigned long startTime;
+  unsigned long duration;
+};
+
+extern ServoAnimation servoAnims[3]; // 0: Neck Yaw, 1: Neck Pitch, 2: Waist Yaw
+
 #include <ESP32Servo.h>
 extern Servo neckYawServo;
 extern Servo neckPitchServo;

@@ -1,51 +1,48 @@
 #pragma once
 
 void handleHelloAction() {
-  unsigned long now = millis();
-  const long stepInterval = 300; // 0.3초 간격
-  
-  // 동작 시작 시의 각도를 저장하기 위한 static 변수
-  static int startPitch = 90;
-  static int startWaist = 90;
+  static float startPitch, startWaist;
 
   switch (actionStep) {
-    case 0: // Step 0: 시작 (현재 각도 저장, 허리 돌리고 고개 숙이기 1)
-      Serial.println("Relative 'hello' - Step 1/4");
-      startPitch = neckPitchServo.read(); // 현재 목 각도 저장
-      startWaist = waistYawServo.read(); // 현재 허리 각도 저장
-      safeWriteWaistYaw(startWaist - 15); // 허리를 왼쪽으로 살짝 돌림
-      safeWriteNeckPitch(startPitch + 20); // 현재 위치에서 20도 숙이기
+    case 0: // 시작, 각도 저장, 첫번째 끄덕임
+      Serial.println("[ACTION] Hello (Smooth): Step 0");
+      startPitch = servoAnims[1].currentAngle;
+      startWaist = servoAnims[2].currentAngle;
+      moveTo(1, startPitch - 20, 300); // 목 숙이기 (방향 수정)
+      moveTo(2, startWaist - 15, 400); // 허리 돌리기
       actionStep = 1;
-      actionLastStepTime = now;
       break;
-    case 1: // Step 1: 0.3초 대기 후 원래 위치로
-      if (now - actionLastStepTime > stepInterval) {
-        Serial.println("Relative 'hello' - Step 2/4");
-        safeWriteNeckPitch(startPitch);
+
+    case 1: // 첫번째 복귀
+      if (!isMoving()) {
+        Serial.println("[ACTION] Hello (Smooth): Step 1");
+        moveTo(1, startPitch, 300);
         actionStep = 2;
-        actionLastStepTime = now;
       }
       break;
-    case 2: // Step 2: 0.3초 대기 후 고개 숙이기 2
-      if (now - actionLastStepTime > stepInterval) {
-        Serial.println("Relative 'hello' - Step 3/4");
-        safeWriteNeckPitch(startPitch + 20);
+
+    case 2: // 두번째 끄덕임
+      if (!isMoving()) {
+        Serial.println("[ACTION] Hello (Smooth): Step 2");
+        moveTo(1, startPitch - 20, 300); // 목 숙이기 (방향 수정)
         actionStep = 3;
-        actionLastStepTime = now;
       }
       break;
-    case 3: // Step 3: 0.3초 대기 후 원래 위치로 + 허리도 원위치
-      if (now - actionLastStepTime > stepInterval) {
-        Serial.println("Relative 'hello' - Step 4/4 (Finish)");
-        safeWriteNeckPitch(startPitch);
-        safeWriteWaistYaw(startWaist); // 허리를 원래 위치로
+
+    case 3: // 두번째 복귀 & 허리 복귀
+      if (!isMoving()) {
+        Serial.println("[ACTION] Hello (Smooth): Step 3 (Finish)");
+        moveTo(1, startPitch, 300);
+        moveTo(2, startWaist, 400);
         actionStep = 4;
-        actionLastStepTime = now;
       }
       break;
-    case 4: // Step 4: 완료
-      currentAction = ACTION_NONE; // 동작 완료
-      detachWaistServo(); // 과열 방지를 위해 허리 서보 전원 차단
-      break;
+    
+    case 4: // 모든 움직임이 끝나면 동작 종료
+        if (!isMoving()) {
+            currentAction = ACTION_NONE;
+            detachWaistServo();
+        }
+        break;
   }
 }

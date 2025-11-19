@@ -1,39 +1,50 @@
 #pragma once
 
 void handleMakeHugAction() {
-  unsigned long now = millis();
-  const long stepInterval = 150; // nod보다 빠르게
-  
-  static int startPitch = 90;
+    static float startPitch;
 
-  switch (actionStep) {
-    case 0:
-    case 2:
-    case 4:
-      if (actionStep == 0) {
-        Serial.println("[ACTION] Make Hug: Step 0");
-        startPitch = neckPitchServo.read();
-      }
-      safeWriteNeckPitch(startPitch + 15);
-      actionStep++;
-      actionLastStepTime = now;
-      break;
-
-    case 1:
-    case 3:
-      if (now - actionLastStepTime > stepInterval) {
-        safeWriteNeckPitch(startPitch);
-        actionStep++;
-        actionLastStepTime = now;
-      }
-      break;
-      
-    case 5:
-      if (now - actionLastStepTime > stepInterval) {
-        Serial.println("[ACTION] Make Hug: Step 5 (Finish)");
-        currentAction = ACTION_NONE;
-        detachWaistServo();
-      }
-      break;
-  }
+    switch (actionStep) {
+        case 0: // 첫번째 끄덕임
+            Serial.println("[ACTION] Hug (Smooth): Step 0");
+            startPitch = servoAnims[1].currentAngle;
+            moveTo(1, startPitch - 15, 150);
+            actionStep = 1;
+            break;
+        case 1:
+            if (!isMoving()) {
+                moveTo(1, startPitch, 150);
+                actionStep = 2;
+            }
+            break;
+        case 2:
+            if (!isMoving()) {
+                moveTo(1, startPitch - 15, 150);
+                actionStep = 3;
+            }
+            break;
+        case 3:
+            if (!isMoving()) {
+                moveTo(1, startPitch, 150);
+                actionStep = 4;
+            }
+            break;
+        case 4:
+            if (!isMoving()) {
+                moveTo(1, startPitch - 15, 150);
+                actionStep = 5;
+            }
+            break;
+        case 5:
+            if (!isMoving()) {
+                moveTo(1, startPitch, 150);
+                actionStep = 6;
+            }
+            break;
+        case 6:
+            if (!isMoving()) {
+                currentAction = ACTION_NONE;
+                detachWaistServo();
+            }
+            break;
+    }
 }

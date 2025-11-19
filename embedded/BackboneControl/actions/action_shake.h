@@ -1,43 +1,35 @@
 #pragma once
 
 void handleShakeHeadAction() {
-  unsigned long now = millis();
-  const long stepInterval = 250; 
-  
-  static int startYaw = 90;
-  static int startWaist = 90;
+  static float startYaw, startWaist;
 
   switch (actionStep) {
-    case 0:
-      Serial.println("[ACTION] Shake: Step 0");
-      startYaw = neckYawServo.read();
-      startWaist = waistYawServo.read();
-      safeWriteNeckYaw(startYaw - 30);
-      safeWriteWaistYaw(startWaist - 10);
+    case 0: // 왼쪽 보기
+      Serial.println("[ACTION] Shake (Smooth): Step 0");
+      startYaw = servoAnims[0].currentAngle;
+      startWaist = servoAnims[2].currentAngle;
+      moveTo(0, startYaw - 30, 250);
+      moveTo(2, startWaist - 10, 300);
       actionStep = 1;
-      actionLastStepTime = now;
       break;
-    case 1:
-      if (now - actionLastStepTime > stepInterval) {
-        Serial.println("[ACTION] Shake: Step 1");
-        safeWriteNeckYaw(startYaw + 30);
-        safeWriteWaistYaw(startWaist + 10);
+    case 1: // 오른쪽 보기
+      if (!isMoving()) {
+        Serial.println("[ACTION] Shake (Smooth): Step 1");
+        moveTo(0, startYaw + 30, 500); // 반대편은 더 길게
+        moveTo(2, startWaist + 10, 600);
         actionStep = 2;
-        actionLastStepTime = now;
       }
       break;
-    case 2:
-      if (now - actionLastStepTime > stepInterval) {
-        Serial.println("[ACTION] Shake: Step 2");
-        safeWriteNeckYaw(startYaw);
-        safeWriteWaistYaw(startWaist);
+    case 2: // 원위치 복귀
+      if (!isMoving()) {
+        Serial.println("[ACTION] Shake (Smooth): Step 2 (Finish)");
+        moveTo(0, startYaw, 250);
+        moveTo(2, startWaist, 300);
         actionStep = 3;
-        actionLastStepTime = now;
       }
       break;
-    case 3:
-      if (now - actionLastStepTime > stepInterval) {
-        Serial.println("[ACTION] Shake: Step 3 (Finish)");
+    case 3: // 종료
+      if (!isMoving()) {
         currentAction = ACTION_NONE;
         detachWaistServo();
       }

@@ -2,6 +2,7 @@ import asyncio
 import base64
 import json
 from random import random
+import re
 from ..stt_tts_service import SttTtsService
 from ...utils.openai_util import OpenAIUtil
 from ...utils.rsp_util import ExerciseGameHandler
@@ -110,13 +111,23 @@ class SttTtsServiceImpl(SttTtsService):
 
         return text
 
+    def check_kor(self, text: str) -> bool:
+        p = re.compile("[가-힣]")
+        r = p.search(text)
+        return bool(r)
+
     async def speech_to_text(
         self, audio_data: bytes, filename: str = "audio.webm"
     ) -> str:
         self.logger.info("Speech-to-Text requested")
         result = await self.openai_util.stt(audio_data)
 
-        exercise_keywords = ("체조", "세수", "제조")
+        if not self.check_kor(result):
+            self.logger.info("STT result does not contain Korean characters")
+            await self.text_to_speech("다시 한 번 말해줄래?")
+            return result
+
+        exercise_keywords = ("체조", "세수", "제조", "세조")
 
         if any(keyword in result for keyword in exercise_keywords):
             self.logger.info("Detected command to start exercise")

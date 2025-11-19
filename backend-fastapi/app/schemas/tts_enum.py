@@ -41,7 +41,10 @@ def match_stt_to_tts_response(stt_text: str) -> tuple[str | None, str | None]:
         # 감정 표현
         ("사랑", "좋아", "러브"): (TTSInputMapping.MAKE_HEART.value, "make_heart"),
         ("안아", "포옹", "허그"): (TTSInputMapping.MAKE_HUG.value, "make_hug"),
-        ("안녕", "하이", "헬로"): (TTSInputMapping.MAKE_HELLO.value, "make_hello"),
+        ("안녕", "하이", "헬로", "반가워"): (
+            TTSInputMapping.MAKE_HELLO.value,
+            "make_hello",
+        ),
         ("가위",): (TTSInputMapping.SCISSORS.value, "scissors"),
         ("바위",): (TTSInputMapping.ROCK.value, "rock"),
         ("보",): (TTSInputMapping.PAPER.value, "paper"),

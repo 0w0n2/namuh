@@ -1,11 +1,15 @@
-# Frontend → Robot(App) MQTT 페이로드 명세
+# Frontend → Robot(App) MQTT 페이로드 명세 (분리된 토픽 버전)
 
-본 문서는 `embedded/BotControl/tools/frontend_mqtt.html`이 발행하는(Frontend → Robots/App) 모든 JSON 페이로드를 정리합니다. App(예: `app_mqtt.py`)은 본 명세에 맞춰 수신/처리하면 됩니다.
+본 문서는 `embedded/BotControl/tools/frontend_mqtt_sep_topic.html`이 발행하는(Frontend → Robots/App) 모든 JSON 페이로드를 정리합니다. App(예: `app_mqtt_sep_topic.py`)은 본 명세에 맞춰 수신/처리하면 됩니다.
 
 - 기본 토픽
   - baseTopic: 화면 입력값(기본 예: `buriburi`)
-  - Frontend → Robots(App) 전송 토픽: `${base}/robot/rx`
-  - Robots(App) → Frontend 수신 토픽: `${base}/robot/tx` (참고용)
+  - Frontend → Robots(App) 전송 토픽:
+    - 브로드캐스트: `${base}/robot/all/command`
+    - 개별 로봇: `${base}/robot/{robot_id}/command`
+  - Robots(App) → Frontend 수신 토픽:
+    - 이벤트: `${base}/robot/event` (참고용)
+    - 관절: `${base}/robot/joint` (참고용)
 - 라우팅 규칙
   - `robot_id`가 `robot_left`/`robot_right`이면 해당 로봇 대상
   - `robot_id`가 `all`이면 브로드캐스트(양쪽 모두)
@@ -27,7 +31,7 @@ Frontend가 브로커에 연결되면 1회 발행합니다.
 }
 ```
 
-- 토픽: `${base}/robot/rx`
+- 토픽: `${base}/robot/all/command`
 - 비고: App이 필요시 ack 또는 info를 응답할 수 있습니다(선택).
 
 ---
@@ -115,21 +119,25 @@ Frontend가 브로커에 연결되면 1회 발행합니다.
 }
 ```
 
-- `command` 값 목록
+- `command` 값 목록 (11가지)
   - `start_face_tracking`
   - `stop_face_tracking`
   - `init_pose`
   - `make_heart`
   - `make_hug`
-  - `hello`
+  - `make_hello`
   - `scissors`
   - `rock`
   - `paper`
+  - `good_morning`
+  - `good_night`
+  - `hungry`
+  - `ate_all`
 
 예시
 
 ```json
-{ "type": "command", "command": "hello", "who": "frontend", "robot_id": "all" }
+{ "type": "command", "command": "make_hello", "who": "frontend", "robot_id": "all" }
 ```
 
 ---

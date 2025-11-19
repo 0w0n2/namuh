@@ -1,20 +1,25 @@
-# Robot MQTT 통신 규격
+# Robot MQTT 통신 규격 (분리된 토픽 버전)
 
 본 문서는 robot(로봇팔)과 백엔드 간 MQTT 메시지 형식을 한눈에 볼 수 있도록 정리한 명세입니다.
 
-## 브로커/토픽
+## 브로커/토픽 (분리된 구조)
 
 - 기본 base: `buriburi`
-- Back → Robot(명령 발행): `{base}/robot/rx` (예: `buriburi/robot/rx`)
-- Robot → Back(이벤트/응답): `{base}/robot/tx` (예: `buriburi/robot/tx`)
+- Back → Robot(명령 발행):
+  - 브로드캐스트: `{base}/robot/all/command` (예: `buriburi/robot/all/command`)
+  - 개별 로봇: `{base}/robot/{robot_id}/command` (예: `buriburi/robot/robot_left/command`)
+- Robot → Back(이벤트/응답):
+  - 이벤트: `{base}/robot/event` (예: `buriburi/robot/event`)
+  - 관절 상태: `{base}/robot/joint` (예: `buriburi/robot/joint`)
 
 ## 공통 규칙
 
 - `ts`: ISO-8601 KST(+09:00, Asia/Seoul) 문자열(예: `2024-05-13T21:34:56.789+09:00`)
 - `robot_id`: `robot_left` | `robot_right` | `all`
-  - Back→Robot에서 `robot_id` 생략 또는 `"all"`이면 브로드캐스트
-  - Robot→Back 이벤트에는 항상 포함
-  - 공통(브로드캐스트) 명령은 `robot_id: "all"` 사용을 권장합니다.
+  - Back→Robot에서:
+    - 브로드캐스트 명령은 `{base}/robot/all/command` 토픽으로 발행 (모든 로봇이 수신)
+    - 개별 명령은 `{base}/robot/{robot_id}/command` 토픽으로 발행 (해당 로봇만 수신)
+  - Robot→Back 이벤트에는 항상 `robot_id` 포함
 - `who`: 송신자 식별자. Robot→Back에서는 항상 `"robot"`
 - QoS: 시스템 설정값 사용(README의 `mqtt_qos` 참고)
 
@@ -25,25 +30,26 @@
 - Back → Robot
 
   - `"command"`: 명령 전송 전용
-    - 필수: `command`(snake_case), 선택: `robot_id`(생략/"all"은 브로드캐스트)
+    - 필수: `command`(snake_case)
+    - 토픽: `{base}/robot/all/command` (브로드캐스트) 또는 `{base}/robot/{robot_id}/command` (개별)
 
 - Robot → Back
-  - `"hello"`: 연결/시작 시 기능 광고
+  - `"hello"`: 연결/시작 시 기능 광고 (토픽: `{base}/robot/event`)
     - 필수: `agent`("robot"), `capabilities`(string[])
-  - `"ack"`: 명령 수락 알림
+  - `"ack"`: 명령 수락 알림 (토픽: `{base}/robot/event`)
     - 필수: `command`, `status`("accepted")
-  - `"progress"`: 긴 동작 시작 등 중간 진행 알림
+  - `"progress"`: 긴 동작 시작 등 중간 진행 알림 (토픽: `{base}/robot/event`)
     - 필수: `command`, `status`("started")
-  - `"result"`: 완료/취소/에러 결과
+  - `"result"`: 완료/취소/에러 결과 (토픽: `{base}/robot/event`)
     - 필수: `command`, `status`("completed"|"cancelled"|"error")
     - 선택: `outcome`(성공 요약), `error`(에러 코드)
-  - `"error"`: 즉시 에러 통지
+  - `"error"`: 즉시 에러 통지 (토픽: `{base}/robot/event`)
     - 필수: `error`
     - 선택: `command`
-  - `"joint_state"`: 주기 조인트 상태 텔레메트리
+  - `"joint_state"`: 주기 조인트 상태 텔레메트리 (토픽: `{base}/robot/joint`)
     - 필수: `angles`(길이 6의 정수 배열)
     - 선택: `seq`
-  - `"face_tracking"`: 얼굴 추적 상태/감지 결과
+  - `"face_tracking"`: 얼굴 추적 상태/감지 결과 (토픽: `{base}/robot/event`)
     - 필수: `status`("running" 등), `detected`(bool)
     - 선택: `bbox`({x,y,w,h}), `joints`([6])
 
@@ -128,6 +134,118 @@
 {
 	"type": "command",
 	"command": "make_hug",
+	"robot_id": "all"
+}
+```
+
+### make_hello
+
+- 필드: 공통만
+
+예시
+
+```json
+{
+	"type": "command",
+	"command": "make_hello",
+	"robot_id": "all"
+}
+```
+
+### scissors
+
+- 필드: 공통만
+
+예시
+
+```json
+{
+	"type": "command",
+	"command": "scissors",
+	"robot_id": "all"
+}
+```
+
+### rock
+
+- 필드: 공통만
+
+예시
+
+```json
+{
+	"type": "command",
+	"command": "rock",
+	"robot_id": "all"
+}
+```
+
+### paper
+
+- 필드: 공통만
+
+예시
+
+```json
+{
+	"type": "command",
+	"command": "paper",
+	"robot_id": "all"
+}
+```
+
+### good_morning
+
+- 필드: 공통만
+
+예시
+
+```json
+{
+	"type": "command",
+	"command": "good_morning",
+	"robot_id": "all"
+}
+```
+
+### good_night
+
+- 필드: 공통만
+
+예시
+
+```json
+{
+	"type": "command",
+	"command": "good_night",
+	"robot_id": "all"
+}
+```
+
+### hungry
+
+- 필드: 공통만
+
+예시
+
+```json
+{
+	"type": "command",
+	"command": "hungry",
+	"robot_id": "all"
+}
+```
+
+### ate_all
+
+- 필드: 공통만
+
+예시
+
+```json
+{
+	"type": "command",
+	"command": "ate_all",
 	"robot_id": "all"
 }
 ```

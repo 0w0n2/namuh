@@ -1,17 +1,25 @@
-# robot 서비스
+# Robot 서비스 (분리된 토픽 버전)
 
 참고: MQTT 통신 규격은 `MQTT_SPEC.md`를 참고하세요.
 
-DOFBOT 로봇팔을 MQTT로 제어하는 애플리케이션입니다. `app_mqtt.py`가 MQTT 브로커에 연결하여 명령을 받아 실행합니다.
+DOFBOT 로봇팔을 MQTT로 제어하는 애플리케이션입니다. `app_mqtt_sep_topic.py`가 MQTT 브로커에 연결하여 명령을 받아 실행합니다.
 
 ## 주요 기능
 
-- 얼굴 추적: 카메라에서 얼굴을 감지하고 S1(팬)/S3,S4(틸트)를 PID로 따라갑니다.
-- 제스처 동작: 하트(`make_heart`), 안기(`make_hug`), 초기자세(`init_pose`).
-- 수동 제어: 단일 관절 설정(`set_joint`), 6관절 일괄 설정(`set_joints`), 미세 가감(`nudge_joint`).
-- 텔레메트리: 주기적 `joint_state` 게시(각도 배열, 시퀀스).
-- 선점(Preemption): 새 명령이 들어오면 진행 중 작업/얼굴추적을 먼저 중단 후 새 명령 수행.
-- 멀티 로봇: `robot_id=robot_left|robot_right|all`로 인스턴스 구분.
+- **얼굴 추적**: 카메라에서 얼굴을 감지하고 S1(팬)/S3,S4(틸트)를 PID로 따라갑니다.
+- **제스처 동작 (11가지)**:
+  - 기본: `init_pose`, `make_heart`, `make_hug`, `make_hello`
+  - 가위바위보: `scissors`, `rock`, `paper`
+  - 일상 표현: `good_morning`, `good_night`, `hungry`, `ate_all`
+- **수동 제어**: 단일 관절 설정(`set_joint`), 6관절 일괄 설정(`set_joints`), 미세 가감(`nudge_joint`)
+- **팔로우 모드**: `start_follow`/`end_follow`로 한 팔이 다른 팔을 실시간 미러링
+- **분리된 토픽 구조**:
+  - 명령 수신: `{base}/robot/all/command` (브로드캐스트), `{base}/robot/{robot_id}/command` (개별)
+  - 이벤트 발행: `{base}/robot/event`
+  - 관절 상태: `{base}/robot/joint`
+- **텔레메트리**: 주기적 `joint_state` 게시(각도 배열, 시퀀스)
+- **선점(Preemption)**: 새 명령이 들어오면 진행 중 작업/얼굴추적을 먼저 중단 후 새 명령 수행
+- **멀티 로봇**: `robot_id=robot_left|robot_right|all`로 인스턴스 구분
 
 ## 설정
 
@@ -52,12 +60,12 @@ pip install paho-mqtt
 ## 실행
 
 ```cmd
-cd robot
-python app_mqtt.py
+cd BotControl
+python app_mqtt_sep_topic.py
 ```
 
 기본값은 왼쪽 팔(`robot_left`)이며, 편의를 위해 실행 시 `robot_id`만 인자로 오버라이드할 수 있습니다.
-예) `python app_mqtt.py`(왼쪽 기본), `python app_mqtt.py robot_id=robot_right`, 또는 `python app_mqtt.py which_arm=left`.
+예) `python app_mqtt_sep_topic.py`(왼쪽 기본), `python app_mqtt_sep_topic.py robot_id=robot_right`, 또는 `python app_mqtt_sep_topic.py which_arm=right`.
 
 ## 메시지 형식
 
@@ -76,14 +84,29 @@ python app_mqtt.py
 
 ### 지원 명령 전체 목록(공통)
 
+**제스처/동작 명령 (11가지)**
 - `start_face_tracking`: 얼굴 추적 시작
 - `stop_face_tracking`: 얼굴 추적 중지
 - `init_pose`: 초기/안전 자세로 이동
 - `make_heart`: 하트 동작 수행(미러링 포함 로직은 팔에 따라 자동 처리)
 - `make_hug`: 안기 동작 수행
+- `make_hello`: 손 흔들며 인사하기
+- `scissors`: 가위 제스처
+- `rock`: 바위 제스처
+- `paper`: 보 제스처
+- `good_morning`: 좋은 아침 인사 동작
+- `good_night`: 잘 자요 동작
+- `hungry`: 배고파 표현 동작
+- `ate_all`: 다 먹었어 동작
+
+**수동 제어 명령**
 - `set_joint`: 단일 관절 각도를 설정. 필드: `id(1..6)`, `angle(0..180)`, `time_ms(기본 500)`
 - `set_joints`: 6관절 일괄 설정. 필드: `angles(6개 정수)`, `time_ms`
 - `nudge_joint`: 현재 각도에서 증분 이동. 필드: `id`, `delta(±정수)`, `time_ms(기본 300)`
+
+**팔로우 모드 명령**
+- `start_follow`: 한 팔이 다른 팔을 실시간 미러링 시작. 필드: `leader`, `follower`, `time_ms`
+- `end_follow`: 팔로우 모드 종료
 
 ### 이벤트/응답(공통)
 
@@ -100,12 +123,19 @@ python app_mqtt.py
 
 MQTT 브로커와 통신하는 앱은 `app_mqtt.py`입니다. 스프링부트(또는 기타 백엔드)가 MQTT를 통해 명령을 발행하면 robot이 동작하고, robot은 결과/상태/텔레메트리를 MQTT로 다시 게시합니다.
 
-### 토픽
+### 토픽 (분리된 구조)
 
-- 명령 수신(Subscribe by robot): `{base}/robot/rx`
-- 상태/이벤트 발행(Publish by robot): `{base}/robot/tx`
+- 명령 수신(Subscribe by robot):
+  - 브로드캐스트: `{base}/robot/all/command`
+  - 개별 로봇: `{base}/robot/{robot_id}/command`
+- 이벤트 발행(Publish by robot): `{base}/robot/event`
+- 관절 상태 발행(Publish by robot): `{base}/robot/joint`
 
-기본 `base`는 `robot`입니다. 예: `robot/robot/rx`, `robot/robot/tx`
+기본 `base`는 `buriburi`입니다. 예:
+- `buriburi/robot/all/command` (모든 로봇에 명령)
+- `buriburi/robot/robot_left/command` (왼쪽 로봇에만 명령)
+- `buriburi/robot/event` (이벤트/ACK/결과)
+- `buriburi/robot/joint` (관절 상태 텔레메트리)
 
 ### 멀티 로봇 스코핑
 
@@ -329,8 +359,11 @@ public class robotService {
 
 ## 도구(테스트/디버깅)
 
-- `tools/backend_server_mqtt.py`: MQTT 허브(테스트용 브릿지)
-- `tools/frontend_mqtt.html`: MQTT WebSocket(브라우저 mqtt.js) 기반 테스트 UI
+- `tools/frontend_mqtt_sep_topic.html`: 분리된 토픽 구조용 MQTT WebSocket 기반 테스트 UI
+  - 3x2 로그 패널 (Send, Status, Left, Right, Frontend, SpringBoot)
+  - 11가지 제스처 명령 버튼 지원
+  - 팔로우 모드 시작/종료 버튼
+  - 좌/우 로봇 개별 슬라이더 제어
 
 프론트엔드 슬라이더는 `set_joint`를 80ms 간격으로 쓰로틀링하여 발행하며, 드래그 중에는 수신된 `joint_state`에 의한 값 되돌림을 억제합니다.
 

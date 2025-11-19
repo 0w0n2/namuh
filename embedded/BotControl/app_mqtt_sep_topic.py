@@ -121,27 +121,28 @@ class RobotAppMQTT_SeparatedTopics:
                     "invalid mqtt_url in cfg '%s': %s", url_cfg, e
                 )
 
-        # 다중 로봇 구분용 ID (단일 시스템에서 양팔 제어)
-        self.robot_id = "robot_dual"  # 양팔 동시 제어
+        # 다중 로봇 구분용 ID
+        self.robot_id = robot_id_override or str(cfg.get("robot_id") or "robot_left")
 
-        # 양팔 시리얼 포트
-        self.arm_port_left = cfg.get("arm_port_left") or cfg.get("arm_port")
-        self.arm_port_right = cfg.get("arm_port_right")
-        if isinstance(self.arm_port_left, str):
-            self.arm_port_left = self.arm_port_left.strip() or None
-        if isinstance(self.arm_port_right, str):
-            self.arm_port_right = self.arm_port_right.strip() or None
+        # Arm 시리얼 포트
+        if self.robot_id == "robot_left":
+            self.arm_port = cfg.get("arm_port_left") or cfg.get("arm_port")
+        else:
+            self.arm_port = cfg.get("arm_port_right") or cfg.get("arm_port")
+        if isinstance(self.arm_port, str):
+            self.arm_port = self.arm_port.strip() or None
 
         # 분리된 MQTT 토픽 (instance attributes)
-        self.topic_command = f"{self.mqtt_base}/robot/all/command"  # 브로드캐스트 명령
-        self.topic_command_direct = (
-            f"{self.mqtt_base}/robot/{self.robot_id}/command"  # 개별 로봇 명령
-        )
-        self.topic_event = f"{self.mqtt_base}/robot/event"  # 이벤트/결과/ACK
-        self.topic_joint = f"{self.mqtt_base}/robot/joint"  # 관절 텔레메트리
+        self.topic_command = f"{self.mqtt_base}/robot/all/command"          # 브로드캐스트 명령
+        self.topic_command_direct = f"{self.mqtt_base}/robot/{self.robot_id}/command"  # 개별 로봇 명령
+        self.topic_event = f"{self.mqtt_base}/robot/event"                  # 이벤트/결과/ACK
+        self.topic_joint = f"{self.mqtt_base}/robot/joint"                  # 관절 텔레메트리
 
-        # 단일 카메라 (오른쪽 팔에 장착)
-        camera_index = int(cfg.get("camera_index", 0))
+        # 카메라 인덱스
+        if self.robot_id == "robot_left":
+            camera_index = int(cfg.get("camera_index_left", cfg.get("camera_index", 0)))
+        else:
+            camera_index = int(cfg.get("camera_index_right", cfg.get("camera_index", 0)))
         update_interval_ms = int(cfg.get("update_interval_ms", 200))
 
         # Follow mode defaults (peer-to-peer without backend routing)
@@ -152,96 +153,71 @@ class RobotAppMQTT_SeparatedTopics:
         self._follow_leader: Optional[str] = None
         self._follow_time_ms = self._follow_default_time_ms
 
-        # 양팔 로봇팔 및 컨트롤러 초기화
-        self.arm_left = None
-        self.arm_right = None
-        self._arm_io_lock_left = threading.Lock()
-        self._arm_io_lock_right = threading.Lock()
+        # 로봇팔 및 컨트롤러 초기화
+        self.arm = None
+        self._arm_io_lock = threading.Lock()
         self._last_manual_ts = 0.0
-
-        # 왼팔 초기화
         try:
             if Arm_Lib is not None:
-                if self.arm_port_left:
+                if self.arm_port:
                     try:
-                        self.arm_left = Arm_Lib.Arm_Device(port=self.arm_port_left)  # type: ignore[arg-type]
+                        self.arm = Arm_Lib.Arm_Device(port=self.arm_port)  # type: ignore[arg-type]
                     except TypeError:
                         try:
-                            self.arm_left = Arm_Lib.Arm_Device(self.arm_port_left)  # type: ignore[misc]
+                            self.arm = Arm_Lib.Arm_Device(self.arm_port)  # type: ignore[misc]
                         except Exception:
-                            pass
+                            self.arm = Arm_Lib.Arm_Device()
+                else:
+                    self.arm = Arm_Lib.Arm_Device()
         except Exception:
-            self.arm_left = None
+            self.arm = None
 
-        # 오른팔 초기화
         try:
-            if Arm_Lib is not None:
-                if self.arm_port_right:
-                    try:
-                        self.arm_right = Arm_Lib.Arm_Device(port=self.arm_port_right)  # type: ignore[arg-type]
-                    except TypeError:
-                        try:
-                            self.arm_right = Arm_Lib.Arm_Device(self.arm_port_right)  # type: ignore[misc]
-                        except Exception:
-                            pass
+            self.actions = (
+                ArmActions(
+                    arm_device=self.arm,
+                    arm_lock=self._arm_io_lock,
+                    robot_id=self.robot_id,
+                    config=self._config,
+                )
+                if self.arm is not None
+                else None
+            )
+            if self.actions is not None:
+                self.actions.set_ready_pose()
         except Exception:
-            self.arm_right = None
-
-        # ArmActions는 현재 비활성화 (face tracking만 사용)
-        self.actions = None
-        # try:
-        #     self.actions = (
-        #         ArmActions(
-        #             arm_device=self.arm_left,
-        #             arm_lock=self._arm_io_lock_left,
-        #             robot_id="robot_left",
-        #             config=self._config,
-        #         )
-        #         if self.arm_left is not None
-        #         else None
-        #     )
-        #     if self.actions is not None:
-        #         self.actions.set_ready_pose()
-        # except Exception:
-        #     self.actions = None
+            self.actions = None
 
         self._cmd_lock = threading.Lock()
         self._current_cmd = None
         self._action_thread = None
         self._action_cancel = None
 
-        # 양팔 Face Tracking 컨트롤러
         self.face_tracking: Optional[FaceTrackingController] = None
-        if self.arm_left is not None and self.arm_right is not None:
+        if self.arm is not None:
             self.face_tracking = FaceTrackingController(
-                arm_device_left=self.arm_left,
-                arm_device_right=self.arm_right,
+                arm_device=self.arm,
                 camera_index=camera_index,
                 update_interval_ms=update_interval_ms,
             )
             self.face_tracking.set_callback(self._on_face_tracking_event)
             try:
-                self.face_tracking.set_arm_io_locks(
-                    self._arm_io_lock_left, self._arm_io_lock_right
-                )
+                self.face_tracking.set_arm_io_lock(self._arm_io_lock)
             except Exception:
                 pass
 
         self.log.info(
-            "initialized(dual-arm) | mqtt=%s:%s base=%s, cam=%s, interval_ms=%s, arm_left=%s, arm_right=%s, port_left=%s, port_right=%s",
+            "initialized(sep) | mqtt=%s:%s base=%s, cam=%s, interval_ms=%s, arm=%s, port=%s",
             self.mqtt_host,
             self.mqtt_port,
             self.mqtt_base,
             camera_index,
             update_interval_ms,
-            "yes" if self.arm_left is not None else "no",
-            "yes" if self.arm_right is not None else "no",
-            self.arm_port_left or "default",
-            self.arm_port_right or "none",
+            "yes" if self.arm is not None else "no",
+            self.arm_port or "default",
         )
-        # Joint stream은 face tracking에서 관리하므로 별도 시작 안 함
-        # if self.arm_left is not None or self.arm_right is not None:
-        #     self._start_joint_stream(interval_ms=update_interval_ms)
+        if self.arm is not None:
+            self._start_joint_stream(interval_ms=update_interval_ms)
 
         # MQTT 클라이언트
         client_id = f"robot-app-sep-{self.robot_id}-{os.getpid()}"
@@ -300,25 +276,25 @@ class RobotAppMQTT_SeparatedTopics:
                 self.log.warning("TLS setup failed: %s", e)
 
     # -------------- 명령어 constants (snake_case) --------------
-    CMD_INIT_POSE = "init_pose"  # 초기 자세로 이동
-    CMD_MAKE_HEART = "make_heart"  # 하트 제스처
-    CMD_MAKE_HUG = "make_hug"  # 포옹(허그) 제스처
-    CMD_MAKE_HELLO = "make_hello"  # 안녕(손인사) 제스처
-    CMD_SCISSORS = "scissors"  # 가위 제스처
-    CMD_ROCK = "rock"  # 바위 제스처
-    CMD_PAPER = "paper"  # 보 제스처
-    CMD_GOOD_MORNING = "good_morning"  # 좋은 아침 제스처
-    CMD_GOOD_NIGHT = "good_night"  # 잘 자요 제스처
-    CMD_ATE_ALL = "ate_all"  # 다 먹었어 제스처
-    CMD_HUNGRY = "hungry"  # 배고파 제스처
+    CMD_INIT_POSE = "init_pose"           # 초기 자세로 이동
+    CMD_MAKE_HEART = "make_heart"         # 하트 제스처
+    CMD_MAKE_HUG = "make_hug"             # 포옹(허그) 제스처
+    CMD_MAKE_HELLO = "make_hello"         # 안녕(손인사) 제스처
+    CMD_SCISSORS = "scissors"             # 가위 제스처
+    CMD_ROCK = "rock"                     # 바위 제스처
+    CMD_PAPER = "paper"                   # 보 제스처
+    CMD_GOOD_MORNING = "good_morning"     # 좋은 아침 제스처
+    CMD_GOOD_NIGHT = "good_night"         # 잘 자요 제스처
+    CMD_ATE_ALL = "ate_all"               # 다 먹었어 제스처
+    CMD_HUNGRY = "hungry"                 # 배고파 제스처
     # ----------------------- 테스트용 명령어 -----------------------
     CMD_START_FT = "start_face_tracking"  # 얼굴 추적 시작
-    CMD_STOP_FT = "stop_face_tracking"  # 얼굴 추적 중지
-    CMD_SET_JOINT = "set_joint"  # 단일 관절 각도 설정
-    CMD_SET_JOINTS = "set_joints"  # 6개 관절 각도 일괄 설정
-    CMD_NUDGE_JOINT = "nudge_joint"  # 단일 관절 미세 이동
-    CMD_START_FOLLOW = "start_follow"  # 따라하기 시작(리더 미러링)
-    CMD_END_FOLLOW = "end_follow"  # 따라하기 종료
+    CMD_STOP_FT = "stop_face_tracking"    # 얼굴 추적 중지
+    CMD_SET_JOINT = "set_joint"           # 단일 관절 각도 설정
+    CMD_SET_JOINTS = "set_joints"         # 6개 관절 각도 일괄 설정
+    CMD_NUDGE_JOINT = "nudge_joint"       # 단일 관절 미세 이동
+    CMD_START_FOLLOW = "start_follow"     # 따라하기 시작(리더 미러링)
+    CMD_END_FOLLOW = "end_follow"         # 따라하기 종료
 
     # -------------- MQTT 콜백 --------------
     def _on_connect(
@@ -360,15 +336,13 @@ class RobotAppMQTT_SeparatedTopics:
                 self.CMD_ATE_ALL,
                 "manual_control",
             ]
-        self._send(
-            {
-                "type": "hello",
-                "ts": now_iso(),
-                "agent": "robot",
-                "robot_id": self.robot_id,
-                "capabilities": capabilities,
-            }
-        )
+        self._send({
+            "type": "hello",
+            "ts": now_iso(),
+            "agent": "robot",
+            "robot_id": self.robot_id,
+            "capabilities": capabilities,
+        })
 
     def _on_disconnect(
         self,
@@ -410,10 +384,7 @@ class RobotAppMQTT_SeparatedTopics:
                     try:
                         leader_id = str(self._follow_leader or "").lower()
                         follower_id = str(self.robot_id or "").lower()
-                        if (leader_id, follower_id) in (
-                            ("robot_left", "robot_right"),
-                            ("robot_right", "robot_left"),
-                        ):
+                        if (leader_id, follower_id) in (("robot_left", "robot_right"), ("robot_right", "robot_left")):
                             for idx in (0, 4):
                                 try:
                                     v = a[idx]
@@ -433,10 +404,7 @@ class RobotAppMQTT_SeparatedTopics:
             return
 
         # 명령 처리: 브로드캐스트/개별 토픽
-        if msg.topic not in (
-            self.topic_command,
-            getattr(self, "topic_command_direct", None),
-        ):
+        if msg.topic not in (self.topic_command, getattr(self, "topic_command_direct", None)):
             return
 
         # 다중 로봇: robot_id가 지정되어 있고, 내 로봇이 아니면 무시 (broadcast: 'all' 허용)
@@ -480,88 +448,54 @@ class RobotAppMQTT_SeparatedTopics:
             self.CMD_END_FOLLOW,
         }
         if cmd not in valid:
-            self._send(
-                {
-                    "type": "error",
-                    "ts": now_iso(),
-                    "error": "unknown_command",
-                    "command": cmd,
-                }
-            )
+            self._send({"type": "error", "ts": now_iso(), "error": "unknown_command", "command": cmd})
             return
 
         # ack 전송
-        self._send(
-            {"type": "ack", "ts": now_iso(), "command": cmd, "status": "accepted"}
-        )
+        self._send({"type": "ack", "ts": now_iso(), "command": cmd, "status": "accepted"})
 
         # 선점(기존 동작 중단)
         self.log.info("preempt then dispatch | command=%s", cmd)
         self._preempt_current()
 
         if cmd == self.CMD_START_FT:
-            self._cmd_start_face_tracking(cmd)
-            return
+            self._cmd_start_face_tracking(cmd); return
         if cmd == self.CMD_STOP_FT:
-            self._cmd_stop_face_tracking(cmd)
-            return
+            self._cmd_stop_face_tracking(cmd); return
         if cmd == self.CMD_MAKE_HEART:
-            self._cmd_make_heart(cmd)
-            return
+            self._cmd_make_heart(cmd); return
         if cmd == self.CMD_MAKE_HUG:
-            self._cmd_hug(cmd)
-            return
+            self._cmd_hug(cmd); return
         if cmd == self.CMD_MAKE_HELLO:
-            self._cmd_hello(cmd)
-            return
+            self._cmd_hello(cmd); return
         if cmd == self.CMD_SCISSORS:
-            self._cmd_scissors(cmd)
-            return
+            self._cmd_scissors(cmd); return
         if cmd == self.CMD_ROCK:
-            self._cmd_rock(cmd)
-            return
+            self._cmd_rock(cmd); return
         if cmd == self.CMD_PAPER:
-            self._cmd_paper(cmd)
-            return
+            self._cmd_paper(cmd); return
         if cmd == self.CMD_INIT_POSE:
-            self._cmd_init_pose(cmd)
-            return
+            self._cmd_init_pose(cmd); return
         if cmd == self.CMD_GOOD_MORNING:
-            self._cmd_good_morning(cmd)
-            return
+            self._cmd_good_morning(cmd); return
         if cmd == self.CMD_GOOD_NIGHT:
-            self._cmd_good_night(cmd)
-            return
+            self._cmd_good_night(cmd); return
         if cmd == self.CMD_HUNGRY:
-            self._cmd_hungry(cmd)
-            return
+            self._cmd_hungry(cmd); return
         if cmd == self.CMD_ATE_ALL:
-            self._cmd_ate_all(cmd)
-            return
+            self._cmd_ate_all(cmd); return
         if cmd == self.CMD_SET_JOINT:
-            self._cmd_set_joint(self.CMD_SET_JOINT, data)
-            return
+            self._cmd_set_joint(self.CMD_SET_JOINT, data); return
         if cmd == self.CMD_SET_JOINTS:
-            self._cmd_set_joints(self.CMD_SET_JOINTS, data)
-            return
+            self._cmd_set_joints(self.CMD_SET_JOINTS, data); return
         if cmd == self.CMD_NUDGE_JOINT:
-            self._cmd_nudge_joint(self.CMD_NUDGE_JOINT, data)
-            return
+            self._cmd_nudge_joint(self.CMD_NUDGE_JOINT, data); return
         if cmd == self.CMD_START_FOLLOW:
-            self._cmd_start_follow(data)
-            return
+            self._cmd_start_follow(data); return
         if cmd == self.CMD_END_FOLLOW:
-            self._cmd_end_follow()
-            return
+            self._cmd_end_follow(); return
 
-        self._send(
-            {
-                "type": "error",
-                "ts": now_iso(),
-                "error": "unknown_command",
-                "command": cmd,
-            }
-        )
+        self._send({"type": "error", "ts": now_iso(), "error": "unknown_command", "command": cmd})
 
     # -------------- 명령 헬퍼 --------------
     def _preempt_current(self):
@@ -588,232 +522,90 @@ class RobotAppMQTT_SeparatedTopics:
     def _cmd_start_face_tracking(self, cmd: str):
         if self.face_tracking is None:
             self.log.warning("face_tracking unavailable")
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "arm_or_tracker_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "arm_or_tracker_unavailable"})
             return
         self.log.info("starting face_tracking")
         started = self.face_tracking.start()
-        self._send(
-            {
-                "type": "result",
-                "ts": now_iso(),
-                "command": cmd,
-                "status": (
-                    "running"
-                    if started or self.face_tracking.is_running()
-                    else "already_running"
-                ),
-            }
-        )
+        self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": ("running" if started or self.face_tracking.is_running() else "already_running")})
 
     def _cmd_stop_face_tracking(self, cmd: str):
         if self.face_tracking is None:
             self.log.warning("stop face_tracking but tracker unavailable")
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "tracker_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "tracker_unavailable"})
             return
         self.log.info("stopping face_tracking")
         stopped = self.face_tracking.stop()
-        self._send(
-            {
-                "type": "result",
-                "ts": now_iso(),
-                "command": cmd,
-                "status": ("stopped" if stopped else "not_running"),
-            }
-        )
+        self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": ("stopped" if stopped else "not_running")})
 
     def _cmd_make_heart(self, cmd: str):
         if self.actions is None:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "arm_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "arm_unavailable"})
             return
-        self._start_action(
-            cmd, lambda cancel: self.actions.make_heart(cancel_event=cancel)
-        )
+        self._start_action(cmd, lambda cancel: self.actions.make_heart(cancel_event=cancel))
 
     def _cmd_hug(self, cmd: str):
         if self.actions is None:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "arm_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "arm_unavailable"})
             return
         self._start_action(cmd, lambda cancel: self.actions.hug(cancel_event=cancel))
 
     def _cmd_init_pose(self, cmd: str):
         if self.actions is None:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "arm_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "arm_unavailable"})
             return
-        self._start_action(
-            cmd, lambda cancel: self.actions.init_pose(cancel_event=cancel)
-        )
+        self._start_action(cmd, lambda cancel: self.actions.init_pose(cancel_event=cancel))
 
     def _cmd_hello(self, cmd: str):
         if self.actions is None:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "arm_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "arm_unavailable"})
             return
         self._start_action(cmd, lambda cancel: self.actions.hello(cancel_event=cancel))
 
     def _cmd_good_morning(self, cmd: str):
         if self.actions is None:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "arm_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "arm_unavailable"})
             return
-        self._start_action(
-            cmd, lambda cancel: self.actions.good_morning(cancel_event=cancel)
-        )
+        self._start_action(cmd, lambda cancel: self.actions.good_morning(cancel_event=cancel))
 
     def _cmd_good_night(self, cmd: str):
         if self.actions is None:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "arm_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "arm_unavailable"})
             return
-        self._start_action(
-            cmd, lambda cancel: self.actions.good_night(cancel_event=cancel)
-        )
+        self._start_action(cmd, lambda cancel: self.actions.good_night(cancel_event=cancel))
 
     def _cmd_hungry(self, cmd: str):
         if self.actions is None:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "arm_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "arm_unavailable"})
             return
         self._start_action(cmd, lambda cancel: self.actions.hungry(cancel_event=cancel))
 
     def _cmd_ate_all(self, cmd: str):
         if self.actions is None:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "arm_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "arm_unavailable"})
             return
-        self._start_action(
-            cmd, lambda cancel: self.actions.ate_all(cancel_event=cancel)
-        )
+        self._start_action(cmd, lambda cancel: self.actions.ate_all(cancel_event=cancel))
 
     def _cmd_scissors(self, cmd: str):
         if self.actions is None:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "arm_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "arm_unavailable"})
             return
-        self._start_action(
-            cmd, lambda cancel: self.actions.scissors(cancel_event=cancel)
-        )
+        self._start_action(cmd, lambda cancel: self.actions.scissors(cancel_event=cancel))
 
     def _cmd_rock(self, cmd: str):
         if self.actions is None:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "arm_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "arm_unavailable"})
             return
         self._start_action(cmd, lambda cancel: self.actions.rock(cancel_event=cancel))
 
     def _cmd_paper(self, cmd: str):
         if self.actions is None:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "arm_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "arm_unavailable"})
             return
         self._start_action(cmd, lambda cancel: self.actions.paper(cancel_event=cancel))
 
     def _cmd_set_joint(self, cmd: str, data: Dict[str, Any]):
         if self.actions is None:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "arm_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "arm_unavailable"})
             return
         sid = data.get("id") or data.get("sid")
         angle = data.get("angle")
@@ -823,26 +615,10 @@ class RobotAppMQTT_SeparatedTopics:
             if not 1 <= sid_i <= 6:
                 raise ValueError("sid_out_of_range")
         except Exception:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "invalid_sid",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "invalid_sid"})
             return
         if angle is None:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "missing_angle",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "missing_angle"})
             return
         try:
             self._last_manual_ts = time.time()
@@ -850,28 +626,12 @@ class RobotAppMQTT_SeparatedTopics:
             pass
         self.log.info("set_joint request | sid=%s angle=%s t=%s", sid, angle, t)
         outcome = self.actions.set_joint(sid, angle, t)
-        self._send(
-            {
-                "type": "result",
-                "ts": now_iso(),
-                "command": cmd,
-                "status": ("ok" if outcome == "ok" else "error"),
-                "outcome": outcome,
-            }
-        )
+        self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": ("ok" if outcome == "ok" else "error"), "outcome": outcome})
         self.log.info("set_joint outcome | %s", outcome)
 
     def _cmd_set_joints(self, cmd: str, data: Dict[str, Any]):
         if self.actions is None:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "arm_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "arm_unavailable"})
             return
         angles = data.get("angles")
         t = data.get("time_ms", 500)
@@ -880,27 +640,11 @@ class RobotAppMQTT_SeparatedTopics:
         except Exception:
             pass
         outcome = self.actions.set_joints(angles, t)
-        self._send(
-            {
-                "type": "result",
-                "ts": now_iso(),
-                "command": cmd,
-                "status": ("ok" if outcome == "ok" else "error"),
-                "outcome": outcome,
-            }
-        )
+        self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": ("ok" if outcome == "ok" else "error"), "outcome": outcome})
 
     def _cmd_nudge_joint(self, cmd: str, data: Dict[str, Any]):
         if self.actions is None:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "arm_unavailable",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "arm_unavailable"})
             return
         sid = data.get("id") or data.get("sid")
         delta = data.get("delta", 0)
@@ -910,43 +654,19 @@ class RobotAppMQTT_SeparatedTopics:
             if not 1 <= sid_i <= 6:
                 raise ValueError("sid_out_of_range")
         except Exception:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "invalid_sid",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "invalid_sid"})
             return
         try:
             int(delta)
         except Exception:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "error",
-                    "error": "invalid_delta",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": "error", "error": "invalid_delta"})
             return
         try:
             self._last_manual_ts = time.time()
         except Exception:
             pass
         outcome = self.actions.nudge_joint(sid, delta, t)
-        self._send(
-            {
-                "type": "result",
-                "ts": now_iso(),
-                "command": cmd,
-                "status": ("ok" if outcome == "ok" else "error"),
-                "outcome": outcome,
-            }
-        )
+        self._send({"type": "result", "ts": now_iso(), "command": cmd, "status": ("ok" if outcome == "ok" else "error"), "outcome": outcome})
 
     # ---- Local follow mode (no-backend) ----
     def _cmd_start_follow(self, data: Dict[str, Any]):
@@ -954,60 +674,28 @@ class RobotAppMQTT_SeparatedTopics:
         follower = str(data.get("follower") or self._follow_default_follower)
         t = int(data.get("time_ms") or self._follow_default_time_ms)
         if self.robot_id != follower:
-            self.log.info(
-                "start_follow ignored: not follower | me=%s follower=%s",
-                self.robot_id,
-                follower,
-            )
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": self.CMD_START_FOLLOW,
-                    "status": "ignored",
-                    "outcome": "not_follower",
-                }
-            )
+            self.log.info("start_follow ignored: not follower | me=%s follower=%s", self.robot_id, follower)
+            self._send({"type": "result", "ts": now_iso(), "command": self.CMD_START_FOLLOW, "status": "ignored", "outcome": "not_follower"})
             return
         self._follow_active = True
         self._follow_leader = leader
         self._follow_time_ms = max(0, t)
         self.log.info("start_follow | leader=%s follower=%s t=%s", leader, follower, t)
-        self._send(
-            {
-                "type": "result",
-                "ts": now_iso(),
-                "command": self.CMD_START_FOLLOW,
-                "status": "started",
-                "outcome": {
-                    "leader": leader,
-                    "follower": follower,
-                    "time_ms": self._follow_time_ms,
-                },
-            }
-        )
+        self._send({
+            "type": "result",
+            "ts": now_iso(),
+            "command": self.CMD_START_FOLLOW,
+            "status": "started",
+            "outcome": {"leader": leader, "follower": follower, "time_ms": self._follow_time_ms},
+        })
 
     def _cmd_end_follow(self):
         if not self._follow_active:
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": self.CMD_END_FOLLOW,
-                    "status": "not_running",
-                }
-            )
+            self._send({"type": "result", "ts": now_iso(), "command": self.CMD_END_FOLLOW, "status": "not_running"})
             return
         self._follow_active = False
         self._follow_leader = None
-        self._send(
-            {
-                "type": "result",
-                "ts": now_iso(),
-                "command": self.CMD_END_FOLLOW,
-                "status": "stopped",
-            }
-        )
+        self._send({"type": "result", "ts": now_iso(), "command": self.CMD_END_FOLLOW, "status": "stopped"})
 
     def _start_action(self, cmd_name: str, action_callable):
         with self._cmd_lock:
@@ -1020,43 +708,18 @@ class RobotAppMQTT_SeparatedTopics:
                     self.log.info("action start | %s", cmd_name)
                     outcome = action_callable(cancel_event)
                     status = "completed" if not cancel_event.is_set() else "cancelled"
-                    self._send(
-                        {
-                            "type": "result",
-                            "ts": now_iso(),
-                            "command": cmd_name,
-                            "status": status,
-                            "outcome": outcome,
-                        }
-                    )
-                    self.log.info(
-                        "action result | %s | %s (%s)", cmd_name, status, outcome
-                    )
+                    self._send({"type": "result", "ts": now_iso(), "command": cmd_name, "status": status, "outcome": outcome})
+                    self.log.info("action result | %s | %s (%s)", cmd_name, status, outcome)
                 except Exception as e:
                     self.log.exception("action error | %s | %s", cmd_name, e)
-                    self._send(
-                        {
-                            "type": "result",
-                            "ts": now_iso(),
-                            "command": cmd_name,
-                            "status": "error",
-                            "error": str(e),
-                        }
-                    )
+                    self._send({"type": "result", "ts": now_iso(), "command": cmd_name, "status": "error", "error": str(e)})
                 finally:
                     with self._cmd_lock:
                         self._action_thread = None
                         self._action_cancel = None
                         self._current_cmd = None
 
-            self._send(
-                {
-                    "type": "progress",
-                    "ts": now_iso(),
-                    "command": cmd_name,
-                    "status": "started",
-                }
-            )
+            self._send({"type": "progress", "ts": now_iso(), "command": cmd_name, "status": "started"})
             t = threading.Thread(target=_runner, name=f"Action-{cmd_name}", daemon=True)
             self._action_thread = t
             t.start()
@@ -1097,11 +760,7 @@ class RobotAppMQTT_SeparatedTopics:
             while not self._telemetry_stop.is_set():
                 now_t = time.time()
                 is_active = (now_t - getattr(self, "_last_manual_ts", 0.0)) < 3.0
-                sleep_sec = (
-                    (interval_ms / 1000.0)
-                    if is_active
-                    else max(0.3, (interval_ms * 2) / 1000.0)
-                )
+                sleep_sec = ((interval_ms / 1000.0) if is_active else max(0.3, (interval_ms * 2) / 1000.0))
                 if self.arm is not None:
 
                     def _read_angles(force: bool = False) -> Optional[list]:

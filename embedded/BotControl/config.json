@@ -53,8 +53,12 @@
 	"gm_wave_ms": 380,
 	"gm_wave_overlap_ms": 100,
 	"gm_wave_repeat": 2,
-	"ate_move_ms": 1000,
+	"ate_move_ms": 800,
 	"ate_overlap_ms": 120,
-	"ate_wave_ms": 300,
-	"ate_wave_repeat": 2
+	"ate_pat_ms": 400,
+	"ate_pat_repeat": 4,
+	"rps_ready_ms": 1500,
+	"rps_ready_overlap_ms": 100,
+	"rps_gesture_ms": 500,
+	"rps_gesture_overlap_ms": 80
 }

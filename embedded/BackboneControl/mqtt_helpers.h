@@ -8,55 +8,45 @@ const int daylightOffset_sec = 0;
 
 // WiFi에 연결하는 함수
 void connectWiFi() {
+  // 이미 연결되어 있다면 즉시 리턴
   if (WiFi.status() == WL_CONNECTED) {
     return;
   }
 
-  static bool wifiConnecting = false;
-  if (wifiConnecting) {
-    return;
-  }
-
-  wifiConnecting = true; // 연결 시도 시작 플래그
-  WiFi.mode(WIFI_STA);
-
   Serial.print("Connecting to WiFi: ");
   Serial.println(WIFI_SSID);
+
+  WiFi.disconnect(); 
+  WiFi.mode(WIFI_OFF); 
+  delay(100);
+  WiFi.mode(WIFI_STA);
   
   WiFi.begin(WIFI_SSID, WIFI_PASS);
-  Serial.print("WiFi connecting");
   
-  uint32_t start = millis();
+  // 타임아웃 체크 (약 10초)
+  int attempt = 0;
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
     Serial.print(".");
-    if (millis() - start > 20000) { // 20초 타임아웃
-      Serial.println("\nWiFi connection failed. Retrying...");
-      
-      wifiConnecting = false; // 플래그를 false로 설정하여 loop()에서 재시도할 수 있도록 함
-      return; 
+    attempt++;
+    
+    if (attempt > 20) { // 10초 경과
+      Serial.println("\nWiFi connection failed (Timeout). Will retry later.");
+      return; // 루프를 빠져나가서 메인 루프가 다른 일(재시도 타이머 등)을 하게 해줌
     }
   }
   
-  wifiConnecting = false; // 연결 성공
   Serial.println("\nWiFi connected!");
   Serial.print("IP address: ");
   Serial.println(WiFi.localIP());
 
-  // ===== NTP 시간 동기화 =====
-  Serial.print("Setting up time using NTP...");
+  // NTP 시간 동기화
   configTime(gmtOffset_sec, daylightOffset_sec, "pool.ntp.org");
   struct tm timeinfo;
-  if (!getLocalTime(&timeinfo)) {
-    Serial.println("Failed to obtain time");
-    // (시간 동기화 실패 시에도 일단 계속 진행)
-  } else {
+  if (getLocalTime(&timeinfo)) {
     Serial.println("Time synchronized");
-    Serial.println(&timeinfo, "%A, %B %d %Y %H:%M:%S");
   }
-  // ======================================
 }
-
 
 // 주기적 상태 발행 함수 (loop에서 호출됨)
 void publishStatus() {

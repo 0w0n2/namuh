@@ -70,10 +70,7 @@ void setup() {
 
   Serial.println("ESP32 Neck Servo Control via MQTT (Multi-File)");
 
-  // 수동으로 WiFi 연결을 관리하므로, ESP32의 자동 재연결 기능은 비활성화합니다.
-  WiFi.setAutoReconnect(false);
   delay(100);
-
   // 서보모터 초기화 (servo_actions.h)
   initServos();
 
@@ -85,7 +82,7 @@ void setup() {
 }
 
 void loop() {
-  // WiFi 연결부터 확인하고, 끊겼으면 아무것도 하지 않음.
+  // WiFi 끊김 체크
   if (WiFi.status() != WL_CONNECTED) {
     // 10초마다 재연결 시도
     static unsigned long lastWifiReconnectAttempt = 0;
@@ -93,12 +90,11 @@ void loop() {
       lastWifiReconnectAttempt = millis();
       connectWiFi(); // mqtt_helpers.h 에 있는 함수
     }
-    return; // WiFi 연결될 때까지 아래 로직 실행 안 함
+    return; // WiFi 없으면 동작 중지
   }
 
   // MQTT 연결 확인
   if (!mqttClient.connected()) {
-    // 5초마다 재연결 시도
     static unsigned long lastMqttReconnectAttempt = 0;
     if (millis() - lastMqttReconnectAttempt > 5000) {
       lastMqttReconnectAttempt = millis();

@@ -187,25 +187,23 @@ class RobotAppMQTT_SeparatedTopics:
         except Exception:
             self.arm_right = None
 
-        # ArmActions (양팔 제어용 - 임시로 왼팔 기준)
+        # ArmActions는 현재 비활성화 (face tracking만 사용)
         self.actions = None
-        try:
-            # 왼팔 기준 ArmActions 생성 (수동 제어는 별도 처리)
-            self.actions = (
-                ArmActions(
-                    arm_device=self.arm_left,
-                    arm_lock=self._arm_io_lock_left,
-                    robot_id="robot_left",
-                    config=self._config,
-                )
-                if self.arm_left is not None
-                else None
-            )
-            # 초기 자세는 face tracking이 설정하므로 생략
-            # if self.actions is not None:
-            #     self.actions.set_ready_pose()
-        except Exception:
-            self.actions = None
+        # try:
+        #     self.actions = (
+        #         ArmActions(
+        #             arm_device=self.arm_left,
+        #             arm_lock=self._arm_io_lock_left,
+        #             robot_id="robot_left",
+        #             config=self._config,
+        #         )
+        #         if self.arm_left is not None
+        #         else None
+        #     )
+        #     if self.actions is not None:
+        #         self.actions.set_ready_pose()
+        # except Exception:
+        #     self.actions = None
 
         self._cmd_lock = threading.Lock()
         self._current_cmd = None
@@ -241,9 +239,9 @@ class RobotAppMQTT_SeparatedTopics:
             self.arm_port_left or "default",
             self.arm_port_right or "none",
         )
-        # Joint stream 시작 (양팔 텔레메트리)
-        if self.arm_left is not None or self.arm_right is not None:
-            self._start_joint_stream(interval_ms=update_interval_ms)
+        # Joint stream은 face tracking에서 관리하므로 별도 시작 안 함
+        # if self.arm_left is not None or self.arm_right is not None:
+        #     self._start_joint_stream(interval_ms=update_interval_ms)
 
         # MQTT 클라이언트
         client_id = f"robot-app-sep-{self.robot_id}-{os.getpid()}"
@@ -806,11 +804,20 @@ class RobotAppMQTT_SeparatedTopics:
         self._start_action(cmd, lambda cancel: self.actions.paper(cancel_event=cancel))
 
     def _cmd_set_joint(self, cmd: str, data: Dict[str, Any]):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
         sid = data.get("id") or data.get("sid")
         angle = data.get("angle")
         t = data.get("time_ms", 500)
-        target_robot = data.get("target_robot", "both")  # "left", "right", "both"
-
         try:
             sid_i = int(sid)
             if not 1 <= sid_i <= 6:
@@ -841,117 +848,63 @@ class RobotAppMQTT_SeparatedTopics:
             self._last_manual_ts = time.time()
         except Exception:
             pass
-
-        self.log.info(
-            "set_joint request | sid=%s angle=%s t=%s target=%s",
-            sid,
-            angle,
-            t,
-            target_robot,
-        )
-
-        # 양팔 직접 제어
-        outcomes = []
-        try:
-            angle_int = max(0, min(180, int(angle)))
-            t_int = max(0, int(t))
-
-            if target_robot in ("left", "both") and self.arm_left is not None:
-                try:
-                    with self._arm_io_lock_left:
-                        self.arm_left.Arm_serial_servo_write(sid_i, angle_int, t_int)
-                    outcomes.append("left:ok")
-                except Exception as e:
-                    outcomes.append(f"left:error:{e}")
-
-            if target_robot in ("right", "both") and self.arm_right is not None:
-                try:
-                    # S1, S5는 반전 적용
-                    angle_right = angle_int
-                    if sid_i in (1, 5):  # S1, S5
-                        angle_right = 180 - angle_int
-                    with self._arm_io_lock_right:
-                        self.arm_right.Arm_serial_servo_write(sid_i, angle_right, t_int)
-                    outcomes.append("right:ok")
-                except Exception as e:
-                    outcomes.append(f"right:error:{e}")
-
-            outcome = ", ".join(outcomes) if outcomes else "no_arms_available"
-        except Exception as e:
-            outcome = f"error:{e}"
-
+        self.log.info("set_joint request | sid=%s angle=%s t=%s", sid, angle, t)
+        outcome = self.actions.set_joint(sid, angle, t)
         self._send(
             {
                 "type": "result",
                 "ts": now_iso(),
                 "command": cmd,
-                "status": ("ok" if "ok" in outcome else "error"),
+                "status": ("ok" if outcome == "ok" else "error"),
                 "outcome": outcome,
             }
         )
         self.log.info("set_joint outcome | %s", outcome)
 
     def _cmd_set_joints(self, cmd: str, data: Dict[str, Any]):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
         angles = data.get("angles")
         t = data.get("time_ms", 500)
-        target_robot = data.get("target_robot", "both")  # "left", "right", "both"
-
         try:
             self._last_manual_ts = time.time()
         except Exception:
             pass
-
-        # 양팔 직접 제어
-        outcomes = []
-        try:
-            if not isinstance(angles, (list, tuple)) or len(angles) != 6:
-                outcomes.append("error:invalid_angles")
-            else:
-                arr = [max(0, min(180, int(a))) for a in angles]
-                t_int = max(0, int(t))
-
-                if target_robot in ("left", "both") and self.arm_left is not None:
-                    try:
-                        with self._arm_io_lock_left:
-                            self.arm_left.Arm_serial_servo_write6_array(arr, t_int)
-                        outcomes.append("left:ok")
-                    except Exception as e:
-                        outcomes.append(f"left:error:{e}")
-
-                if target_robot in ("right", "both") and self.arm_right is not None:
-                    try:
-                        # S1, S5 반전 적용
-                        arr_right = list(arr)
-                        arr_right[0] = 180 - arr[0]  # S1
-                        arr_right[4] = 180 - arr[4]  # S5
-                        with self._arm_io_lock_right:
-                            self.arm_right.Arm_serial_servo_write6_array(
-                                arr_right, t_int
-                            )
-                        outcomes.append("right:ok")
-                    except Exception as e:
-                        outcomes.append(f"right:error:{e}")
-
-                outcome = ", ".join(outcomes) if outcomes else "no_arms_available"
-        except Exception as e:
-            outcome = f"error:{e}"
-
+        outcome = self.actions.set_joints(angles, t)
         self._send(
             {
                 "type": "result",
                 "ts": now_iso(),
                 "command": cmd,
-                "status": ("ok" if "ok" in outcome else "error"),
+                "status": ("ok" if outcome == "ok" else "error"),
                 "outcome": outcome,
             }
         )
 
     def _cmd_nudge_joint(self, cmd: str, data: Dict[str, Any]):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
         sid = data.get("id") or data.get("sid")
         delta = data.get("delta", 0)
         t = data.get("time_ms", 300)
-        target_robot = data.get("target_robot", "both")  # "left", "right", "both"
-
         try:
             sid_i = int(sid)
             if not 1 <= sid_i <= 6:
@@ -984,55 +937,13 @@ class RobotAppMQTT_SeparatedTopics:
             self._last_manual_ts = time.time()
         except Exception:
             pass
-
-        # 양팔 직접 제어
-        outcomes = []
-        try:
-            d = int(delta)
-            t_int = max(0, int(t))
-
-            if target_robot in ("left", "both") and self.arm_left is not None:
-                try:
-                    with self._arm_io_lock_left:
-                        raw = self.arm_left.Arm_serial_servo_read(sid_i)
-                    if raw is not None:
-                        current = int(raw)
-                        target = max(0, min(180, current + d))
-                        with self._arm_io_lock_left:
-                            self.arm_left.Arm_serial_servo_write(sid_i, target, t_int)
-                        outcomes.append("left:ok")
-                    else:
-                        outcomes.append("left:read_failed")
-                except Exception as e:
-                    outcomes.append(f"left:error:{e}")
-
-            if target_robot in ("right", "both") and self.arm_right is not None:
-                try:
-                    with self._arm_io_lock_right:
-                        raw = self.arm_right.Arm_serial_servo_read(sid_i)
-                    if raw is not None:
-                        current = int(raw)
-                        # S1, S5는 반전된 상태이므로 delta도 반대로 적용
-                        delta_right = -d if sid_i in (1, 5) else d
-                        target = max(0, min(180, current + delta_right))
-                        with self._arm_io_lock_right:
-                            self.arm_right.Arm_serial_servo_write(sid_i, target, t_int)
-                        outcomes.append("right:ok")
-                    else:
-                        outcomes.append("right:read_failed")
-                except Exception as e:
-                    outcomes.append(f"right:error:{e}")
-
-            outcome = ", ".join(outcomes) if outcomes else "no_arms_available"
-        except Exception as e:
-            outcome = f"error:{e}"
-
+        outcome = self.actions.nudge_joint(sid, delta, t)
         self._send(
             {
                 "type": "result",
                 "ts": now_iso(),
                 "command": cmd,
-                "status": ("ok" if "ok" in outcome else "error"),
+                "status": ("ok" if outcome == "ok" else "error"),
                 "outcome": outcome,
             }
         )
@@ -1175,14 +1086,11 @@ class RobotAppMQTT_SeparatedTopics:
         if getattr(self, "_telemetry_thread", None):
             return
         self._telemetry_stop = threading.Event()
-        self._telemetry_seq_left = 0
-        self._telemetry_seq_right = 0
+        self._telemetry_seq = 0
 
         def _loop():
-            last_left = [None] * 6
-            last_right = [None] * 6
-            first_sent_left = False
-            first_sent_right = False
+            last = [None] * 6
+            first_sent = False
             force_interval_s = 1.0
             last_force = 0.0
             min_delta = 1.0
@@ -1194,48 +1102,42 @@ class RobotAppMQTT_SeparatedTopics:
                     if is_active
                     else max(0.3, (interval_ms * 2) / 1000.0)
                 )
+                if self.arm is not None:
 
-                def _read_angles(arm, lock, force: bool = False) -> Optional[list]:
-                    if arm is None:
-                        return None
-                    try:
-                        res = []
-                        acquired = False
-                        if force:
-                            acquired = lock.acquire(timeout=0.2)
-                        else:
-                            acquired = lock.acquire(blocking=False)
-                        if not acquired:
-                            return None
+                    def _read_angles(force: bool = False) -> Optional[list]:
                         try:
-                            for i in range(6):
-                                val = arm.Arm_serial_servo_read(i + 1)
-                                res.append(int(val) if val is not None else None)
-                                time.sleep(0.003)
-                        finally:
+                            res = []
+                            acquired = False
+                            if force:
+                                acquired = self._arm_io_lock.acquire(timeout=0.2)
+                            else:
+                                acquired = self._arm_io_lock.acquire(blocking=False)
+                            if not acquired:
+                                return None
                             try:
-                                lock.release()
-                            except Exception:
-                                pass
-                        return res
-                    except Exception:
-                        return None
+                                for i in range(6):
+                                    val = self.arm.Arm_serial_servo_read(i + 1)
+                                    res.append(int(val) if val is not None else None)
+                                    time.sleep(0.003)
+                            finally:
+                                try:
+                                    self._arm_io_lock.release()
+                                except Exception:
+                                    pass
+                            return res
+                        except Exception:
+                            return None
 
-                force = (now_t - last_force) >= force_interval_s
-
-                # 왼팔 텔레메트리
-                if self.arm_left is not None:
-                    angles_left = _read_angles(
-                        self.arm_left, self._arm_io_lock_left, force=force
-                    )
-                    if angles_left is not None:
+                    force = (now_t - last_force) >= force_interval_s
+                    angles = _read_angles(force=force)
+                    if angles is not None:
                         should_send = False
-                        if not first_sent_left:
+                        if not first_sent:
                             should_send = True
                         else:
                             for i in range(6):
-                                a_new = angles_left[i]
-                                a_old = last_left[i]
+                                a_new = angles[i]
+                                a_old = last[i]
                                 if a_new is None or a_old is None:
                                     if a_new != a_old:
                                         should_send = True
@@ -1249,54 +1151,16 @@ class RobotAppMQTT_SeparatedTopics:
                         if should_send:
                             payload = {
                                 "type": "joint_state",
-                                "angles": angles_left,
+                                "angles": angles,
                                 "ts": now_iso(),
-                                "robot_id": "robot_left",
-                                "seq": self._telemetry_seq_left,
+                                "robot_id": self.robot_id,
+                                "seq": self._telemetry_seq,
                             }
                             self._send(payload)
-                            self._telemetry_seq_left += 1
-                            last_left = list(angles_left)
+                            self._telemetry_seq += 1
+                            last = list(angles)
                             last_force = now_t
-                            first_sent_left = True
-
-                # 오른팔 텔레메트리
-                if self.arm_right is not None:
-                    angles_right = _read_angles(
-                        self.arm_right, self._arm_io_lock_right, force=force
-                    )
-                    if angles_right is not None:
-                        should_send = False
-                        if not first_sent_right:
-                            should_send = True
-                        else:
-                            for i in range(6):
-                                a_new = angles_right[i]
-                                a_old = last_right[i]
-                                if a_new is None or a_old is None:
-                                    if a_new != a_old:
-                                        should_send = True
-                                        break
-                                else:
-                                    if abs(a_new - a_old) >= min_delta:
-                                        should_send = True
-                                        break
-                            if not should_send and force:
-                                should_send = True
-                        if should_send:
-                            payload = {
-                                "type": "joint_state",
-                                "angles": angles_right,
-                                "ts": now_iso(),
-                                "robot_id": "robot_right",
-                                "seq": self._telemetry_seq_right,
-                            }
-                            self._send(payload)
-                            self._telemetry_seq_right += 1
-                            last_right = list(angles_right)
-                            last_force = now_t
-                            first_sent_right = True
-
+                            first_sent = True
                 time.sleep(max(0.08, sleep_sec))
 
         t = threading.Thread(target=_loop, name="JointTelemetrySep", daemon=True)

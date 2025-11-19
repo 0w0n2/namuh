@@ -8,40 +8,54 @@ from . import PID
 
 class FaceTrackingController:
     """
-    얼굴을 검출하고 팔을 움직여 따라가도록 제어하는 페이스 트래킹 컨트롤러.
+    얼굴을 검출하고 양쪽 팔을 움직여 따라가도록 제어하는 페이스 트래킹 컨트롤러.
 
-    레퍼런스 구현과 유사한 PID 제어기를 사용하며, 콜백을 통해 주기적으로
-    상태 업데이트를 발행합니다.
+    - 단일 카메라 사용 (오른쪽 팔에 장착)
+    - 양팔 제어: 왼팔/오른팔 모두 움직임 (S1, S4만 사용)
+    - 기본 위치: 왼팔 [90,90,0,60,90,90], 오른팔 [90,90,0,60,90,90] (S1,S5 반전)
+    - 범위 벗어남: 5초 후 초기 위치 복귀 (2000ms)
+    - 얼굴 재인식 시 즉시 추적 재개
 
     콜백 시그니처: callback(event: dict)
     이벤트 예시: {
         "type": "face_tracking", "detected": bool, "bbox": {x,y,w,h}?,
-        "joints": [s1..s6], "ts": "..."
+        "joints_left": [s1..s6], "joints_right": [s1..s6], "ts": "..."
     }
     """
 
     def __init__(
         self,
-        arm_device,  # Arm_Lib.Arm_Device()
+        arm_device_left,  # 왼팔 Arm_Lib.Arm_Device()
+        arm_device_right,  # 오른팔 Arm_Lib.Arm_Device()
         camera_index: int = 0,
         update_interval_ms: int = 200,
     ):
-        self._arm = arm_device
+        self._arm_left = arm_device_left
+        self._arm_right = arm_device_right
         self._camera_index = camera_index
         self._update_interval_ms = max(50, update_interval_ms)
         self._thread: Optional[threading.Thread] = None
         self._stop_event = threading.Event()
         self._lock = threading.Lock()
         # 외부에서 Arm I/O 공유 락을 주입(setter)할 수 있습니다. 미제공 시 내부 락 사용.
-        self._arm_lock: Optional[threading.Lock] = None
+        self._arm_lock_left: Optional[threading.Lock] = None
+        self._arm_lock_right: Optional[threading.Lock] = None
         self._callback: Optional[Callable[[dict], None]] = None
 
-        # PID 및 타깃 상태값
-        self._target_servox = 90
-        self._target_servoy = 45
-        # 공용 PID 구현 사용(face_follow.py와 일관)
-        self._pid_x = PID.PositionalPID(0.25, 0.1, 0.05)
-        self._pid_y = PID.PositionalPID(0.25, 0.1, 0.05)
+        # 기본 위치 (중앙을 바라보는 자세)
+        self._default_left = [90, 90, 0, 60, 90, 90]
+        self._default_right = [90, 90, 0, 60, 90, 90]  # S1, S5는 명령 시 반전
+
+        # PID 및 타깃 상태값 (S1: 상하, S4: 좌우)
+        self._target_s1 = 90  # 상하 (공통)
+        self._target_s4 = 60  # 좌우 (공통)
+        # 공용 PID 구현 사용
+        self._pid_x = PID.PositionalPID(0.25, 0.1, 0.05)  # 좌우 (S4)
+        self._pid_y = PID.PositionalPID(0.25, 0.1, 0.05)  # 상하 (S1)
+
+        # 범위 벗어남 타이머
+        self._out_of_range_start: Optional[float] = None
+        self._in_reset_mode = False
 
         # 이 컨트롤러와 같은 폴더의 캐스케이드를 우선 로드하고, 없으면 cv2 기본 경로 사용
         local_dir = os.path.dirname(os.path.abspath(__file__))
@@ -56,9 +70,10 @@ class FaceTrackingController:
     def set_callback(self, callback: Callable[[dict], None]):
         self._callback = callback
 
-    def set_arm_io_lock(self, lock: threading.Lock):
+    def set_arm_io_locks(self, lock_left: threading.Lock, lock_right: threading.Lock):
         """컴포넌트 간 Arm_Lib 접근을 직렬화하기 위해 공유 Arm I/O 락을 주입합니다."""
-        self._arm_lock = lock
+        self._arm_lock_left = lock_left
+        self._arm_lock_right = lock_right
 
     def start(self) -> bool:
         with self._lock:
@@ -93,6 +108,42 @@ class FaceTrackingController:
             except Exception:
                 pass
 
+    def _is_out_of_range(self) -> bool:
+        """현재 관절 각도가 작동 가능 범위를 벗어났는지 확인"""
+        # S1: 30~150도, S4: 10~170도 정도로 제한 (안전 범위)
+        if not (30 <= self._target_s1 <= 150):
+            return True
+        if not (10 <= self._target_s4 <= 170):
+            return True
+        return False
+
+    def _reset_to_default(self, time_ms: int = 2000):
+        """양팔을 기본 위치로 복귀"""
+        try:
+            # 왼팔
+            joints_left = list(self._default_left)
+            if self._arm_lock_left is not None:
+                with self._arm_lock_left:
+                    self._arm_left.Arm_serial_servo_write6_array(joints_left, time_ms)
+            else:
+                self._arm_left.Arm_serial_servo_write6_array(joints_left, time_ms)
+
+            # 오른팔 (S1, S5 반전)
+            joints_right = list(self._default_right)
+            joints_right[0] = 180 - joints_right[0]  # S1 반전
+            joints_right[4] = 180 - joints_right[4]  # S5 반전
+            if self._arm_lock_right is not None:
+                with self._arm_lock_right:
+                    self._arm_right.Arm_serial_servo_write6_array(joints_right, time_ms)
+            else:
+                self._arm_right.Arm_serial_servo_write6_array(joints_right, time_ms)
+
+            # 타겟 값도 기본값으로 초기화
+            self._target_s1 = self._default_left[0]
+            self._target_s4 = self._default_left[3]
+        except Exception:
+            pass
+
     def _run(self):
         cap = cv.VideoCapture(self._camera_index)
         try:
@@ -105,10 +156,14 @@ class FaceTrackingController:
                     }
                 )
                 return
+
+            # 초기 위치로 이동
+            self._reset_to_default(time_ms=2000)
+
             last_emit = 0.0
             last_cmd = 0.0
-            last_servox: Optional[int] = None
-            last_servoy: Optional[int] = None
+            last_s1: Optional[int] = None
+            last_s4: Optional[int] = None
             min_cmd_interval = 0.15  # 초 단위. 서보 명령 빈도를 제한
             min_angle_delta = 1  # 도(degree) 단위. 미세 조정은 무시
             interval_s = self._update_interval_ms / 1000.0
@@ -125,10 +180,17 @@ class FaceTrackingController:
                 )
 
                 bbox: Optional[Tuple[int, int, int, int]] = None
+                now = time.time()
+
                 if len(faces) > 0:
                     x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
                     if w >= 10 and h >= 10:
                         bbox = (int(x), int(y), int(w), int(h))
+
+                        # 얼굴 인식 시 리셋 모드 해제 및 타이머 초기화
+                        self._in_reset_mode = False
+                        self._out_of_range_start = None
+
                         # 얼굴 중심 좌표
                         cx = x + w / 2.0
                         cy = y + h / 2.0
@@ -137,79 +199,98 @@ class FaceTrackingController:
                         dead_x = (260, 380)
                         dead_y = (180, 300)
 
-                        # X축(팬) 갱신
-                        if not (
-                            (self._target_servox >= 180 and cx <= 320)
-                            or (self._target_servox <= 0 and cx >= 320)
-                        ):
-                            if not (dead_x[0] <= cx <= dead_x[1]):
-                                self._pid_x.SystemOutput = cx
-                                self._pid_x.SetStepSignal(320)
-                                self._pid_x.SetInertiaTime(0.01, 0.1)
-                                target_valuex = int(1500 + self._pid_x.SystemOutput)
-                                self._target_servox = int((target_valuex - 500) / 10)
-                                if self._target_servox > 180:
-                                    self._target_servox = 180
-                                if self._target_servox < 0:
-                                    self._target_servox = 0
+                        # X축 → S4 (좌우) 갱신
+                        if not (dead_x[0] <= cx <= dead_x[1]):
+                            self._pid_x.SystemOutput = cx
+                            self._pid_x.SetStepSignal(320)
+                            self._pid_x.SetInertiaTime(0.01, 0.1)
+                            target_valuex = int(1500 + self._pid_x.SystemOutput)
+                            self._target_s4 = int((target_valuex - 500) / 10)
+                            self._target_s4 = max(0, min(180, self._target_s4))
 
-                        # Y축(틸트) 갱신
-                        if not (
-                            (self._target_servoy >= 180 and cy <= 240)
-                            or (self._target_servoy <= 0 and cy >= 240)
-                        ):
-                            if not (dead_y[0] <= cy <= dead_y[1]):
-                                self._pid_y.SystemOutput = cy
-                                self._pid_y.SetStepSignal(240)
-                                self._pid_y.SetInertiaTime(0.01, 0.1)
-                                target_valuey = int(1500 + self._pid_y.SystemOutput)
-                                self._target_servoy = (
-                                    int((target_valuey - 500) / 10) - 45
-                                )
-                                if self._target_servoy > 360:
-                                    self._target_servoy = 360
-                                if self._target_servoy < 0:
-                                    self._target_servoy = 0
+                        # Y축 → S1 (상하) 갱신
+                        if not (dead_y[0] <= cy <= dead_y[1]):
+                            self._pid_y.SystemOutput = cy
+                            self._pid_y.SetStepSignal(240)
+                            self._pid_y.SetInertiaTime(0.01, 0.1)
+                            target_valuey = int(1500 + self._pid_y.SystemOutput)
+                            self._target_s1 = int((target_valuey - 500) / 10)
+                            self._target_s1 = max(0, min(180, self._target_s1))
 
-                        joints = [
-                            self._target_servox / 1.0,
-                            135,
-                            self._target_servoy / 2.0,
-                            self._target_servoy / 2.0,
-                            90,
-                            30,
-                        ]
-                        # 서보 명령에 레이트 리밋을 적용하고, 미세한 변경은 무시하여 떨림(jitter) 방지
+                        # 범위 체크
+                        if self._is_out_of_range():
+                            if self._out_of_range_start is None:
+                                self._out_of_range_start = now
+                            elif (
+                                now - self._out_of_range_start
+                            ) >= 5.0 and not self._in_reset_mode:
+                                # 5초 경과 → 초기 위치로 복귀
+                                self._in_reset_mode = True
+                                self._reset_to_default(time_ms=2000)
+                                self._out_of_range_start = None
+                        else:
+                            self._out_of_range_start = None
+
+                        # 양팔 관절 구성: S1(상하), S4(좌우)만 변경, 나머지는 기본값
+                        joints_left = list(self._default_left)
+                        joints_left[0] = self._target_s1  # S1
+                        joints_left[3] = self._target_s4  # S4
+
+                        joints_right = list(self._default_right)
+                        joints_right[0] = 180 - self._target_s1  # S1 반전
+                        joints_right[3] = self._target_s4  # S4 동일
+                        joints_right[4] = 180 - self._default_right[4]  # S5 반전
+
+                        # 서보 명령에 레이트 리밋 적용
                         now_cmd = time.time()
-                        sx = int(joints[0])
-                        sy = int(joints[2]) * 2  # 절반 적용 전의 원래 servoy를 근사
+                        s1 = int(self._target_s1)
+                        s4 = int(self._target_s4)
                         should_send = False
-                        if last_servox is None or last_servoy is None:
+                        if last_s1 is None or last_s4 is None:
                             should_send = True
                         else:
                             if (
-                                abs(sx - last_servox) >= min_angle_delta
-                                or abs(sy - last_servoy) >= min_angle_delta
+                                abs(s1 - last_s1) >= min_angle_delta
+                                or abs(s4 - last_s4) >= min_angle_delta
                             ):
                                 should_send = True
-                        if should_send and (now_cmd - last_cmd) >= min_cmd_interval:
+
+                        if (
+                            should_send
+                            and (now_cmd - last_cmd) >= min_cmd_interval
+                            and not self._in_reset_mode
+                        ):
                             try:
-                                if self._arm_lock is not None:
-                                    with self._arm_lock:
-                                        self._arm.Arm_serial_servo_write6_array(
-                                            joints, 500
+                                # 왼팔 제어
+                                if self._arm_lock_left is not None:
+                                    with self._arm_lock_left:
+                                        self._arm_left.Arm_serial_servo_write6_array(
+                                            joints_left, 500
                                         )
                                 else:
-                                    self._arm.Arm_serial_servo_write6_array(joints, 500)
+                                    self._arm_left.Arm_serial_servo_write6_array(
+                                        joints_left, 500
+                                    )
+
+                                # 오른팔 제어
+                                if self._arm_lock_right is not None:
+                                    with self._arm_lock_right:
+                                        self._arm_right.Arm_serial_servo_write6_array(
+                                            joints_right, 500
+                                        )
+                                else:
+                                    self._arm_right.Arm_serial_servo_write6_array(
+                                        joints_right, 500
+                                    )
                             except Exception:
                                 pass
                             last_cmd = now_cmd
-                            last_servox = sx
-                            last_servoy = sy
+                            last_s1 = s1
+                            last_s4 = s4
                 else:
-                    joints = None
+                    joints_left = None
+                    joints_right = None
 
-                now = time.time()
                 if (now - last_emit) >= interval_s:
                     payload = {
                         "type": "face_tracking",
@@ -219,8 +300,9 @@ class FaceTrackingController:
                     if bbox is not None:
                         x, y, w, h = bbox
                         payload["bbox"] = {"x": x, "y": y, "w": w, "h": h}
-                    if "joints" in locals() and joints is not None:
-                        payload["joints"] = [int(j) for j in joints]
+                    if joints_left is not None and joints_right is not None:
+                        payload["joints_left"] = [int(j) for j in joints_left]
+                        payload["joints_right"] = [int(j) for j in joints_right]
                     self._emit(payload)
                     last_emit = now
 

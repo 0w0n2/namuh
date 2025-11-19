@@ -119,17 +119,6 @@ class FaceTrackingController:
                 pass
 
     def _run(self):
-        # 오른팔만 카메라 사용, 왼팔은 즉시 종료 (follow 모드로 전환)
-        if self._robot_id == "robot_left":
-            # 왼팔은 face tracking 실행하지 않음 (오른팔 joint 구독해서 follow)
-            self._emit({
-                "type": "face_tracking",
-                "status": "info",
-                "message": "left_arm_waits_for_right_arm_follow",
-            })
-            return
-        
-        # 오른팔만 카메라 검색 및 추적 수행
         # 사용 가능한 첫 번째 카메라 자동 검색 (0~10 범위)
         cap = None
         working_index = -1

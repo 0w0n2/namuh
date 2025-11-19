@@ -574,25 +574,6 @@ class RobotAppMQTT:
                 }
             )
             return
-        
-        # 왼팔: 오른팔 follow 모드 자동 활성화
-        if self.robot_id == "robot_left":
-            self.log.info("left arm: activating follow mode for right arm face tracking")
-            self._follow_active = True
-            self._follow_leader = "robot_right"
-            self._follow_time_ms = 160
-            self._send(
-                {
-                    "type": "result",
-                    "ts": now_iso(),
-                    "command": cmd,
-                    "status": "follow_activated",
-                    "outcome": {"leader": "robot_right", "follower": "robot_left"},
-                }
-            )
-            return
-        
-        # 오른팔: 실제 face tracking 시작
         self.log.info("starting face_tracking")
         started = self.face_tracking.start()
         self._send(

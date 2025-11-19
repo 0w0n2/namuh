@@ -119,32 +119,15 @@ class FaceTrackingController:
                 pass
 
     def _run(self):
-        # 사용 가능한 첫 번째 카메라 자동 검색 (0~10 범위)
-        cap = None
-        working_index = -1
-        for idx in range(11):
-            test_cap = cv.VideoCapture(idx)
-            if test_cap.isOpened():
-                cap = test_cap
-                working_index = idx
-                break
-            test_cap.release()
-        
+        cap = cv.VideoCapture(self._camera_index)
         try:
-            if cap is None or not cap.isOpened():
+            if not cap.isOpened():
                 self._emit({
                     "type": "face_tracking",
                     "status": "error",
-                    "error": "no_camera_available",
+                    "error": "camera_open_failed",
                 })
                 return
-            
-            # 사용 중인 카메라 인덱스 로그 (콜백으로 알림)
-            self._emit({
-                "type": "face_tracking",
-                "status": "info",
-                "message": f"using_camera_index_{working_index}",
-            })
             
             # 초기 위치로 이동
             self._move_to_base_position()

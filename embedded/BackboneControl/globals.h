@@ -22,6 +22,15 @@ extern ActionType currentAction;
 extern int actionStep;
 extern unsigned long actionLastStepTime;
 
+// IDLE/COMMAND 상태 관리 변수
+extern bool isIdle;
+extern unsigned long lastIdleMoveTime;
+extern unsigned long lastCommandTime;
+extern unsigned long nextIdleMoveInterval;
+extern const long idleMinInterval;
+extern const long idleMaxInterval;
+extern const long commandTimeoutInterval;
+
 // set_joint 액션을 위한 전역 변수
 extern int targetServoId;
 extern int targetAngle;

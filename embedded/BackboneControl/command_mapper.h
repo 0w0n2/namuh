@@ -48,7 +48,7 @@ static const CommandMapping commandMappings[] = {
   { "scissors",     HANDLER_ACTION,     { .action = ACTION_SCISSORS } },
   { "rock",         HANDLER_ACTION,     { .action = ACTION_ROCK } },
   { "paper",        HANDLER_ACTION,     { .action = ACTION_PAPER } },
-  { "ate_all",      HANDLER_ACTION,     { .action = ACTION_ATE_ALL } }
+  { "ate_all",      HANDLER_ACTION,     { .action = ACTION_ATE_ALL } },
   { "call_tori",   HANDLER_ACTION,      { .action = ACTION_CALL_TORI } }, 
 };
 

@@ -1,9 +1,8 @@
 #pragma once
 #include "globals.h" // 전역 변수 사용을 위해 포함
 
-// ===== Forward Declarations =====
+// ===== 함수 전방 선언 (Forward Declarations) =====
 void moveInitPose();
-void performIdleMove();
 void handleCommand();
 void initServos();
 void handleHelloAction();
@@ -15,7 +14,7 @@ void handleScissorsAction();
 void handleRockAction();
 void handlePaperAction();
 void handleAteAllAction();
-void handleSetJointAction()
+void handleSetJointAction();
 void handleCallToriAction();
 
 // ===== 핵심 서보 유틸리티 함수 =====
@@ -37,28 +36,6 @@ void moveInitPose() {
   neckYawServo.write(90);
   neckPitchServo.write(90);
   waistYawServo.write(90);
-}
-
-// idle 시 움직임 함수
-void performIdleMove() {
-  long newYaw = random(75, 105);
-  long newPitch = random(85, 95);
-  Serial.printf("Performing idle move: Yaw=%ld, Pitch=%ld\n", newYaw, newPitch);
-
-  neckYawServo.write(newYaw);
-  delay(50);
-  neckPitchServo.write(newPitch);
-  delay(50);
-
-  if (random(10) < 5) {
-    long newWaistYaw = random(80, 100);
-    Serial.printf("Performing idle waist move: Waist Yaw=%ld\n", newWaistYaw);
-    waistYawServo.write(newWaistYaw);
-  }
-
-  lastIdleMoveTime = millis();
-  nextIdleMoveInterval = random(idleMinInterval, idleMaxInterval + 1);
-  Serial.printf("Next idle move in %ldms\n", nextIdleMoveInterval);
 }
 
 // ===== 액션 라우터 =====
@@ -107,6 +84,7 @@ void handleCommand() {
 }
 
 // ===== 개별 동작 구현부 =====
+#include "actions/action_idle_move.h"
 #include "actions/action_hello.h"
 #include "actions/action_nod.h"
 #include "actions/action_shake.h"

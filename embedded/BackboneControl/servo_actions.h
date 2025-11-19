@@ -1,4 +1,9 @@
 #pragma once
+#include <ArduinoJson.h>
+
+// 다른 파일에 정의된 함수를 사용하기 위한 전방 선언
+void executeCommand(const char* cmd, const JsonDocument& doc);
+
 
 #include "globals.h" // 전역 변수 사용을 위해 포함
 #include "config.h"
@@ -24,6 +29,7 @@ void handleAteAllAction();
 void handleSetJointAction();
 void handleCallToriAction();
 void handleTrackingAction();
+void handleAlignThenExecuteAction();
 
 // ===== 애니메이션 엔진 함수 =====
 void moveTo(int servoIndex, float targetAngle, unsigned long duration) {
@@ -179,8 +185,8 @@ void handleCommand() {
     case ACTION_CALL_TORI: 
       handleCallToriAction();
       break;
-    case ACTION_SET_JOINT:
-      handleSetJointAction();
+    case ACTION_ALIGN_THEN_EXECUTE:
+      handleAlignThenExecuteAction();
       break;
     case ACTION_TRACKING: 
       handleTrackingAction();
@@ -190,6 +196,41 @@ void handleCommand() {
       break;
   }
 }
+
+// ===== 선-정렬, 후-동작 처리 =====
+void handleAlignThenExecuteAction() {
+    switch(actionStep) {
+        case 0:
+            if (!hasPendingCommand) {
+                currentAction = ACTION_NONE;
+                return;
+            }
+            Serial.println("[PRE-ACTION] Aligning neck to waist...");
+            moveTo(0, servoAnims[2].currentAngle, 300); // 목(0)을 허리(2) 각도로 정렬
+            actionStep = 1;
+            break;
+        case 1:
+            if (!isMoving()) {
+                if (hasPendingCommand) {
+                    hasPendingCommand = false; // 대기 명령 소비
+                    
+                    StaticJsonDocument<256> doc;
+                    if (deserializeJson(doc, pendingCommandPayload).code() == DeserializationError::Ok) {
+                        const char* cmd = doc["command"] | "";
+                        actionStep = 0; 
+                        executeCommand(cmd, doc); // 저장해둔 실제 명령 실행
+                    } else {
+                        Serial.println("Failed to parse pending command.");
+                        currentAction = ACTION_NONE;
+                    }
+                } else {
+                    currentAction = ACTION_NONE;
+                }
+            }
+            break;
+    }
+}
+
 
 // ===== 개별 동작 구현부 =====
 #include "actions/action_idle_move.h"

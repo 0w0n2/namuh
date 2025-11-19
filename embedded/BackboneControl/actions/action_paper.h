@@ -7,6 +7,8 @@ void handlePaperAction() {
     case 0: // 반동 준비
       Serial.println("[ACTION] Paper (Smooth): Step 0");
       startWaist = servoAnims[2].currentAngle;
+      moveTo(0, SERVO_NECK_YAW_INIT, 300); // 목 회전을 초기 각도로 고정
+      moveTo(1, SERVO_NECK_PITCH_INIT, 300); // 목 상하를 초기 각도로 고정
       moveTo(2, startWaist - 15, 150); // 왼쪽으로 살짝
       actionStep = 1;
       break;

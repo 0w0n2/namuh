@@ -16,6 +16,7 @@ enum ActionType {
   ACTION_ATE_ALL,
   ACTION_SET_JOINT,
   ACTION_CALL_TORI,
+  ACTION_ALIGN_THEN_EXECUTE, // 정렬 후 다음 명령을 실행하는 메타 액션
   ACTION_TRACKING   // 얼굴 트래킹 모드
 };
 
@@ -40,6 +41,10 @@ extern int moveTimeMs;
 // 트래킹을 위한 전역 변수
 extern float trackingTargetX; // 0.0 ~ 1.0
 extern float trackingTargetY; // 0.0 ~ 1.0
+
+// ===== 정렬을 위한 명령 대기 =====
+extern char pendingCommandPayload[256];
+extern bool hasPendingCommand;
 
 // ===== 애니메이션 엔진 =====
 struct ServoAnimation {

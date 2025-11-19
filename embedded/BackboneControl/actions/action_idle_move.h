@@ -2,38 +2,58 @@
 // #include "globals.h
 
 void performIdleMove() {
-  if (isMoving()) return; // 애니메이션 중에는 IDLE 동작 실행 안함
+  if (isMoving()) return; // 애니메이션이 진행 중이면 IDLE 동작을 실행하지 않습니다.
 
-  // 1. 타이머 체크
+  // 1. 타이머를 확인합니다.
   unsigned long now = millis();
   if (now - lastIdleMoveTime < nextIdleMoveInterval) {
     return;
   }
   
   lastIdleMoveTime = now;
-  nextIdleMoveInterval = random(idleMinInterval, idleMaxInterval + 1);
+  // 동작 사이의 간격을 더 길고 불규칙하게 설정하여 자연스러움을 더합니다.
+  nextIdleMoveInterval = random(5000, 12000); 
   
-  // 2. 랜덤한 움직임 선택
-  int moveType = random(0, 3); // 0, 1, 2
+  // 2. 다양한 IDLE 동작 중 하나를 무작위로 선택합니다.
+  int moveType = random(0, 5);
   
   float targetYaw, targetPitch, targetWaistYaw;
+  unsigned long duration = random(1800, 3000); // 동작 시간을 무작위로 설정
 
   switch (moveType) {
-    case 0: // 목 움직임
-      targetYaw = servoAnims[0].currentAngle + random(-15, 16);
-      targetPitch = servoAnims[1].currentAngle + random(-10, 11);
-      moveTo(0, targetYaw, 1500);
-      moveTo(1, targetPitch, 1500);
-      Serial.printf("[IDLE] Smooth neck move -> Yaw: %.1f, Pitch: %.1f\n", targetYaw, targetPitch);
+    case 0: // 왼쪽을 바라보는 동작
+      Serial.println("[IDLE] Glancing left...");
+      targetWaistYaw = random(SERVO_WAIST_YAW_MIN, SERVO_WAIST_YAW_INIT);
+      targetYaw = targetWaistYaw - random(10, 25);
+      moveTo(2, targetWaistYaw, duration);
+      moveTo(0, targetYaw, duration - 200); // 목이 허리보다 살짝 빨리 도착
       break;
-    case 1: // 허리 움직임
-      targetWaistYaw = servoAnims[2].currentAngle + random(-15, 16);
-      moveTo(2, targetWaistYaw, 2000);
-      Serial.printf("[IDLE] Smooth waist move -> Waist: %.1f\n", targetWaistYaw);
+
+    case 1: // 오른쪽을 바라보는 동작
+      Serial.println("[IDLE] Glancing right...");
+      targetWaistYaw = random(SERVO_WAIST_YAW_INIT, SERVO_WAIST_YAW_MAX);
+      targetYaw = targetWaistYaw + random(10, 25);
+      moveTo(2, targetWaistYaw, duration);
+      moveTo(0, targetYaw, duration - 200);
       break;
-    case 2: // 정면 보기
+      
+    case 2: // 호기심을 갖고 위를 보는 동작
+      Serial.println("[IDLE] Looking up curiously...");
+      targetPitch = random(SERVO_NECK_PITCH_MIN, SERVO_NECK_PITCH_INIT - 5);
+      targetYaw = servoAnims[0].currentAngle + random(-15, 15);
+      moveTo(1, targetPitch, duration / 2);
+      moveTo(0, targetYaw, duration / 2);
+      break;
+
+    case 3: // 무언가를 살피듯 아래를 보는 동작
+      Serial.println("[IDLE] Looking down...");
+      targetPitch = random(SERVO_NECK_PITCH_INIT + 5, SERVO_NECK_PITCH_MAX);
+      moveTo(1, targetPitch, duration);
+      break;
+      
+    case 4: // 초기 자세로 돌아가 자세를 가다듬는 동작
+      Serial.println("[IDLE] Resetting to initial pose...");
       moveInitPose();
-      Serial.println("[IDLE] Smoothly moving to init pose");
       break;
   }
 }

@@ -24,9 +24,7 @@ void handleCallToriAction() {
     case 2: // 원위치 복귀
       if (!isMoving()) {
         Serial.println("[ACTION] Call Tori (Smooth): Step 2 (Finish)");
-        moveTo(0, startYaw, 1000);
-        moveTo(1, startPitch, 1000);
-        moveTo(2, startWaist, 1200);
+        moveInitPose(); // config.h에 정의된 초기 자세로 돌아갑니다.
         actionStep = 3;
       }
       break;

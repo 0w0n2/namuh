@@ -51,6 +51,10 @@ int moveTimeMs = 0;
 float trackingTargetX = 0.5;
 float trackingTargetY = 0.5;
 
+// ===== 정렬을 위한 명령 대기 변수 =====
+char pendingCommandPayload[256];
+bool hasPendingCommand = false;
+
 // ===== 애니메이션 엔진 상태 변수 =====
 ServoAnimation servoAnims[3];
 

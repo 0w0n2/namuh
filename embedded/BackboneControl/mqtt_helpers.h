@@ -158,14 +158,13 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   isIdle = false;
   lastCommandTime = millis();   
 
-  // 더 이상 초기 자세로 강제 복귀하지 않습니다.
-  // 모든 액션은 현재 서보 위치에서 자연스럽게 시작됩니다.
-
-  currentAction = ACTION_NONE;
+  // 실제 명령을 바로 실행하는 대신, '선-정렬' 동작을 실행하도록 설정합니다.
+  strncpy(pendingCommandPayload, msg, sizeof(pendingCommandPayload) - 1);
+  pendingCommandPayload[sizeof(pendingCommandPayload) - 1] = '\0';
+  hasPendingCommand = true;
+  
+  currentAction = ACTION_ALIGN_THEN_EXECUTE;
   actionStep = 0;
-  actionLastStepTime = millis(); 
-
-  executeCommand(cmd, doc);
 }
 
 

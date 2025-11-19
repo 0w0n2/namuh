@@ -2,45 +2,51 @@
 
 void handleNodAction() {
   unsigned long now = millis();
-  const long stepInterval = 400; // 0.4초 간격
+  const long stepInterval = 300;
   
-  // 동작 시작 시의 각도를 저장하기 위한 static 변수
   static int startPitch = 90;
+  static int startWaist = 90;
 
   switch (actionStep) {
-    case 0: // Step 0: 시작 (현재 각도 저장 및 숙이기 1)
-      Serial.println("Relative 'nod' - Step 1/4");
+    case 0:
+      Serial.println("[ACTION] Nod: Step 0");
       startPitch = neckPitchServo.read();
-      safeWriteNeckPitch(startPitch + 10);
+      startWaist = waistYawServo.read();
+      safeWriteNeckPitch(startPitch + 20);
+      safeWriteWaistYaw(startWaist - 5);
       actionStep = 1;
       actionLastStepTime = now;
       break;
-    case 1: // Step 1: 0.4초 대기 후 (숙이기 2)
+    case 1:
       if (now - actionLastStepTime > stepInterval) {
-        Serial.println("Relative 'nod' - Step 2/4");
-        safeWriteNeckPitch(startPitch - 10);
+        Serial.println("[ACTION] Nod: Step 1");
+        safeWriteNeckPitch(startPitch);
+        safeWriteWaistYaw(startWaist);
         actionStep = 2;
         actionLastStepTime = now;
       }
       break;
-    case 2: // Step 2: 0.4초 대기 후 (숙이기 1)
+    case 2:
       if (now - actionLastStepTime > stepInterval) {
-        Serial.println("Relative 'nod' - Step 3/4");
-        safeWriteNeckPitch(startPitch + 10);
+        Serial.println("[ACTION] Nod: Step 2");
+        safeWriteNeckPitch(startPitch + 20);
+        safeWriteWaistYaw(startWaist - 5);
         actionStep = 3;
         actionLastStepTime = now;
       }
       break;
-    case 3: // Step 3: 0.4초 대기 후 (원래 위치로)
-      if (now - actionLastStepTime > stepInterval) {
-        Serial.println("Relative 'nod' - Step 4/4 (Finish)");
+    case 3:
+       if (now - actionLastStepTime > stepInterval) {
+        Serial.println("[ACTION] Nod: Step 3 (Finish)");
         safeWriteNeckPitch(startPitch);
+        safeWriteWaistYaw(startWaist);
         actionStep = 4;
         actionLastStepTime = now;
       }
       break;
-    case 4: // Step 4: 완료
-      currentAction = ACTION_NONE; // 동작 완료
+    case 4:
+      currentAction = ACTION_NONE;
+      detachWaistServo();
       break;
   }
 }

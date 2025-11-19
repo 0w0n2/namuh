@@ -1,12 +1,17 @@
 #pragma once
 
 #include "globals.h" // 전역 변수 사용을 위해 포함
+#include "config.h"
 
 // ===== 함수 전방 선언 (Forward Declarations) =====
 void moveInitPose();
 void handleCommand();
 void initServos();
+void attachAllServos();
+void detachWaistServo();
 void safeWriteNeckPitch(int angle);
+void safeWriteNeckYaw(int angle);
+void safeWriteWaistYaw(int angle);
 void handleHelloAction();
 void handleNodAction();
 void handleShakeHeadAction();
@@ -20,25 +25,44 @@ void handleSetJointAction();
 void handleCallToriAction();
 void handleTrackingAction();
 
+// ===== 서보 상태 관리 (read() 대신 사용) =====
+// float를 사용하여 미세한 움직임을 누적시킵니다.
+float currentNeckYaw = 90.0;
+float currentNeckPitch = 90.0;
+
 // ===== 핵심 서보 유틸리티 함수 =====
 
 // setup()에서 호출할 서보 초기화 함수
 void initServos() {
-  neckYawServo.attach(SERVO_PIN_NECK_YAW);
-  neckPitchServo.attach(SERVO_PIN_NECK_PITCH);
-  waistYawServo.attach(SERVO_PIN_WAIST_YAW);
-  Serial.printf("[INIT] Neck Yaw Servo attached to pin %d\n", SERVO_PIN_NECK_YAW);
-  Serial.printf("[INIT] Neck Pitch Servo attached to pin %d\n", SERVO_PIN_NECK_PITCH);
-  Serial.printf("[INIT] Waist Yaw Servo attached to pin %d\n", SERVO_PIN_WAIST_YAW);
+  Serial.println("[INIT] Attaching all servos...");
+  attachAllServos();
+  
   moveInitPose();
+  delay(500); // 서보가 초기 위치로 이동할 시간을 줍니다.
+
+  Serial.println("[INIT] Detaching waist servo to prevent overheating...");
+  detachWaistServo();
+}
+
+// 모든 서보의 전원을 인가하는 함수
+void attachAllServos() {
+  if (!neckYawServo.attached()) neckYawServo.attach(SERVO_PIN_NECK_YAW);
+  if (!neckPitchServo.attached()) neckPitchServo.attach(SERVO_PIN_NECK_PITCH);
+  if (!waistYawServo.attached()) waistYawServo.attach(SERVO_PIN_WAIST_YAW);
+}
+
+// 허리 서보의 전원만 차단하는 함수
+void detachWaistServo() {
+  if (waistYawServo.attached()) waistYawServo.detach();
 }
 
 // 초기 자세로 이동
 void moveInitPose() {
+  attachAllServos(); // 움직이기 전에 항상 서보 전원을 확인하고 인가합니다.
   Serial.println("[INIT] Moving to initial pose... (90 degree)");
-  neckYawServo.write(90);
+  safeWriteNeckYaw(90);
   safeWriteNeckPitch(90);
-  waistYawServo.write(90);
+  safeWriteWaistYaw(90);
 }
 
 // ===== 안전 장치(Safety Features) =====
@@ -53,6 +77,24 @@ void safeWriteNeckPitch(int angle) {
   }
   
   neckPitchServo.write(constrainedAngle);
+}
+
+// Yaw 서보를 위한 안전 장치
+void safeWriteNeckYaw(int angle) {
+  int constrainedAngle = constrain(angle, SERVO_NECK_YAW_MIN, SERVO_NECK_YAW_MAX);
+  if (angle != constrainedAngle) {
+    Serial.printf("[SAFETY] Neck Yaw angle %d was constrained to %d (valid range: %d-%d)\n", angle, constrainedAngle, SERVO_NECK_YAW_MIN, SERVO_NECK_YAW_MAX);
+  }
+  neckYawServo.write(constrainedAngle);
+}
+
+// Waist 서보를 위한 안전 장치
+void safeWriteWaistYaw(int angle) {
+  int constrainedAngle = constrain(angle, SERVO_WAIST_YAW_MIN, SERVO_WAIST_YAW_MAX);
+  if (angle != constrainedAngle) {
+    Serial.printf("[SAFETY] Waist Yaw angle %d was constrained to %d (valid range: %d-%d)\n", angle, constrainedAngle, SERVO_WAIST_YAW_MIN, SERVO_WAIST_YAW_MAX);
+  }
+  waistYawServo.write(constrainedAngle);
 }
 
 // ===== 액션 라우터 =====

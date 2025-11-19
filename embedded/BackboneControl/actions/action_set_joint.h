@@ -2,38 +2,51 @@
 
 // targetServoId, targetAngle, moveTimeMs 전역 변수를 사용
 void handleSetJointAction() {
+  unsigned long now = millis();
+  
+  static int startAngle = 90;
+  static int currentAngle = 90;
+  static unsigned long startTime = 0;
+
   if (actionStep == 0) {
-    Servo* targetServo = nullptr;
-    if (targetServoId == 1) targetServo = &neckYawServo;
-    else if (targetServoId == 2) targetServo = &neckPitchServo;
-    else if (targetServoId == 3) targetServo = &waistYawServo;
-
-    if (targetServo) {
-      int currentAngle = targetServo->read();
-      int steps = max(1, moveTimeMs / 20); // 20ms 간격으로 움직임
-      float stepSize = (float)(targetAngle - currentAngle) / steps;
-
-      Serial.printf("Set Joint Action: Servo %d from %d to %d in %dms (%d steps)\n", targetServoId, currentAngle, targetAngle, moveTimeMs, steps);
-
-      for (int i = 1; i <= steps; ++i) {
-        int nextAngle = currentAngle + (stepSize * i);
-        if (targetServoId == 2) {
-          safeWriteNeckPitch(nextAngle);
-        } else {
-          targetServo->write(nextAngle);
-        }
-        delay(20);
-      }
-      // write()는 마지막 위치를 기억하므로 루프 후 최종 위치 보정
-      if (targetServoId == 2) {
-        safeWriteNeckPitch(targetAngle);
-      } else {
-        targetServo->write(targetAngle); 
-      }
+    Serial.printf("[ACTION] Set Joint: servo_id=%d to angle=%d in %dms\n", targetServoId, targetAngle, moveTimeMs);
+    
+    // 서보 ID에 따라 시작 각도 가져오기
+    if (targetServoId == 0) {
+      startAngle = neckYawServo.read();
+    } else if (targetServoId == 1) {
+      startAngle = neckPitchServo.read();
+    } else if (targetServoId == 2) {
+      startAngle = waistYawServo.read();
     }
     
-    // 이 액션은 한 번에 끝나므로 바로 완료 처리
-    currentAction = ACTION_NONE;
-    actionStep = 0;
+    startTime = now;
+    actionStep = 1;
+  }
+
+  if (actionStep == 1) {
+    unsigned long elapsedTime = now - startTime;
+
+    if (elapsedTime >= moveTimeMs) {
+      currentAngle = targetAngle;
+      currentAction = ACTION_NONE; 
+    } else {
+      float progress = (float)elapsedTime / (float)moveTimeMs;
+      currentAngle = startAngle + (int)((targetAngle - startAngle) * progress);
+    }
+
+    // 서보 ID에 따라 제어
+    if (targetServoId == 0) {
+      safeWriteNeckYaw(currentAngle);
+    } else if (targetServoId == 1) {
+      safeWriteNeckPitch(currentAngle);
+    } else if (targetServoId == 2) {
+      safeWriteWaistYaw(currentAngle);
+    }
+
+    if (currentAction == ACTION_NONE) {
+      Serial.println("[ACTION] Set Joint: Finished");
+      detachWaistServo();
+    }
   }
 }

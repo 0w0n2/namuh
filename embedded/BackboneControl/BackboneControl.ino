@@ -10,10 +10,6 @@
 #endif
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
-// <ESP32Servo.h>는 globals.h에서 이미 포함됨
-
-// ===== 모든 전역 변수들의 실제 정의 =====
-// (globals.h에서 extern으로 선언된 변수들의 실체를 여기서 만듭니다)
 
 // MQTT 클라이언트 객체
 #if defined(MQTT_TLS) && MQTT_TLS
@@ -120,8 +116,8 @@ void loop() {
     
     // 타임아웃 체크
     if (millis() - lastCommandTime > commandTimeoutInterval) {
-      Serial.println("Command timeout. Returning to idle mode...");
-      moveInitPose(); // 원위치
+      Serial.println("Command timeout. Stopping at current pose.");
+      detachWaistServo(); // 허리 서보 전원 차단
       isIdle = true;
       currentAction = ACTION_NONE; // 액션 강제 중지
       actionStep = 0;

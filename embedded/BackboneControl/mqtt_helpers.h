@@ -72,15 +72,10 @@ void publishStatus() {
 
 // MQTT 메시지 수신 시 호출될 콜백 함수
 void mqttCallback(char* topic, byte* payload, unsigned int length) {
-  Serial.print("Message arrived [");
-  Serial.print(topic);
-  Serial.print("] ");
-  
-  // payload를 문자열로 복사
+  // payload를 문자열로 복사 (로그 출력보다 먼저 수행되어야 함)
   char msg[length + 1];
   memcpy(msg, payload, length);
   msg[length] = '\0';
-  Serial.println(msg);
 
   // JSON 파싱
   StaticJsonDocument<256> doc;
@@ -99,6 +94,14 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   }
   
   const char* cmd = doc["command"] | "";
+
+  if (strcmp(cmd, "set_joint") == 0) {
+    if (doc.containsKey("id") && doc.containsKey("angle") && doc.containsKey("time_ms")) {
+      targetServoId = doc["id"];
+      targetAngle = doc["angle"];
+      moveTimeMs = doc["time_ms"];
+    }
+  }
 
   // track_face 또는 track_lost 명령이 아닐 때만 전체 메시지 로그를 출력
   if (strcmp(cmd, "track_face") != 0 && strcmp(cmd, "track_lost") != 0) {
@@ -129,8 +132,8 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   // Case B: 얼굴 놓침 (track_lost)
   if (strcmp(cmd, "track_lost") == 0) {
     if (currentAction == ACTION_TRACKING) {
-      Serial.println("Target lost. Returning to Init Pose.");
-      moveInitPose();           
+      Serial.println("Target lost. Stopping at current pose.");
+      detachWaistServo(); // 허리 서보 전원 차단
       currentAction = ACTION_NONE; 
       isIdle = true;            
     }
@@ -145,14 +148,14 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   ActionType previousAction = currentAction;
 
   Serial.println("Received normal command. Stopping idle mode...");
+  attachAllServos(); // 명령 수행 전 서보 전원 인가
   isIdle = false;
   lastCommandTime = millis();   
 
   // 만약 직전의 행동이 얼굴 추적이 아니었을 때만 초기 자세로 돌아갑니다.
-  // 이렇게 하면 얼굴 추적 중에는 현재 자세를 유지하게 됩니다.
+  // 이렇게 하면 얼굴 추적 중단 시에는 현재 자세를 유지한 채 다음 동작으로 넘어갑니다.
   if (strcmp(cmd, "set_joint") != 0 && previousAction != ACTION_TRACKING) {
     moveInitPose(); 
-    delay(300); 
   }
 
   currentAction = ACTION_NONE;

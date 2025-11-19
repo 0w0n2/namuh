@@ -11,12 +11,11 @@ void performIdleMove() {
   long newYaw = currentYaw + random(-15, 16); // 현재 위치에서 -15 ~ +15도 범위
   long newPitch = currentPitch + random(-5, 6);   // 현재 위치에서 -5 ~ +5도 범위
   
-  // 각도 범위 제한
-  newYaw = constrain(newYaw, 60, 120);
-  // newPitch = constrain(newPitch, 80, 100); // 안전 함수로 대체됨
+  // 각도 범위 제한 - 이제 안전 함수가 담당
+  // newYaw = constrain(newYaw, 60, 120);
 
   Serial.printf("[IDLE] Performing relative idle move: Yaw=%ld, Pitch=%ld\n", newYaw, newPitch);
-  neckYawServo.write(newYaw);
+  safeWriteNeckYaw(newYaw);
   safeWriteNeckPitch(newPitch);
 
   // 50% 확률로 허리도 살짝 움직임
@@ -29,5 +28,33 @@ void performIdleMove() {
 
   lastIdleMoveTime = millis();
   nextIdleMoveInterval = random(idleMinInterval, idleMaxInterval + 1);
-  Serial.printf("Next idle move in %ldms\n", nextIdleMoveInterval);
+  
+  // 2. 랜덤한 움직임 선택
+  int moveType = random(0, 4); // 0, 1, 2, 3 중 하나
+  
+  int targetYaw, targetPitch, targetWaistYaw;
+
+  switch (moveType) {
+    case 0: // 목 움직임
+      targetYaw = currentYaw + random(-15, 16);
+      targetPitch = currentPitch + random(-5, 6);
+      safeWriteNeckYaw(targetYaw);
+      safeWriteNeckPitch(targetPitch);
+      Serial.printf("[IDLE] Performing relative idle neck move: Yaw=%ld, Pitch=%ld\n", targetYaw, targetPitch);
+      break;
+    case 1: // 허리 움직임
+      targetWaistYaw = waistYawServo.read() + random(-10, 11);
+      safeWriteWaistYaw(targetWaistYaw);
+      Serial.printf("[IDLE] Performing relative idle waist move: Waist Yaw=%ld\n", targetWaistYaw);
+      break;
+    case 2: // 정면 보기
+      moveInitPose();
+      Serial.println("[IDLE] Looking forward");
+      break;
+    case 3: // 허리 돌리기
+      int targetWaistYaw = random(75, 106); // 75-105
+      safeWriteWaistYaw(targetWaistYaw);
+      Serial.printf("[IDLE] Turning waist (Waist Yaw: %d)\n", targetWaistYaw);
+      break;
+  }
 }

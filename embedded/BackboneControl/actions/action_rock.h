@@ -1,28 +1,35 @@
 #pragma once
 
-// 'rock'에 대한 머리 움직임 (상대 위치 기반)
 void handleRockAction() {
   unsigned long now = millis();
+  const long recoilInterval = 150;
+  const long moveInterval = 300;
+  
   static int startPitch = 90;
 
   switch (actionStep) {
-    case 0:
-      Serial.println("Relative 'rock' - Step 1/2");
+    case 0: // 반동 준비 (고개 살짝 들기)
+      Serial.println("[ACTION] Rock: Step 0 (Recoil)");
       startPitch = neckPitchServo.read();
-      safeWriteNeckPitch(startPitch - 5); // 살짝 끄덕
+      safeWriteNeckPitch(startPitch - 10);
       actionStep = 1;
       actionLastStepTime = now;
       break;
-    case 1:
-      if (now - actionLastStepTime > 300) {
-        Serial.println("Relative 'rock' - Step 2/2 (Finish)");
-        safeWriteNeckPitch(startPitch);
+    case 1: // 앞으로 쿵 찍기
+      if (now - actionLastStepTime > recoilInterval) {
+        Serial.println("[ACTION] Rock: Step 1 (Move)");
+        safeWriteNeckPitch(startPitch + 25);
         actionStep = 2;
         actionLastStepTime = now;
       }
       break;
-    case 2:
-      currentAction = ACTION_NONE;
+    case 2: // 잠시 유지 후 종료
+      if (now - actionLastStepTime > moveInterval) {
+        Serial.println("[ACTION] Rock: Step 2 (Finish)");
+        safeWriteNeckPitch(startPitch); // 원위치
+        currentAction = ACTION_NONE;
+        detachWaistServo();
+      }
       break;
   }
 }

@@ -1,28 +1,34 @@
 #pragma once
 
-// 'scissors'에 대한 머리 움직임 (상대 위치 기반)
 void handleScissorsAction() {
   unsigned long now = millis();
-  static int startYaw = 90;
+  const long recoilInterval = 150;
+  const long moveInterval = 300;
   
+  static int startWaist = 90;
+
   switch (actionStep) {
-    case 0:
-      Serial.println("Relative 'scissors' - Step 1/2");
-      startYaw = neckYawServo.read();
-      neckYawServo.write(startYaw + 5); // 살짝 갸우뚱
+    case 0: // 반동 준비
+      Serial.println("[ACTION] Scissors: Step 0 (Recoil)");
+      startWaist = waistYawServo.read();
+      safeWriteWaistYaw(startWaist + 15); // 오른쪽으로 살짝
       actionStep = 1;
       actionLastStepTime = now;
       break;
-    case 1:
-      if (now - actionLastStepTime > 300) {
-        Serial.println("Relative 'scissors' - Step 2/2 (Finish)");
-        neckYawServo.write(startYaw);
+    case 1: // 왼쪽으로 확 틀기
+      if (now - actionLastStepTime > recoilInterval) {
+        Serial.println("[ACTION] Scissors: Step 1 (Move)");
+        safeWriteWaistYaw(startWaist - 30); // 왼쪽 끝으로
         actionStep = 2;
         actionLastStepTime = now;
       }
       break;
-    case 2:
-      currentAction = ACTION_NONE;
+    case 2: // 잠시 유지 후 종료
+      if (now - actionLastStepTime > moveInterval) {
+        Serial.println("[ACTION] Scissors: Step 2 (Finish)");
+        currentAction = ACTION_NONE;
+        detachWaistServo();
+      }
       break;
   }
 }

@@ -57,13 +57,8 @@ void executeCommand(const char* cmd, const JsonDocument& doc) { // doc을 인자
   for (const auto& mapping : commandMappings) {
     if (strcmp(cmd, mapping.commandString) == 0) {
       if (mapping.handlerType == HANDLER_ACTION) {
-        // set_joint 액션일 경우, 파라미터를 전역 변수에 저장
-        if (mapping.action == ACTION_SET_JOINT) {
-          targetServoId = doc["id"];
-          targetAngle = doc["angle"];
-          moveTimeMs = doc["time_ms"] | 200; // 기본값 200ms
-        }
-        currentAction = mapping.action; // 복잡한 동작은 currentAction에 등록
+        // set_joint 액션은 mqtt_helpers.h에서 미리 처리하므로 여기서는 할당만 합니다.
+        currentAction = mapping.action;
       } else if (mapping.handlerType == HANDLER_IMMEDIATE_FN) {
         mapping.function();             // 간단한 동작은 함수 즉시 호출
       }

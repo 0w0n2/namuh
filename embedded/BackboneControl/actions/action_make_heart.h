@@ -1,28 +1,59 @@
 #pragma once
 
-// 'make_heart'에 대한 머리 움직임 (상대 위치 기반)
 void handleMakeHeartAction() {
   unsigned long now = millis();
-  static int startPitch = 90;
+  const long stepInterval = 250;
+  
+  static int startYaw, startPitch, startWaist;
 
   switch (actionStep) {
-    case 0:
-      Serial.println("Relative 'make_heart' - Step 1/2");
+    case 0: // 시작: 현재 자세 저장, 하트를 그리기 위해 고개 갸웃
+      Serial.println("[ACTION] Make Heart: Step 0");
+      startYaw = neckYawServo.read();
       startPitch = neckPitchServo.read();
-      safeWriteNeckPitch(startPitch - 10); // 살짝 숙이기
+      startWaist = waistYawServo.read();
+      
+      safeWriteNeckYaw(startYaw - 15);   // 살짝 오른쪽으로
+      safeWriteNeckPitch(startPitch - 15); // 살짝 위로
+      
       actionStep = 1;
       actionLastStepTime = now;
       break;
-    case 1:
-      if (now - actionLastStepTime > 500) { // 0.5초 대기
-        Serial.println("Relative 'make_heart' - Step 2/2 (Finish)");
-        safeWriteNeckPitch(startPitch); // 원위치
+
+    case 1: // 허리 둠칫 1 (왼쪽)
+      if (now - actionLastStepTime > stepInterval) {
+        Serial.println("[ACTION] Make Heart: Step 1");
+        safeWriteWaistYaw(startWaist - 15);
         actionStep = 2;
         actionLastStepTime = now;
       }
       break;
-    case 2:
-      currentAction = ACTION_NONE; // 동작 완료
+
+    case 2: // 허리 둠칫 2 (오른쪽)
+      if (now - actionLastStepTime > (stepInterval + 100)) {
+        Serial.println("[ACTION] Make Heart: Step 2");
+        safeWriteWaistYaw(startWaist + 15);
+        actionStep = 3;
+        actionLastStepTime = now;
+      }
+      break;
+
+    case 3: // 원위치
+      if (now - actionLastStepTime > (stepInterval + 100)) {
+        Serial.println("[ACTION] Make Heart: Step 3 (Finish)");
+        safeWriteNeckYaw(startYaw);
+        safeWriteNeckPitch(startPitch);
+        safeWriteWaistYaw(startWaist);
+        actionStep = 4;
+        actionLastStepTime = now;
+      }
+      break;
+      
+    case 4: // 완료
+      if (now - actionLastStepTime > 300) {
+        currentAction = ACTION_NONE;
+        detachWaistServo();
+      }
       break;
   }
 }

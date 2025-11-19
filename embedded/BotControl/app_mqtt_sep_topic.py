@@ -121,8 +121,8 @@ class RobotAppMQTT_SeparatedTopics:
                     "invalid mqtt_url in cfg '%s': %s", url_cfg, e
                 )
 
-        # 다중 로봇 구분용 ID (단일 시스템에서 양팔 제어)
-        self.robot_id = "robot_dual"  # 양팔 동시 제어
+        # 다중 로봇 구분용 ID
+        self.robot_id = robot_id_override or str(cfg.get("robot_id") or "robot_left")
 
         # 양팔 시리얼 포트
         self.arm_port_left = cfg.get("arm_port_left") or cfg.get("arm_port")

@@ -100,6 +100,14 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   
   const char* cmd = doc["command"] | "";
 
+  // track_face 또는 track_lost 명령이 아닐 때만 전체 메시지 로그를 출력
+  if (strcmp(cmd, "track_face") != 0 && strcmp(cmd, "track_lost") != 0) {
+    Serial.print("Message arrived [");
+    Serial.print(topic);
+    Serial.print("] ");
+    Serial.println(msg);
+  }
+
   // ============================================================
   // 트래킹 관련 분기 처리
   // ============================================================

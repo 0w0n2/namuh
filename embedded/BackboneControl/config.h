@@ -26,3 +26,8 @@
 #define SERVO_PIN_NECK_PITCH 17     // 목 상하 끄덕임 (Tilt)
 // --- 몸통 제어 ---
 #define SERVO_PIN_WAIST_YAW  18     // 허리 좌우 회전 (Pan)
+
+// ===== Servo Physical Limits =====
+// 로봇의 물리적 파손을 막기 위한 서보 각도 제한
+#define SERVO_NECK_PITCH_MIN 45     // 목 상하 최소 각도 (너무 높이 들면 부딪힘)
+#define SERVO_NECK_PITCH_MAX 110    // 목 상하 최대 각도 (너무 숙이면 부딪힘)

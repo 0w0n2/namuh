@@ -3,34 +3,38 @@
 void handleHelloAction() {
   unsigned long now = millis();
   const long stepInterval = 300; // 0.3초 간격
+  
+  // 동작 시작 시의 각도를 저장하기 위한 static 변수
+  static int startPitch = 90;
 
   switch (actionStep) {
-    case 0: // Step 0: 시작 (고개 숙이기 1)
-      Serial.println("Non-blocking 'hello' - Step 1/4");
-      neckPitchServo.write(110);
+    case 0: // Step 0: 시작 (현재 각도 저장 및 고개 숙이기 1)
+      Serial.println("Relative 'hello' - Step 1/4");
+      startPitch = neckPitchServo.read(); // 현재 각도 저장
+      safeWriteNeckPitch(startPitch + 20); // 현재 위치에서 20도 숙이기
       actionStep = 1;
       actionLastStepTime = now;
       break;
-    case 1: // Step 1: 0.3초 대기 후 고개 들기
+    case 1: // Step 1: 0.3초 대기 후 원래 위치로
       if (now - actionLastStepTime > stepInterval) {
-        Serial.println("Non-blocking 'hello' - Step 2/4");
-        neckPitchServo.write(90);
+        Serial.println("Relative 'hello' - Step 2/4");
+        safeWriteNeckPitch(startPitch);
         actionStep = 2;
         actionLastStepTime = now;
       }
       break;
     case 2: // Step 2: 0.3초 대기 후 고개 숙이기 2
       if (now - actionLastStepTime > stepInterval) {
-        Serial.println("Non-blocking 'hello' - Step 3/4");
-        neckPitchServo.write(110);
+        Serial.println("Relative 'hello' - Step 3/4");
+        safeWriteNeckPitch(startPitch + 20);
         actionStep = 3;
         actionLastStepTime = now;
       }
       break;
-    case 3: // Step 3: 0.3초 대기 후 고개 들기 (원위치)
+    case 3: // Step 3: 0.3초 대기 후 원래 위치로
       if (now - actionLastStepTime > stepInterval) {
-        Serial.println("Non-blocking 'hello' - Step 4/4 (Finish)");
-        neckPitchServo.write(90);
+        Serial.println("Relative 'hello' - Step 4/4 (Finish)");
+        safeWriteNeckPitch(startPitch);
         actionStep = 4;
         actionLastStepTime = now;
       }

@@ -51,6 +51,10 @@ int targetServoId = 0;
 int targetAngle = 90;
 int moveTimeMs = 0;
 
+// 트래킹 변수 초기화
+float trackingTargetX = 0.5;
+float trackingTargetY = 0.5;
+
 // ===== 로직 파일 =====
 #include "servo_actions.h"
 #include "command_mapper.h"
@@ -65,6 +69,10 @@ void setup() {
   randomSeed(analogRead(36)); // 랜덤 시드 초기화
 
   Serial.println("ESP32 Neck Servo Control via MQTT (Multi-File)");
+
+  // 수동으로 WiFi 연결을 관리하므로, ESP32의 자동 재연결 기능은 비활성화합니다.
+  WiFi.setAutoReconnect(false);
+  delay(100);
 
   // 서보모터 초기화 (servo_actions.h)
   initServos();

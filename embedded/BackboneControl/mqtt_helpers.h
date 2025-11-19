@@ -110,25 +110,57 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   
   const char* cmd = doc["command"] | "";
 
-  // ===== 명령 수신 시 idle 모드 중지 및 초기화 =====
-  Serial.println("Received command. Stopping idle mode...");
-  isIdle = false;
-  lastCommandTime = millis();   // 마지막 명령 시간 갱신
+  // ============================================================
+  // 트래킹 관련 분기 처리
+  // ============================================================
+  
+  // Case A: 얼굴 추적 (track_face)
+  // 매우 자주 오므로 moveInitPose() 호출 금지
+  if (strcmp(cmd, "track_face") == 0) {
+    isIdle = false;             
+    lastCommandTime = millis(); 
+    currentAction = ACTION_TRACKING; 
 
-  // "set_joint" 명령이 아닐 때만 초기 자세로 이동
-  if (strcmp(cmd, "set_joint") != 0) {
-    moveInitPose(); // (servo_actions.h 에 있는 함수 호출)
-    delay(300); // 90도로 돌아갈 시간을 주기 위한 유일한 delay
+    if (doc.containsKey("x") && doc.containsKey("y")) {
+      trackingTargetX = doc["x"];
+      trackingTargetY = doc["y"];
+    }
+    return; // 바로 리턴
   }
-  // =======================================================
 
-  // 액션 초기화
+  // Case B: 얼굴 놓침 (track_lost)
+  if (strcmp(cmd, "track_lost") == 0) {
+    if (currentAction == ACTION_TRACKING) {
+      Serial.println("Target lost. Returning to Init Pose.");
+      moveInitPose();           
+      currentAction = ACTION_NONE; 
+      isIdle = true;            
+    }
+    return;
+  }
+
+  // ============================================================
+  // Case C: 일반 명령어
+  // ============================================================
+  
+  // 현재 어떤 액션을 하고 있었는지 기록해둡니다.
+  ActionType previousAction = currentAction;
+
+  Serial.println("Received normal command. Stopping idle mode...");
+  isIdle = false;
+  lastCommandTime = millis();   
+
+  // 만약 직전의 행동이 얼굴 추적이 아니었을 때만 초기 자세로 돌아갑니다.
+  // 이렇게 하면 얼굴 추적 중에는 현재 자세를 유지하게 됩니다.
+  if (strcmp(cmd, "set_joint") != 0 && previousAction != ACTION_TRACKING) {
+    moveInitPose(); 
+    delay(300); 
+  }
+
   currentAction = ACTION_NONE;
   actionStep = 0;
   actionLastStepTime = millis(); 
 
-  // ===== 명령 처리 및 매핑 =====
-  // 모든 명령어 처리를 command_mapper.h의 executeCommand 함수에 위임
   executeCommand(cmd, doc);
 }
 
@@ -175,7 +207,7 @@ void ensureMqttConnected() {
     Serial.println("connected");
     // 구독할 토픽 설정
     mqttClient.subscribe(SUB_TOPIC); // 공용 토픽
-    mqttClient.subscribe(SUB_TOPIC_BACKBONE); // 백본 전용 토픽
+    mqttClient.subscribe(SUB_TOPIC_BACKBONE); // 백본 전용 토픽(얼굴 추적)
     Serial.print("Subscribed to: ");
     Serial.println(SUB_TOPIC);
     Serial.print("Subscribed to: ");

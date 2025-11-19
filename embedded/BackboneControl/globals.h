@@ -15,7 +15,8 @@ enum ActionType {
   ACTION_PAPER,
   ACTION_ATE_ALL,
   ACTION_SET_JOINT,
-  ACTION_CALL_TORI
+  ACTION_CALL_TORI,
+  ACTION_TRACKING   // 얼굴 트래킹 모드
 };
 
 extern ActionType currentAction;
@@ -35,6 +36,10 @@ extern const long commandTimeoutInterval;
 extern int targetServoId;
 extern int targetAngle;
 extern int moveTimeMs;
+
+// 트래킹을 위한 전역 변수
+extern float trackingTargetX; // 0.0 ~ 1.0
+extern float trackingTargetY; // 0.0 ~ 1.0
 
 #include <ESP32Servo.h>
 extern Servo neckYawServo;

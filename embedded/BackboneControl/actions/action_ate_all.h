@@ -1,20 +1,22 @@
 #pragma once
 
-// 'ate_all'에 대한 머리 움직임
+// 'ate_all'에 대한 머리 움직임 (상대 위치 기반)
 void handleAteAllAction() {
   unsigned long now = millis();
+  static int startPitch = 90;
+
   switch (actionStep) {
     case 0:
-      Serial.println("Non-blocking 'ate_all' - Step 1/2");
-      // TODO: '다 먹었어'에 어울리는 머리 움직임 (예: 만족스러운 끄덕임)
-      neckPitchServo.write(80); // 끄덕
+      Serial.println("Relative 'ate_all' - Step 1/2");
+      startPitch = neckPitchServo.read();
+      safeWriteNeckPitch(startPitch + 10); // 살짝 끄덕
       actionStep = 1;
       actionLastStepTime = now;
       break;
     case 1:
       if (now - actionLastStepTime > 400) {
-        Serial.println("Non-blocking 'ate_all' - Step 2/2 (Finish)");
-        neckPitchServo.write(90); // 원위치
+        Serial.println("Relative 'ate_all' - Step 2/2 (Finish)");
+        safeWriteNeckPitch(startPitch); // 원위치
         actionStep = 2;
         actionLastStepTime = now;
       }

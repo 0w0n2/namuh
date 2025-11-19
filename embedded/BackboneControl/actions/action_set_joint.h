@@ -16,11 +16,20 @@ void handleSetJointAction() {
       Serial.printf("Set Joint Action: Servo %d from %d to %d in %dms (%d steps)\n", targetServoId, currentAngle, targetAngle, moveTimeMs, steps);
 
       for (int i = 1; i <= steps; ++i) {
-        targetServo->write(currentAngle + (stepSize * i));
+        int nextAngle = currentAngle + (stepSize * i);
+        if (targetServoId == 2) {
+          safeWriteNeckPitch(nextAngle);
+        } else {
+          targetServo->write(nextAngle);
+        }
         delay(20);
       }
       // write()는 마지막 위치를 기억하므로 루프 후 최종 위치 보정
-      targetServo->write(targetAngle); 
+      if (targetServoId == 2) {
+        safeWriteNeckPitch(targetAngle);
+      } else {
+        targetServo->write(targetAngle); 
+      }
     }
     
     // 이 액션은 한 번에 끝나므로 바로 완료 처리

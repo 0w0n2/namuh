@@ -215,10 +215,6 @@ class ArmActions:
             config=self.config,
             send_callback=self._send_callback,
         ).run(cancel_event=cancel_event)
-            robot_id=self.robot_id,
-            arm_lock=self._arm_lock,
-            config=self.config,
-        ).run(cancel_event=cancel_event)
 
     def ate_all(self, cancel_event=None) -> str:
         return ActionAteAll(

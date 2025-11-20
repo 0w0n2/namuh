@@ -14,10 +14,13 @@ JPEG_QUALITY = 80
 latest_jpeg = None
 jpeg_lock = threading.Lock()
 
+
 def camera_loop():
     global latest_jpeg
     picam2 = Picamera2()
-    config = picam2.create_preview_configuration(main={"size": (WIDTH, HEIGHT), "format": "BGR888"})
+    config = picam2.create_preview_configuration(
+        main={"size": (WIDTH, HEIGHT), "format": "BGR888"}
+    )
     picam2.configure(config)
     picam2.start()
     time.sleep(0.5)
@@ -27,7 +30,9 @@ def camera_loop():
             # convert to BGR and JPEG encode
             # bgr = cv2.cvtColor(arr, cv2.COLOR_RGB2BGR)
             bgr = np.flip(arr, axis=2)
-            ret, buf = cv2.imencode(".jpg", bgr, [int(cv2.IMWRITE_JPEG_QUALITY), JPEG_QUALITY])
+            ret, buf = cv2.imencode(
+                ".jpg", bgr, [int(cv2.IMWRITE_JPEG_QUALITY), JPEG_QUALITY]
+            )
             if ret:
                 data = buf.tobytes()
                 with jpeg_lock:
@@ -35,6 +40,7 @@ def camera_loop():
             time.sleep(0.02)  # ~50 FPS capture loop; adjust as needed
     finally:
         picam2.stop()
+
 
 class FrameHandler(BaseHTTPRequestHandler):
     def do_GET(self):
@@ -58,10 +64,12 @@ class FrameHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         return  # silence logging
 
+
 def run_server():
     server = HTTPServer((HOST, PORT), FrameHandler)
     print(f"Camera server running at http://{HOST}:{PORT}/frame.jpg")
     server.serve_forever()
+
 
 if __name__ == "__main__":
     t = threading.Thread(target=camera_loop, daemon=True)

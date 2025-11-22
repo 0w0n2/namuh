@@ -1,22 +1,23 @@
 #pragma once
 #include "../config.h"
+#include "../utils/action_utils.h"
 
 void handleScissorsAction() {
+  static const char* ACTION_NAME = "Scissors (Smooth)";
+
   static float startWaist;
   static unsigned long delayStartTime;
 
   switch (actionStep) {
     case 0:  // 7초 지연 시작
-      Serial.println("[ACTION] Scissors (Smooth): Start delay (");
-      Serial.print(MEDIAPIPE_ACTION_DELAY / 1000);
-      Serial.println(" seconds).");
+      startActionDelay(ACTION_NAME, delayStartTime, actionStep);
       
       delayStartTime = millis();
       actionStep = 1;
       break;
     case 1:  // 7초 대기 후 반동 준비
       if (millis() - delayStartTime >= MEDIAPIPE_ACTION_DELAY) {
-        Serial.println("[ACTION] Scissors (Smooth): Step 0 (Align Center)");
+        logActionStep(ACTION_NAME, "Step 0");
 
         // 현재 허리 각도 저장 (기준점)
         startWaist = servoAnims[2].currentAngle;
@@ -31,7 +32,8 @@ void handleScissorsAction() {
       break;
     case 2:  // 왼쪽으로 확 틀기
       if (!isMoving()) {
-        Serial.println("[ACTION] Scissors (Smooth): Step 1 (Wind up)");
+        logActionStep(ACTION_NAME, "Step 1");
+
         moveTo(0, SERVO_NECK_YAW_INIT + 20, 200);
         moveTo(2, startWaist + 15, 200);
         actionStep = 3;
@@ -39,7 +41,8 @@ void handleScissorsAction() {
       break;
     case 3:  // 원위치로 복귀
       if (!isMoving()) {
-        Serial.println("[ACTION] Scissors (Smooth): Step 2");
+        logActionStep(ACTION_NAME, "Step 2");
+
         moveTo(0, SERVO_NECK_YAW_INIT - 30, 300);
         moveTo(1, SERVO_NECK_PITCH_INIT + 15, 300);
         moveTo(2, startWaist - 30, 300);
@@ -48,7 +51,7 @@ void handleScissorsAction() {
       break;
     case 4:  // 원위치 복귀
       if (!isMoving()) {
-        Serial.println("[ACTION] Scissors (Smooth): Step 3");
+        logActionStep(ACTION_NAME, "Step 3");
         
         // 허리 복귀
         moveTo(2, startWaist, 300);
@@ -62,9 +65,8 @@ void handleScissorsAction() {
       break;
     case 5:  // 종료
       if (!isMoving()) {
-        Serial.println("[ACTION] Scissors (Smooth): Step 4 (Finish)");
-        currentAction = ACTION_NONE;
-        detachWaistServo();
+        logActionStep(ACTION_NAME, "Step 4 (Finish)");
+        finishAction();
       }
       break;
   }

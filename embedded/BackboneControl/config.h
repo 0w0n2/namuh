@@ -42,3 +42,6 @@
 #define SERVO_NECK_YAW_INIT   90
 #define SERVO_NECK_PITCH_INIT 75
 #define SERVO_WAIST_YAW_INIT  90
+
+// ===== Actions =====
+#define ACTION_DELAY 7000  // 액션 시작 전 지연 시간 (ms)

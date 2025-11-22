@@ -52,23 +52,42 @@ void connectWiFi() {
 void publishStatus() {
   unsigned long now = millis();
   if (now - lastStatusPublishTime > statusPublishInterval) {
-    lastStatusPublishTime = now;
+    // 현재 서보 각도 읽기
+    int currentNeckYaw = neckYawServo.read();
+    int currentNeckPitch = neckPitchServo.read();
+    int currentWaistYaw = waistYawServo.read();
 
-    StaticJsonDocument<200> doc;
-    doc["robot_id"] = "robot_backbone"; // HTML에서 사용할 ID
-    JsonArray angles = doc.createNestedArray("angles");
-    angles.add(neckYawServo.read());
-    angles.add(neckPitchServo.read());
-    angles.add(waistYawServo.read());
+    static int prevNeckYaw = -1;
+    static int prevNeckPitch = -1;
+    static int prevWaistYaw = -1;
 
-    char buffer[128];
-    serializeJson(doc, buffer);
+    // 각도가 변했을 때만 MQTT 서보 각도 전송
+    bool isChanged = (currentNeckYaw != prevNeckYaw) || 
+                     (currentNeckPitch != prevNeckPitch) || 
+                     (currentWaistYaw != prevWaistYaw);
+    
+    if (isChanged) {
+      lastStatusPublishTime = now;  // 전송 시간 갱신
 
-    // 'buriburi/robot/joint' 토픽으로 상태 발행
-    mqttClient.publish(PUB_TOPIC_JOINT, buffer);
+      // 이전 서보 각도 값 업데이트
+      prevNeckYaw = currentNeckYaw;
+      prevNeckPitch = currentNeckPitch;
+      prevWaistYaw = currentWaistYaw;
+
+      StaticJsonDocument<200> doc;
+      doc["robot_id"] = "robot_backbone"; // HTML에서 사용할 ID
+      JsonArray angles = doc.createNestedArray("angles");
+      angles.add(neckYawServo.read());
+      angles.add(neckPitchServo.read());
+      angles.add(waistYawServo.read());
+
+      char buffer[128];
+      serializeJson(doc, buffer);
+
+      mqttClient.publish(PUB_TOPIC_JOINT, buffer);
+    }
   }
 }
-
 
 // MQTT 메시지 수신 시 호출될 콜백 함수
 void mqttCallback(char* topic, byte* payload, unsigned int length) {

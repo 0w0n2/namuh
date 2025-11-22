@@ -10,7 +10,7 @@ import RobotPOV from "../monitoring/RobotPOV";
 
 export default function Dashboard() {
   const { leftArm, rightArm, backbone } = useMqttRobot();
-  const [isRobotInCenter, setIsRobotInCenter] = useState(true);
+  const [isRobotInCenter, setIsRobotInCenter] = useState(false);
   const handleToggleSwap = () => setIsRobotInCenter((prev) => !prev);
 
   return (

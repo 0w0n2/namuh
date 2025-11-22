@@ -173,8 +173,6 @@ export function useMqttRobot(): MqttRobotState {
                   lastUpdated: new Date(),
                 };
 
-                console.log("Backbone Angles Updated:", backboneStatus);
-
                 setState((prev) => ({
                   ...prev,
                   backbone: backboneStatus,

@@ -14,6 +14,7 @@ from .action_good_morning import ActionGoodMorning
 from .action_good_night import ActionGoodNight
 from .action_hungry import ActionHungry
 from .action_ate_all import ActionAteAll
+from .action_natural_sway import ActionNaturalSway
 
 
 class ArmActions:
@@ -41,6 +42,14 @@ class ArmActions:
         self.config = config or {}
         # MQTT 메시지 전송 콜백
         self._send_callback = send_callback
+        # Natural Sway 인스턴스
+        self._natural_sway = ActionNaturalSway(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+            send_callback=self._send_callback,
+        )
 
     def set_ready_pose(self, time_ms: int = 1500):
         """팔을 뉴트럴/대기 자세로 이동시킵니다."""
@@ -224,3 +233,16 @@ class ArmActions:
             config=self.config,
             send_callback=self._send_callback,
         ).run(cancel_event=cancel_event)
+
+    # -------- Natural Sway --------
+    def start_natural_sway(self) -> str:
+        """자연스러운 움직임을 시작합니다."""
+        return self._natural_sway.start()
+
+    def stop_natural_sway(self) -> str:
+        """자연스러운 움직임을 중지합니다."""
+        return self._natural_sway.stop()
+
+    def is_natural_sway_running(self) -> bool:
+        """자연스러운 움직임이 실행 중인지 확인합니다."""
+        return self._natural_sway.is_running()

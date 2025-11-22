@@ -44,4 +44,4 @@
 #define SERVO_WAIST_YAW_INIT  90
 
 // ===== Actions =====
-#define ACTION_DELAY 7000  // 액션 시작 전 지연 시간 (ms)
+#define MEDIAPIPE_ACTION_DELAY 7000  // 포즈 인식 액션 시작 전 지연 시간 (ms)

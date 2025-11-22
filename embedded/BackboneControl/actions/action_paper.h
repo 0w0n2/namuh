@@ -7,36 +7,60 @@ void handlePaperAction() {
 
   switch (actionStep) {
     case 0:  // 7초 지연 시작
-      Serial.println("[ACTION] Paper (Smooth): 7초 지연 시작.");
+      Serial.println("[ACTION] Paper (Smooth): Start delay (");
+      Serial.print(MEDIAPIPE_ACTION_DELAY / 1000);
+      Serial.println(" seconds).");
+        
       delayStartTime = millis();
       actionStep = 1;
       break;
-    case 1:  // 7초 대기 후 반동 준비
-      if (millis() - delayStartTime >= ACTION_DELAY) {
+    case 1:  // 일단 정면을 바라보며 자세 리셋
+      if (millis() - delayStartTime >= MEDIAPIPE_ACTION_DELAY) {
         Serial.println("[ACTION] Paper (Smooth): Step 0");
         startWaist = servoAnims[2].currentAngle;
-        moveTo(0, SERVO_NECK_YAW_INIT, 300);    // 목 회전을 초기 각도로 고정
-        moveTo(1, SERVO_NECK_PITCH_INIT, 300);  // 목 상하를 초기 각도로 고정
-        moveTo(2, startWaist - 15, 150);        // 왼쪽으로 살짝
+
+        // 목을 초기 각도로 고정
+        moveTo(0, SERVO_NECK_YAW_INIT, 300);  
+        moveTo(1, SERVO_NECK_PITCH_INIT, 300);
+        
+        // 허리를 왼쪽으로 30도 틀어 반동 준비 (60도 안전 범위 내)
+        moveTo(2, startWaist - 30, 200);        // 왼쪽으로 살짝
         actionStep = 2;
       }
       break;
-    case 2:  // 오른쪽으로 확 틀기
+    case 2:  // 왼쪽으로 웅크리기
       if (!isMoving()) {
         Serial.println("[ACTION] Paper (Smooth): Step 1");
-        moveTo(2, startWaist + 30, 300);  // 오른쪽 끝으로
+        moveTo(0, SERVO_NECK_YAW_INIT - 20, 200);
+        moveTo(1, SERVO_NECK_PITCH_INIT + 10, 200);
+        moveTo(2, startWaist - 30, 200);
         actionStep = 3;
       }
       break;
-    case 3:  // 원위치로 복귀
+    case 3:  // 허리, 목 원위치로 복귀
       if (!isMoving()) {
-        Serial.println("[ACTION] Paper (Smooth): Step 2 (Finish)");
-        moveTo(2, startWaist, 300);
+        Serial.println("[ACTION] Paper (Smooth): Step 2");
+        moveTo(2, startWaist + 20, 300);
+        moveTo(0, SERVO_NECK_YAW_INIT + 30, 300);
+        moveTo(1, SERVO_NECK_PITCH_INIT - 10, 300);
+        
         actionStep = 4;
       }
       break;
-    case 4:  // 종료
+    case 4:  // [복귀] 원위치
       if (!isMoving()) {
+        Serial.println("[ACTION] Paper (Smooth): Step 3");
+        
+        moveTo(2, startWaist, 300);
+        moveTo(0, SERVO_NECK_YAW_INIT, 300);
+        moveTo(1, SERVO_NECK_PITCH_INIT, 300);
+        
+        actionStep = 5;
+      }
+      break;
+    case 5:  // 종료
+      if (!isMoving()) {
+        Serial.println("[ACTION] Paper (Smooth): Step 4 (Finish)");
         currentAction = ACTION_NONE;
         detachWaistServo();
       }

@@ -75,6 +75,7 @@ void publishStatus() {
       prevWaistYaw = currentWaistYaw;
 
       StaticJsonDocument<200> doc;
+      doc["type"] = "joint_state"; 
       doc["robot_id"] = "robot_backbone"; // HTML에서 사용할 ID
       JsonArray angles = doc.createNestedArray("angles");
       angles.add(neckYawServo.read());

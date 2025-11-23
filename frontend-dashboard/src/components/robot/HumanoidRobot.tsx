@@ -45,7 +45,7 @@ export default function HumanoidRobot({
   const headRef = useRef<Group>(null);
   const torsoRef = useRef<Group>(null);
 
-  const waistYRad = degToRad(90 - (waistRotationY ?? 90)) * 0.5;
+  const waistYRad = degToRad((waistRotationY ?? 90) - 90) * 0.5;
   const neckYRad = degToRad((neckRotationY ?? 90) - 90) * 0.5;
   const neckXRad = degToRad((neckRotationX ?? 90) - 90) * 0.5;
 

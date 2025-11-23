@@ -69,7 +69,7 @@
 	"natural_sway_s1_threshold": 140,
 	"natural_sway_s1_threshold_low": 130,
 	"natural_sway_ranges": {
-		"s1": [95, 160],
+		"s1": [40, 160],
 		"s2": [5, 35],
 		"s3": [55, 80],
 		"s4": [50, 80],

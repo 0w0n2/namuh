@@ -27,10 +27,41 @@ class ActionNaturalSway:
         self._send_callback = send_callback
 
         # 설정 값 로드
-        self.interval_min_s = float(self.config.get("natural_sway_interval_min_s", 3.0))
-        self.interval_max_s = float(self.config.get("natural_sway_interval_max_s", 8.0))
-        self.move_ms = int(self.config.get("natural_sway_move_ms", 2000))
-        self.hold_s = float(self.config.get("natural_sway_hold_s", 2.0))
+        self.interval_min_s = float(self.config.get("natural_sway_interval_min_s", 2.2))
+        self.interval_max_s = float(self.config.get("natural_sway_interval_max_s", 2.2))
+
+        # move_ms와 hold_s는 범위로 설정 가능
+        move_ms_config = self.config.get("natural_sway_move_ms", 2000)
+        if isinstance(move_ms_config, list):
+            self.move_ms_min, self.move_ms_max = move_ms_config
+        else:
+            self.move_ms_min = self.move_ms_max = move_ms_config
+
+        hold_s_config = self.config.get("natural_sway_hold_s", 0.2)
+        if isinstance(hold_s_config, list):
+            self.hold_s_min, self.hold_s_max = hold_s_config
+        else:
+            self.hold_s_min = self.hold_s_max = hold_s_config
+
+        # S1 임계값 및 제한 범위 설정
+        self.s1_threshold = int(self.config.get("natural_sway_s1_threshold", 140))
+        self.s1_threshold_low = int(
+            self.config.get("natural_sway_s1_threshold_low", 130)
+        )
+
+        limited_ranges = self.config.get("natural_sway_ranges_limited", {})
+        self.limited_min = {
+            2: limited_ranges.get("s2", 20),
+            3: limited_ranges.get("s3", 70),
+            4: limited_ranges.get("s4", 66),
+        }
+
+        low_ranges = self.config.get("natural_sway_ranges_low", {})
+        self.low_min = {
+            2: low_ranges.get("s2", 5),
+            3: low_ranges.get("s3", 55),
+            4: low_ranges.get("s4", 50),
+        }
 
         # 관절 각도 범위 (왼팔 기준)
         ranges_config = self.config.get("natural_sway_ranges", {})
@@ -51,23 +82,43 @@ class ActionNaturalSway:
     def _get_random_angles(self) -> list:
         """설정된 범위 내에서 랜덤한 관절 각도를 생성합니다."""
         angles = []
-        for i in range(1, 7):
+
+        # S1 먼저 생성
+        s1_min, s1_max = self.ranges[1]
+        if self.robot_id == "robot_right":
+            s1_angle = random.randint(s1_min, s1_max)
+            s1_angle = 180 - s1_angle
+        else:
+            s1_angle = random.randint(s1_min, s1_max)
+        angles.append(s1_angle)
+
+        # S1이 140 이하일 때만 확장된 범위 사용
+        for i in range(2, 7):
             min_angle, max_angle = self.ranges[i]
-            # 오른팔인 경우 S1, S5는 반전 적용
-            if self.robot_id == "robot_right" and i in (1, 5):
-                # 180에서 반전
+
+            # S1에 따른 최솟값 조정
+            if s1_angle <= self.s1_threshold_low and i in self.low_min:
+                # S1이 130 이하일 때는 더 낮은 범위 사용
+                min_angle = min(min_angle, self.low_min[i])
+            elif s1_angle > self.s1_threshold and i in self.limited_min:
+                # S1이 140 초과일 때는 제한된 범위 사용
+                min_angle = max(min_angle, self.limited_min[i])
+
+            # 오른팔인 경우 S5는 반전 적용
+            if self.robot_id == "robot_right" and i == 5:
                 angle = random.randint(min_angle, max_angle)
                 angle = 180 - angle
             else:
                 angle = random.randint(min_angle, max_angle)
             angles.append(angle)
+
         return angles
 
-    def _move_to_pose(self, angles: list) -> bool:
+    def _move_to_pose(self, angles: list, move_ms: int) -> bool:
         """지정된 각도로 팔을 이동시킵니다."""
         try:
             with self._arm_lock:
-                self.arm.Arm_serial_servo_write6_array(angles, self.move_ms)
+                self.arm.Arm_serial_servo_write6_array(angles, move_ms)
             return True
         except Exception as e:
             if self._send_callback:
@@ -93,15 +144,18 @@ class ActionNaturalSway:
 
             # 랜덤 포즈 생성 및 이동
             angles = self._get_random_angles()
-            if not self._move_to_pose(angles):
+            move_ms = random.randint(self.move_ms_min, self.move_ms_max)
+            hold_s = random.uniform(self.hold_s_min, self.hold_s_max)
+
+            if not self._move_to_pose(angles, move_ms):
                 continue
 
             # 이동 시간 대기
-            if self._stop_event.wait(timeout=self.move_ms / 1000.0):
+            if self._stop_event.wait(timeout=move_ms / 1000.0):
                 break
 
             # 포즈 유지 시간
-            if self._stop_event.wait(timeout=self.hold_s):
+            if self._stop_event.wait(timeout=hold_s):
                 break
 
         self._is_running = False

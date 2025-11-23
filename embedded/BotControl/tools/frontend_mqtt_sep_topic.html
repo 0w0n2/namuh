@@ -313,6 +313,10 @@
 							<button id="cmdHungry" class="btn">배고파</button>
 							<button id="cmdAteAll" class="btn">다먹었어!</button>
 							<span style="width: 1px; height: 20px; background: #ddd"></span>
+							<button id="cmdLookingCenter" class="btn">Looking Center</button>
+							<button id="cmdLookingCenterEnd" class="btn">Looking Center End</button>
+							<button id="cmdCallTori" class="btn">Call Tori</button>
+							<span style="width: 1px; height: 20px; background: #ddd"></span>
 							<button id="cmdStartFollow" class="btn">Start Follow</button>
 							<button id="cmdEndFollow" class="btn">End Follow</button>
 						</div>
@@ -324,6 +328,14 @@
 							<button id="btnStartNaturalSway" class="btn btn-primary">Start Natural Sway</button>
 							<button id="btnStopNaturalSway" class="btn">Stop Natural Sway</button>
 							<span id="naturalSwayStatus" class="pill" style="background: #f3f4f6; color: #6b7280; border: 1px solid #d1d5db">OFF</span>
+						</div>
+					</div>
+
+					<div class="row card" style="margin-top: 12px">
+						<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+							<strong class="card-title">Custom Command</strong>
+							<input type="text" id="customCommandInput" placeholder="Enter command (e.g., custom_action)" style="flex: 1; min-width: 200px" />
+							<button id="btnSendCustomCommand" class="btn btn-primary">Send Custom Command</button>
 						</div>
 					</div>
 
@@ -840,6 +852,9 @@
 			$("cmdGoodNight").onclick = () => publishBroadcast({ type: "command", command: "good_night", who: "backend" });
 			$("cmdHungry").onclick = () => publishBroadcast({ type: "command", command: "hungry", who: "backend" });
 			$("cmdAteAll").onclick = () => publishBroadcast({ type: "command", command: "ate_all", who: "backend" });
+			$("cmdLookingCenter").onclick = () => publishBroadcast({ type: "command", command: "looking_center", who: "backend" });
+			$("cmdLookingCenterEnd").onclick = () => publishBroadcast({ type: "command", command: "looking_center_end", who: "backend" });
+			$("cmdCallTori").onclick = () => publishBroadcast({ type: "command", command: "call_tori", who: "backend" });
 			$("cmdStartFollow").onclick = () => {
 				const tRaw = document.getElementById("r_set_joint_ms")?.value;
 				const time_ms = Math.max(0, Number.parseInt(tRaw, 10) || 160);
@@ -855,6 +870,22 @@
 				publishBroadcast({ type: "command", command: "stop_natural_sway", who: "backend" });
 				logSend("send command: stop_natural_sway", true, "send");
 			};
+
+			$("btnSendCustomCommand").onclick = () => {
+				const customCmd = $("customCommandInput").value.trim();
+				if (!customCmd) {
+					logSend("error: custom command is empty", false);
+					return;
+				}
+				publishBroadcast({ type: "command", command: customCmd, who: "backend" });
+				logSend("send custom command: " + customCmd, true, "send");
+			};
+
+			$("customCommandInput").addEventListener("keypress", (e) => {
+				if (e.key === "Enter") {
+					$("btnSendCustomCommand").click();
+				}
+			});
 
 			globalThis.nudgeLeft = function (id, delta) {
 				publishTo("robot_left", { type: "command", command: "nudge_joint", id, delta, who: "backend" });

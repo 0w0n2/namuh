@@ -64,7 +64,7 @@
 	"natural_sway_enabled": false,
 	"natural_sway_interval_min_s": 0,
 	"natural_sway_interval_max_s": 0,
-	"natural_sway_move_ms": [600, 3000],
+	"natural_sway_move_ms": [600, 4000],
 	"natural_sway_hold_s": [0.0, 0.2],
 	"natural_sway_s1_threshold": 140,
 	"natural_sway_s1_threshold_low": 130,

@@ -12,9 +12,18 @@ void handlePaperAction() {
     case 0:  
       startActionDelay(ACTION_NAME, delayStartTime, actionStep);
       break;
-    case 1:  // 일단 정면을 바라보며 자세 리셋
+
+    case 1:  // 허리 정렬
       if (millis() - delayStartTime >= MEDIAPIPE_ACTION_DELAY) {
-        logActionStep(ACTION_NAME, "Step 0 (Align)");
+        logActionStep(ACTION_NAME, "Step 0 (Waist Align)");
+        moveTo(2, SERVO_WAIST_YAW_INIT, 300);
+        actionStep = 2;
+      }
+      break;
+
+    case 2:  // 정면 바라보며 자세 리셋
+      if (!isMoving()) {
+        logActionStep(ACTION_NAME, "Step 1 (Align)");
 
         startWaist = servoAnims[2].currentAngle;
 
@@ -24,44 +33,44 @@ void handlePaperAction() {
         
         // 허리를 왼쪽으로 30도 틀어 반동 준비 (60도 안전 범위 내)
         moveTo(2, startWaist - 30, 200);        // 왼쪽으로 살짝
-        actionStep = 2;
+        actionStep = 3;
       }
       break;
-    case 2:  // 왼쪽으로 웅크리기
+    case 3:  // 왼쪽으로 웅크리기
       if (!isMoving()) {
-        logActionStep(ACTION_NAME, "Step 1 (Wind up)");
+        logActionStep(ACTION_NAME, "Step 2 (Wind up)");
 
         moveTo(0, SERVO_NECK_YAW_INIT - 20, 200);
         moveTo(1, SERVO_NECK_PITCH_INIT + 10, 200);
         moveTo(2, startWaist - 30, 200);
-        actionStep = 3;
+        actionStep = 4;
       }
       break;
-    case 3:  // 오른쪽으로 쫙 펼치기
+    case 4:  // 오른쪽으로 쫙 펼치기
       if (!isMoving()) {
-        logActionStep(ACTION_NAME, "Step 2 (Spread)");
+        logActionStep(ACTION_NAME, "Step 3 (Spread)");
 
         moveTo(2, startWaist + 20, 300);
         moveTo(0, SERVO_NECK_YAW_INIT + 30, 300);
         moveTo(1, SERVO_NECK_PITCH_INIT - 10, 300);
         
-        actionStep = 4;
+        actionStep = 5;
       }
       break;
-    case 4:  // [복귀] 원위치
+    case 5:  // [복귀] 원위치
       if (!isMoving()) {
-        logActionStep(ACTION_NAME, "Step 3 (Return)");
+        logActionStep(ACTION_NAME, "Step 4 (Return)");
         
         moveTo(2, startWaist, 300);
         moveTo(0, SERVO_NECK_YAW_INIT, 300);
         moveTo(1, SERVO_NECK_PITCH_INIT, 300);
         
-        actionStep = 5;
+        actionStep = 6;
       }
       break;
-    case 5:  // 종료
+    case 6:  // 종료
       if (!isMoving()) {
-        logActionStep(ACTION_NAME, "Step 4 (Finish)");
+        logActionStep(ACTION_NAME, "Step 5 (Finish)");
         finishAction();
       }
       break;

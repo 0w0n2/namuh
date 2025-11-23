@@ -1,7 +1,7 @@
 #pragma once
 #include "globals.h" // 전역 변수와 ActionType enum을 가져옴
 
-void moveInitPose();
+// void moveInitPose();
 
 // 명령어의 처리 방식을 구분하기 위한 enum
 enum CommandHandlerType {

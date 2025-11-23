@@ -18,6 +18,7 @@ void handleRockAction() {
         startPitch = servoAnims[1].currentAngle;
         moveTo(0, SERVO_NECK_YAW_INIT, 300);    // 목 회전을 초기 각도로 고정
         moveTo(1, SERVO_NECK_PITCH_INIT, 300);  // 목 상하를 초기 각도로 고정
+        moveTo(2, SERVO_WAIST_YAW_INIT, 300);   // 허리 회전을 초기 각도로 고정
         actionStep = 2;
       }
       break;

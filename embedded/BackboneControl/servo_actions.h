@@ -9,6 +9,7 @@ void executeCommand(const char* cmd, const JsonDocument& doc);
 #include "config.h"
 
 // ===== 함수 전방 선언 (Forward Declarations) =====
+void moveInitPoseWithDuration(unsigned long duration);
 void moveInitPose();
 void handleCommand();
 void initServos();
@@ -102,13 +103,17 @@ void detachWaistServo() {
   if (waistYawServo.attached()) waistYawServo.detach();
 }
 
-// 초기 자세로 이동
 void moveInitPose() {
+  moveInitPoseWithDuration(1000); // 기본 시간으로 duration 버전 호출
+}
+
+// 초기 자세로 이동
+void moveInitPoseWithDuration(unsigned long duration) {
   attachAllServos(); // 움직이기 전에 항상 서보 전원을 확인하고 인가합니다.
   Serial.println("[INIT] Moving to initial pose...");
-  moveTo(0, SERVO_NECK_YAW_INIT, 1000);
-  moveTo(1, SERVO_NECK_PITCH_INIT, 1000);
-  moveTo(2, SERVO_WAIST_YAW_INIT, 1200);
+  moveTo(0, SERVO_NECK_YAW_INIT, duration); // 하드코딩된 값 대신 duration 변수 사용
+  moveTo(1, SERVO_NECK_PITCH_INIT, duration);
+  moveTo(2, SERVO_WAIST_YAW_INIT, duration + 200); // 허리는 조금 더 느리게
 }
 
 // ===== 안전 장치(Safety Features) =====

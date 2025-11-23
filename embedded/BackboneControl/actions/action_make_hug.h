@@ -8,6 +8,7 @@ void handleMakeHugAction() {
             Serial.println("[ACTION] Hug (Smooth): Step 0");
             startPitch = servoAnims[1].currentAngle;
             moveTo(1, startPitch - 15, 150);
+            moveTo(2, SERVO_WAIST_YAW_INIT, 300); // 허리 정렬 추가
             actionStep = 1;
             break;
         case 1:

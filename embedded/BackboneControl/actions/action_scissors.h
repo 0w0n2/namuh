@@ -9,21 +9,27 @@ void handleScissorsAction() {
   static unsigned long delayStartTime;
 
   switch (actionStep) {
-    case 0:  // 7초 지연 시작
-      startActionDelay(ACTION_NAME, delayStartTime, actionStep);
-      
-      delayStartTime = millis();
+    case 0:  // 허리 정렬 시작
+      logActionStep(ACTION_NAME, "Step 0 (Waist Align)");
+      moveTo(2, SERVO_WAIST_YAW_INIT, 300);
       actionStep = 1;
       break;
-    case 1:  // 허리 정렬
-      if (millis() - delayStartTime >= MEDIAPIPE_ACTION_DELAY) {
-        logActionStep(ACTION_NAME, "Step 0 (Waist Align)");
-        moveTo(2, SERVO_WAIST_YAW_INIT, 300);
+
+    case 1: // 허리 정렬 완료 대기 및 딜레이 시작
+      if (!isMoving()) {
+        logActionStep(ACTION_NAME, "Waist aligned. Starting delay...");
+        delayStartTime = millis();
         actionStep = 2;
       }
       break;
+      
+    case 2: // 딜레이 대기
+      if (millis() - delayStartTime >= MEDIAPIPE_ACTION_DELAY) {
+        actionStep = 3;
+      }
+      break;
 
-    case 2:  // 대기 후 반동 준비
+    case 3:  // 대기 후 반동 준비
       if (!isMoving()) {
         logActionStep(ACTION_NAME, "Step 1");
 
@@ -35,29 +41,29 @@ void handleScissorsAction() {
         moveTo(1, SERVO_NECK_PITCH_INIT, 300);  // 목 상하를 초기 각도로 고정
 
         moveTo(2, startWaist + 15, 150);        // 오른쪽으로 살짝
-        actionStep = 3;
+        actionStep = 4;
       }
       break;
-    case 3:  // 왼쪽으로 확 틀기
+    case 4:  // 왼쪽으로 확 틀기
       if (!isMoving()) {
         logActionStep(ACTION_NAME, "Step 2");
 
         moveTo(0, SERVO_NECK_YAW_INIT + 20, 200);
         moveTo(2, startWaist + 15, 200);
-        actionStep = 4;
+        actionStep = 5;
       }
       break;
-    case 4:  // 원위치로 복귀
+    case 5:  // 원위치로 복귀
       if (!isMoving()) {
         logActionStep(ACTION_NAME, "Step 3");
 
         moveTo(0, SERVO_NECK_YAW_INIT - 30, 300);
         moveTo(1, SERVO_NECK_PITCH_INIT + 15, 300);
         moveTo(2, startWaist - 30, 300);
-        actionStep = 5;
+        actionStep = 6;
       }
       break;
-    case 5:  // 원위치 복귀
+    case 6:  // 원위치 복귀
       if (!isMoving()) {
         logActionStep(ACTION_NAME, "Step 4");
         
@@ -68,10 +74,10 @@ void handleScissorsAction() {
         moveTo(0, SERVO_NECK_YAW_INIT, 300);
         moveTo(1, SERVO_NECK_PITCH_INIT, 300);
         
-        actionStep = 6;
+        actionStep = 7;
       }
       break;
-    case 6:  // 종료
+    case 7:  // 종료
       if (!isMoving()) {
         logActionStep(ACTION_NAME, "Step 5 (Finish)");
         finishAction();

@@ -31,6 +31,8 @@ void handleSetJointAction();
 void handleCallToriAction();
 void handleTrackingAction();
 void handleAlignThenExecuteAction();
+void stopCurrentAction();
+void handleLookingCenterAction();
 
 // ===== 애니메이션 엔진 함수 =====
 void moveTo(int servoIndex, float targetAngle, unsigned long duration) {
@@ -148,6 +150,16 @@ void safeWriteWaistYaw(int angle) {
   waistYawServo.write(constrainedAngle);
 }
 
+// ===== 액션 중지 유틸리티 =====
+void stopCurrentAction() {
+  if (currentAction != ACTION_NONE) {
+    Serial.printf("[ACTION] Stopping action. Returning to init pose.\n");
+    currentAction = ACTION_NONE;
+    actionStep = 0;
+    moveInitPose();
+  }
+}
+
 // ===== 액션 라우터 =====
 // loop()에서 호출되며, 현재 액션에 따라 분기
 void handleCommand() {
@@ -189,6 +201,9 @@ void handleCommand() {
       break;
     case ACTION_TRACKING: 
       handleTrackingAction();
+      break;
+    case ACTION_LOOKING_CENTER:
+      handleLookingCenterAction();
       break;
     case ACTION_NONE:
     default:
@@ -246,5 +261,6 @@ void handleAlignThenExecuteAction() {
 #include "actions/action_set_joint.h"
 
 #include "actions/action_call_tori.h"
+#include "actions/action_looking_center.h"
 
 #include "actions/action_face_tracking.h"

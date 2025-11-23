@@ -1,7 +1,8 @@
 #pragma once
 #include "globals.h" // 전역 변수와 ActionType enum을 가져옴
 
-// void moveInitPose();
+void moveInitPose();
+void stopCurrentAction();
 
 // 명령어의 처리 방식을 구분하기 위한 enum
 enum CommandHandlerType {
@@ -33,6 +34,7 @@ static const CommandMapping commandMappings[] = {
   // --- 함수를 즉시 호출하는 명령어들 (단순 동작의 경우 처리) ---
   { "init_pose",    HANDLER_IMMEDIATE_FN, { .function = moveInitPose } },
 //   { "good_night",   HANDLER_IMMEDIATE_FN, { .function = []{ neckPitchServo.write(120); } } }, // 간단한 동작은 람다로 즉시 정의
+  { "looking_center_end", HANDLER_IMMEDIATE_FN, { .function = stopCurrentAction } },
 
   // --- 여러 단계의 동작을 실행하는 명령어들 ---
   { "set_joint",    HANDLER_ACTION,     { .action = ACTION_SET_JOINT } }, 
@@ -48,6 +50,7 @@ static const CommandMapping commandMappings[] = {
   { "paper",        HANDLER_ACTION,     { .action = ACTION_PAPER } },
   { "ate_all",      HANDLER_ACTION,     { .action = ACTION_ATE_ALL } },
   { "call_tori",   HANDLER_ACTION,      { .action = ACTION_CALL_TORI } }, 
+  { "looking_center", HANDLER_ACTION,   { .action = ACTION_LOOKING_CENTER } },
 };
 
 // 명령어 문자열을 받아 테이블에서 맞는 동작을 찾아 실행하는 함수

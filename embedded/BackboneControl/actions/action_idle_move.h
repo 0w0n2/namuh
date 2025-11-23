@@ -14,7 +14,8 @@ void performIdleMove() {
   nextIdleMoveInterval = random(1000, 4000); // 5-12초 -> 1-4초 변경 (정적 상태가 잦아서)
   
   // 다양한 IDLE 동작 중 하나를 무작위로 선택
-  int moveType = random(0, 8);
+  int moveType = random(1, 8);
+  // int moveType = random(0, 8); // 0번은 너무 작은 움직임이라 임시 제거
   
   float targetYaw, targetPitch, targetWaistYaw;
   unsigned long duration = random(1800, 3000); // 동작 시간을 무작위로 설정
@@ -35,9 +36,11 @@ void performIdleMove() {
 
     case 1: // 갸우뚱 (짧은 반응)
       Serial.println("[IDLE] Micro tilt...");
-      targetPitch = random(SERVO_NECK_PITCH_INIT - 5, SERVO_NECK_PITCH_INIT + 5);
-      duration = random(600, 1000); // 이건 좀 빠르게
-      moveTo(1, targetPitch, duration);
+      targetNeckPitch = random(SERVO_NECK_PITCH_INIT - 10, SERVO_NECK_PITCH_INIT + 10);
+      targetWaistYaw = random(SERVO_WAIST_YAW_INIT - 10, SERVO_WAIST_YAW_INIT + 10);
+      duration = random(400, 800); // 이건 좀 빠르게
+      moveTo(1, targetNeckPitch, duration);
+      moveTo(2, targetWaistYaw, duration);
       break;
 
     // =========================================================

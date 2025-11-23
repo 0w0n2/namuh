@@ -27,6 +27,7 @@ void handleRockAction() {
 
     case 2: // 딜레이 후 반동 준비
       if (millis() - delayStartTime >= MEDIAPIPE_ACTION_DELAY) {
+        logActionStep(ACTION_NAME, "Step 1 (Prepare)");
         startPitch = servoAnims[1].currentAngle;
         actionStep = 3;
       }
@@ -34,21 +35,21 @@ void handleRockAction() {
 
     case 3:  // 아래로 쿵 찍기
       if (!isMoving()) {
-        logActionStep(ACTION_NAME, "Step 1");
+        logActionStep(ACTION_NAME, "Step 2 (Smash Down)");
         moveTo(1, startPitch + 25, 300);  // 아래로 강하게
         actionStep = 4;
       }
       break;
     case 4:  // 원위치로 복귀
       if (!isMoving()) {
-        logActionStep(ACTION_NAME, "Step 2");
+        logActionStep(ACTION_NAME, "Step 3 (Return)");
         moveTo(1, startPitch, 300);
         actionStep = 5;
       }
       break;
     case 5:  // 종료
       if (!isMoving()) {
-        logActionStep(ACTION_NAME, "Step 3 (Finish)");
+        logActionStep(ACTION_NAME, "Step 4 (Finish)");
         finishAction();
       }
       break;

@@ -31,7 +31,7 @@ void handleScissorsAction() {
 
     case 3:  // 대기 후 반동 준비
       if (!isMoving()) {
-        logActionStep(ACTION_NAME, "Step 1");
+        logActionStep(ACTION_NAME, "Step 1 (Wind up)");
 
         // 현재 허리 각도 저장 (기준점)
         startWaist = servoAnims[2].currentAngle;
@@ -46,7 +46,7 @@ void handleScissorsAction() {
       break;
     case 4:  // 왼쪽으로 확 틀기
       if (!isMoving()) {
-        logActionStep(ACTION_NAME, "Step 2");
+        logActionStep(ACTION_NAME, "Step 2 (Swing Left)");
 
         moveTo(0, SERVO_NECK_YAW_INIT + 20, 200);
         moveTo(2, startWaist + 15, 200);
@@ -55,7 +55,7 @@ void handleScissorsAction() {
       break;
     case 5:  // 원위치로 복귀
       if (!isMoving()) {
-        logActionStep(ACTION_NAME, "Step 3");
+        logActionStep(ACTION_NAME, "Step 3 (Swing Right)");
 
         moveTo(0, SERVO_NECK_YAW_INIT - 30, 300);
         moveTo(1, SERVO_NECK_PITCH_INIT + 15, 300);
@@ -65,7 +65,7 @@ void handleScissorsAction() {
       break;
     case 6:  // 원위치 복귀
       if (!isMoving()) {
-        logActionStep(ACTION_NAME, "Step 4");
+        logActionStep(ACTION_NAME, "Step 4 (Return)");
         
         // 허리 복귀
         moveTo(2, startWaist, 300);

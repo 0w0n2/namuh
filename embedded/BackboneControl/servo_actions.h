@@ -9,6 +9,7 @@ void executeCommand(const char* cmd, const JsonDocument& doc);
 #include "config.h"
 
 // ===== 함수 전방 선언 (Forward Declarations) =====
+void moveInitPoseWithDuration(unsigned long duration);
 void moveInitPose();
 void handleCommand();
 void initServos();
@@ -30,6 +31,8 @@ void handleSetJointAction();
 void handleCallToriAction();
 void handleTrackingAction();
 void handleAlignThenExecuteAction();
+void stopCurrentAction(bool moveToInit = true);
+void handleLookingCenterAction();
 
 // ===== 애니메이션 엔진 함수 =====
 void moveTo(int servoIndex, float targetAngle, unsigned long duration) {
@@ -102,13 +105,17 @@ void detachWaistServo() {
   if (waistYawServo.attached()) waistYawServo.detach();
 }
 
-// 초기 자세로 이동
 void moveInitPose() {
+  moveInitPoseWithDuration(1000); // 기본 시간으로 duration 버전 호출
+}
+
+// 초기 자세로 이동
+void moveInitPoseWithDuration(unsigned long duration) {
   attachAllServos(); // 움직이기 전에 항상 서보 전원을 확인하고 인가합니다.
   Serial.println("[INIT] Moving to initial pose...");
-  moveTo(0, SERVO_NECK_YAW_INIT, 1000);
-  moveTo(1, SERVO_NECK_PITCH_INIT, 1000);
-  moveTo(2, SERVO_WAIST_YAW_INIT, 1200);
+  moveTo(0, SERVO_NECK_YAW_INIT, duration); // 하드코딩된 값 대신 duration 변수 사용
+  moveTo(1, SERVO_NECK_PITCH_INIT, duration);
+  moveTo(2, SERVO_WAIST_YAW_INIT, duration + 200); // 허리는 조금 더 느리게
 }
 
 // ===== 안전 장치(Safety Features) =====
@@ -141,6 +148,22 @@ void safeWriteWaistYaw(int angle) {
     Serial.printf("[SAFETY] Waist Yaw angle %d was constrained to %d (valid range: %d-%d)\n", angle, constrainedAngle, SERVO_WAIST_YAW_MIN, SERVO_WAIST_YAW_MAX);
   }
   waistYawServo.write(constrainedAngle);
+}
+
+// ===== 액션 중지 유틸리티 =====
+void stopCurrentAction(bool moveToInit) {
+  if (currentAction != ACTION_NONE) {
+    currentAction = ACTION_NONE;
+    actionStep = 0;
+    
+    if (moveToInit) {
+      Serial.printf("[ACTION] Stopping action. Returning to init pose.\n");
+      moveInitPose();
+    } else {
+      Serial.printf("[ACTION] Ignoring command and continuing idle.\n");
+      // moveInitPose()를 호출하지 않아 현재 자세에서 바로 다음 idle 동작으로 넘어감
+    }
+  }
 }
 
 // ===== 액션 라우터 =====
@@ -184,6 +207,12 @@ void handleCommand() {
       break;
     case ACTION_TRACKING: 
       handleTrackingAction();
+      break;
+    case ACTION_LOOKING_CENTER:
+      handleLookingCenterAction();
+      break;
+    case ACTION_STOP:
+      stopCurrentAction(true); // 즉시 모든 동작을 멈추고 init pose로 복귀
       break;
     case ACTION_NONE:
     default:
@@ -241,5 +270,6 @@ void handleAlignThenExecuteAction() {
 #include "actions/action_set_joint.h"
 
 #include "actions/action_call_tori.h"
+#include "actions/action_looking_center.h"
 
 #include "actions/action_face_tracking.h"

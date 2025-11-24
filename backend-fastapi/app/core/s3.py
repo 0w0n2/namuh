@@ -32,7 +32,7 @@ class S3Client:
             raise S3ServiceException(message=f"S3 버킷 접근 실패: {error_code}")
 
     def _extract_thumbnail(
-        self, video_file: UploadFile = File(...), thumbnail_time: int = 1
+        self, video_file: UploadFile = File(...), thumbnail_time: int = 5
     ) -> bytes:
         with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as temp_video:
             video_bytes = video_file.file.read()

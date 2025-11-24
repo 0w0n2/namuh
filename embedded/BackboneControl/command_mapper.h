@@ -2,7 +2,7 @@
 #include "globals.h" // 전역 변수와 ActionType enum을 가져옴
 
 void moveInitPose();
-void stopCurrentAction();
+void stopCurrentAction(bool moveToInit = true);
 
 // 명령어의 처리 방식을 구분하기 위한 enum
 enum CommandHandlerType {
@@ -34,7 +34,7 @@ static const CommandMapping commandMappings[] = {
   // --- 함수를 즉시 호출하는 명령어들 (단순 동작의 경우 처리) ---
   { "init_pose",    HANDLER_IMMEDIATE_FN, { .function = moveInitPose } },
 //   { "good_night",   HANDLER_IMMEDIATE_FN, { .function = []{ neckPitchServo.write(120); } } }, // 간단한 동작은 람다로 즉시 정의
-  { "looking_center_end", HANDLER_IMMEDIATE_FN, { .function = stopCurrentAction } },
+  { "looking_center_end", HANDLER_ACTION,     { .action = ACTION_STOP } },
 
   // --- 여러 단계의 동작을 실행하는 명령어들 ---
   { "set_joint",    HANDLER_ACTION,     { .action = ACTION_SET_JOINT } }, 
@@ -65,5 +65,6 @@ void executeCommand(const char* cmd, const JsonDocument& doc) {
       return; 
     }
   }
-  Serial.printf("Unknown command: %s\n", cmd);
+  Serial.printf("Unknown command: %s.\n", cmd);
+  stopCurrentAction(false); // init pose로 가지 않고 즉시 idle로 전환
 }

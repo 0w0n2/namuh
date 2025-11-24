@@ -31,7 +31,7 @@ void handleSetJointAction();
 void handleCallToriAction();
 void handleTrackingAction();
 void handleAlignThenExecuteAction();
-void stopCurrentAction();
+void stopCurrentAction(bool moveToInit = true);
 void handleLookingCenterAction();
 
 // ===== 애니메이션 엔진 함수 =====
@@ -151,12 +151,18 @@ void safeWriteWaistYaw(int angle) {
 }
 
 // ===== 액션 중지 유틸리티 =====
-void stopCurrentAction() {
+void stopCurrentAction(bool moveToInit) {
   if (currentAction != ACTION_NONE) {
-    Serial.printf("[ACTION] Stopping action. Returning to init pose.\n");
     currentAction = ACTION_NONE;
     actionStep = 0;
-    moveInitPose();
+    
+    if (moveToInit) {
+      Serial.printf("[ACTION] Stopping action. Returning to init pose.\n");
+      moveInitPose();
+    } else {
+      Serial.printf("[ACTION] Ignoring command and continuing idle.\n");
+      // moveInitPose()를 호출하지 않아 현재 자세에서 바로 다음 idle 동작으로 넘어감
+    }
   }
 }
 
@@ -204,6 +210,9 @@ void handleCommand() {
       break;
     case ACTION_LOOKING_CENTER:
       handleLookingCenterAction();
+      break;
+    case ACTION_STOP:
+      stopCurrentAction(true); // 즉시 모든 동작을 멈추고 init pose로 복귀
       break;
     case ACTION_NONE:
     default:

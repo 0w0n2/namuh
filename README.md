@@ -20,8 +20,8 @@
         </p>
       </div>
       <br>
-      <div align="center" style="width: 300px">
-        <div align="left">
+      <div align="center">
+        <ul style="text-align: left; display: inline-block;">
           <ul style="text-align: left; display: inline-block;">
             <li><strong>📅 개발 기간</strong> : 2025.10.14 ~ 2025.11.23 (6주)</li>
             <li><strong>💻 플랫폼</strong> : Web / Mobile / Robotics</li>
@@ -79,22 +79,23 @@
         <tr>
           <td width="168px" valign="top">
             <sub>
-              - 역할<br>
+              - 인프라 및 CI/CD 파이프라인 구축·운영<br>
+              - 하드웨어 3D 모델링 및 CAD 설계<br>
+              - 아두이노 기반 목/척추 제어 및 MQTT 통신 로직 설계<br>
             </sub>
           </td>
           <td width="168px" valign="top">
             <sub>
-              - ROS, MoveIT, Rviz, Isaac Sim, Issac Lab (트라이)<br>
-              - 로봇 MQTT 제어<br>
-              - 3D 모델 출력
+              - ROS, MoveIT, Rviz, Isaac Sim, Isaac Lab 활용 제어 시뮬레이션(R&D)<br>
+              - Python 기반 로봇팔 제어 및 MQTT 통신 로직 설계
+              - 3D 모델 슬라이싱 및 출력
             </sub>
           </td>
           <td width="168px" valign="top">
             <sub>
-              - 라즈베리파이 카메라 OpenVidu 서버 송출<br>
-              - 미소 탐지, 체조 탐지 모델 개발<br>
-              - STT, TTS 모델 개발<br>
-              - s3 영상 저장, 썸네일 저장 로직 개발
+              - 라즈베리파이 카메라 OpenVidu 서버 송출 환경 구축<br>
+              - 미소 탐지, 체조 탐지 AI 모델 개발<br>
+              - STT, TTS 모델 개발 및 S3 영상/썸네일 저장 로직 구현
             </sub>
           </td>
         </tr>
@@ -129,25 +130,25 @@
         <tr>
           <td width="168px" valign="top">
             <sub>
-              - 기획<br>
-              - Oauth2 기반 소셜로그인 구현<br>
-              - ERD설계 및 REST API 구현(s3 썸네일, 영상 조회, 닉네임 변경 등)<br>
-              - 실시간 로봇 데이터 통신 관리
+              - 서비스 기획 및 프로젝트 관리<br>
+              - Oauth2 기반 소셜 로그인 구현<br>
+              - ERD 설계 및 REST API 구현(S3 연동, 회원 관리 등)<br>
+              - 실시간 로봇 데이터 통신 트래픽 관리
             </sub>
           </td>
           <td width="168px" valign="top">
             <sub>
               - Three.js 기반 실시간 3D Monitoring Dashboard 개발<br>
-              - MQTT/WebSocket 프로토콜을 활용한 로봇-대시보드 간 실시간 상태 동기화 구현<br>
-              - OpenVidu 기반 라즈베리파이 카메라 실시간 스트리밍 연동<br>
-              - 프로젝트 대표 발표
+              - MQTT/WebSocket 활용 로봇-대시보드 상태 동기화<br>
+              - OpenVidu 기반 실시간 스트리밍 FE 연동<br>
+              - 프로젝트 메인 발표
             </sub>
           </td>
           <td width="168px" valign="top">
             <sub>
-              - 모바일 UI/UX 설계<br>
-              - OpenVidu 기반 라즈베리파이 카메라 실시간 스트리밍 연동<br>
-              - 발표자료 제작
+              - 모바일 UI/UX 설계 및 구현<br>
+              - OpenVidu 기반 실시간 스트리밍 모바일 연동<br>
+              - 발표 자료 제작
             </sub>
           </td>
         </tr>
@@ -392,7 +393,7 @@
               <td>Gradle</td>
             </tr>
             <tr>
-              <td><strong>Build Tool</strong></td>
+              <td><strong>Feature</strong></td>
               <td>Member Management, OAuth2 Social Login, Channel & Media Management, JWT Auth</td>
             </tr>
           </tbody>
@@ -543,11 +544,11 @@
   </div>
 
   <h2 align="left"><a name="ciCd">🚀 CI/CD</a></h2>
-  <div>
+  <!-- <div>
     <h3 align="left">🏗️ System Architecture</h3>
     <img src="./readme-assets/system-architecture.png" width="90%" align="center" />
   </div>
-  <br>
+  <br> -->
   <div>
     <h3 align="left">🔔 Automated Workflow Notifications</h3>
     <div align="center">
@@ -575,107 +576,100 @@
   </div>
   <br><br>
 
-  <h2 align="left"><a name="keyFeatures">🌠 주요 기능</a></h2>
-  <div align="center">
-    <table>
-      <tbody align="center">
-        <tr>
-          <th style="text-align: center"> 메인화면 </th>
-          <th style="text-align: center"> 회원가입/로그인 </th>
-        </tr>
-        <tr>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/1_main.gif" /></td>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/2_signup.gif" /></td>
-        </tr>
-      </tbody>
-      <tbody align="center">
-        <tr>
-          <th style="text-align: center"> 메타마스크 지갑 연동 </th>
-          <th style="text-align: center"> 경매 정보 조회 </th>
-        </tr>
-        <tr>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/3_wallet.gif" /></td>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/4_auction.gif" /></td>
-        </tr>
-      </tbody>
-      <tbody align="center">
-        <tr>
-          <th style="text-align: center"> 카드 별 경매 정보 조회 </th>
-          <th style="text-align: center"> 판매자 경매 등록 </th>
-        </tr>
-        <tr>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/5_card.gif" /></td>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/6_create_auction.gif" /></td>
-        </tr>
-      </tbody>
-      <tbody align="center">
-        <tr>
-          <th style="text-align: center"> 경매 상세 정보 조회 </th>
-          <th style="text-align: center"> NFT 거래 이력 조회 </th>
-        </tr>
-        <tr>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/7_auction_detail.gif" /></td>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/8_nft_history.gif" /></td>
-        </tr>
-      </tbody>
-      <tbody align="center">
-        <tr>
-          <th style="text-align: center"> 문의 등록 </th>
-          <th style="text-align: center"> 입찰 </th>
-        </tr>
-        <tr>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/9_inquiry.gif" /></td>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/10_bid.gif" /></td>
-        </tr>
-      </tbody>
-      <tbody align="center">
-        <tr>
-          <th style="text-align: center"> 입찰 내역 조회 </th>
-          <th style="text-align: center"> 판매 내역 조회 </th>
-        </tr>
-        <tr>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/11_bid_list.gif" /></td>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/12_sell_list.gif" /></td>
-        </tr>
-      </tbody>
-      <tbody align="center">
-        <tr>
-          <th style="text-align: center"> 관심 카드/경매 조회 </th>
-          <th style="text-align: center"> 판매자 배송 정보 등록 </th>
-        </tr>
-        <tr>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/13_interest_card.gif" /></td>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/14_seller_delivery.gif" /></td>
-        </tr>
-      </tbody>
-      <tbody align="center">
-        <tr>
-          <th style="text-align: center"> 판매자 대금 인출 </th>
-          <th style="text-align: center"> 판매자 상점 </th>
-        </tr>
-        <tr>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/15_seller_withdraw.gif" /></td>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/16_seller_store.gif" /></td>
-        </tr>
-      </tbody>
-      <tbody align="center">
-        <tr>
-          <th style="text-align: center"> 알림함/실시간 FCM 알림 </th>
-          <th style="text-align: center"> </th>
-        </tr>
-        <tr>
-          <td width="50%"><img width="100%" src="./readme-assets/feature/17_notification.gif" /></td>
-          <td width="50%">
-      </tbody>
-    </table>
-  </div>
+<h2 align="left"><a name="keyFeatures">🌠 주요 기능</a></h2>
+<div align="center">
+  <table width="100%">
+    <thead>
+      <tr>
+        <td colspan="2" style="background-color: #f6f8fa;">
+          <h4 align="center" style="margin: 10px 0;">📱 Mobile App</h4>
+        </td>
+      </tr>
+    </thead>
+    <tbody align="center">
+      <tr>
+        <th style="text-align: center"> 📺 실시간 영상 스트리밍 </th>
+        <th style="text-align: center"> 📸 스마일 앨범 (자동 포착) </th>
+      </tr>
+      <tr>
+        <td width="50%">
+          <img width="100%" src="./assets/feature/mobile-video.gif" alt="모바일 스트리밍" />
+        </td>
+        <td width="50%">
+          <img width="100%" src="./assets/feature/mobile-smile.gif" alt="스마일 앨범" />
+        </td>
+      </tr>
+    </tbody>
+    <thead>
+      <tr>
+        <td colspan="2" style="background-color: #f6f8fa;">
+          <h4 align="center" style="margin: 10px 0;">🖥️ Web Dashboard (Monitoring)</h4>
+        </td>
+      </tr>
+    </thead>
+    <tbody align="center">
+      <tr>
+        <th style="text-align: center"> 📊 실시간 데이터/영상 관제 </th>
+        <th style="text-align: center"> 🧊 3D Digital Twin (실시간 동기화) </th>
+      </tr>
+      <tr>
+        <td width="50%">
+          <img width="100%" src="./assets/feature/dashboard.gif" alt="대시보드 모니터링" />
+        </td>
+        <td width="50%">
+          <img width="100%" src="./assets/feature/dashboard-3d.gif" alt="3D 디지털 트윈" />
+        </td>
+      </tr>
+    </tbody>
+    <!-- <thead>
+      <tr>
+        <td colspan="2" style="background-color: #f6f8fa;">
+          <h4 align="center" style="margin: 10px 0;">🤖 Robot Interaction</h4>
+        </td>
+      </tr>
+    </thead>
+    <tbody align="center">
+      <tr>
+        <th style="text-align: center"> 🧘‍♀️ AI 기반 체조 인터랙션 </th>
+        <th style="text-align: center"> 🗣️ STT & TTS 음성 대화 </th>
+      </tr>
+      <tr>
+        <td width="50%">
+          <img width="100%" src="./readme-assets/feature/" alt="AI 체조" />
+        </td>
+        <td width="50%">
+          <a href="./assets/feature/robot-stt.mp4" target="_blank">
+          <img width="100%" src="./assets/feature/robot-stt-thumbnail.png" alt="음성 대화" />
+          </a> 
+        </td>
+      </tr>
+      <tr>
+        <th style="text-align: center"> 🤗 상호작용 감정 표현</th>
+        <th style="text-align: center"> 🌱 생동감 있는 대기 모드</th>
+      </tr>
+      <tr>
+        <td width="50%">
+          <img width="100%" src="./assets/feature/robot-cmd.gif" alt="허그 및 감정" />
+        </td>
+        <td width="50%">
+          <img width="100%" src="./readme-assets/feature/robot_idle.gif" alt="IDLE 모드" />
+        </td>
+      </tr>
+    </tbody> -->
+  </table>
+  <!-- <div align="center">
+  <blockquote>
+    ※ "<strong>AI 기반 체조 인터랙션</strong>", "<strong>STT & TTS 음성 대화</strong>" 의 경우 <strong>이미지를 클릭</strong>하면 상세 <strong>영상 파일 경로</strong>로 이동합니다.
+  </blockquote>
+  </div> -->
+</div>
   <br><br>
 
 <h2 align="left"><a name="projectDeliverables">📦 프로젝트 산출물</a></h2>
 
 <div align="center">
   <blockquote>
-    💡 각 산출물의 <strong>이미지를 클릭</strong>하면 상세 <strong>노션 페이지</strong> 및 <strong>연계 사이트</strong>로 이동합니다.
+    ※ 각 산출물의 <strong>이미지를 클릭</strong>하면 상세 <strong>노션 페이지</strong> 및 <strong>연계 사이트</strong>로 이동합니다.
   </blockquote>
 </div>
 <br>

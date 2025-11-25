@@ -39,15 +39,14 @@
     <br><br><br><hr/>
     <h2 align="left">🔎 목차</h2>
     <div align="left">
-      <h4><a href="#developers">✨ 팀 구성</a></h4>
+      <h4><a href="#developers">🧑‍💻 팀 구성</a></h4>
       <h4><a href="#techStack">🛠️ 기술 스택</a></h4>
-      <h4><a href="#ciCd">🖧 CI/CD</a></h4>
-      <h4><a href="#keyFeatures">🌠 주요 기능</a></h4>
-      <h4><a href="#directories">📂 디렉터리 구조</a></h4>
+      <h4><a href="#ciCd">🚀 CI/CD</a></h4>
+      <h4><a href="#keyFeatures">🎯 주요 기능</a></h4>
       <h4><a href="#projectDeliverables">📦 프로젝트 산출물</a></h4>
     </div>
     <br><br><hr/>
-    <h2 align="left"><a name="developers">✨ 팀 구성</a></h2>
+    <h2 align="left"><a name="developers">🧑‍💻 팀 구성</a></h2>
     <div align="center">
       <table>
         <tr>
@@ -160,6 +159,19 @@
       <div>
         <h3 align="left">📟 Embedded & IoT</h3>
         <p align="center">
+            <img alt="C" src="https://img.shields.io/badge/c-%2300599C.svg?style=for-the-badge&logo=c&logoColor=white">
+            <img alt="Python" src="https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54">
+            <br>
+            <img alt="Visual Studio Code" src="https://img.shields.io/badge/Visual%20Studio%20Code-0078d7.svg?style=for-the-badge&logo=visual-studio-code&logoColor=white">
+            <img alt="Arduino IDE" src="https://img.shields.io/badge/Arduino%20IDE-%2300979D.svg?style=for-the-badge&logo=Arduino&logoColor=white">
+            <img alt="Isaac SIM" src="https://img.shields.io/badge/Isaac%20Sim-76B900?style=for-the-badge&logo=nvidia&logoColor=white">
+            <img alt="Isaac Lab" src="https://img.shields.io/badge/Isaac%20Lab-76B900?style=for-the-badge&logo=nvidia&logoColor=white">
+            <br>
+            <img alt="ESP32" src="https://img.shields.io/badge/ESP32-214c77?style=for-the-badge&logo=espressif&logoColor=white">
+            <img alt="Raspberry Pi 5" src="https://img.shields.io/badge/raspberry%20pi%205-a22846?style=for-the-badge&logo=raspberrypi&logoColor=white">
+            <img alt="STM32" src="https://img.shields.io/badge/stm32-03234b?style=for-the-badge&logo=stmicroelectronics&logoColor=white">
+            <img alt="MQTT" src="https://img.shields.io/badge/MQTT-660066?style=for-the-badge&logo=mqtt&logoColor=white">
+            <img alt="ROS2" src="https://img.shields.io/badge/ROS2-00aaff?style=for-the-badge&logo=ros&logoColor=white">
         </p>
         <table style="width:100%; table-layout: fixed;">
           <thead>
@@ -244,6 +256,15 @@
       <div>
         <h3 align="left">🧠 AI & CV</h3>
         <p align="center">
+            <img alt="Python" src="https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54">
+            <img alt="NumPy" src="https://img.shields.io/badge/numpy-%23013243.svg?style=for-the-badge&logo=numpy&logoColor=white">
+            <img alt="OpenCV" src="https://img.shields.io/badge/opencv-%23white.svg?style=for-the-badge&logo=opencv&logoColor=white">
+            <br>
+            <img style="height: 28px; alt="MediaPipe" src="https://img.shields.io/badge/mediapipe%20-%230097A7.svg?style=for-the-badge&logo=mediapipe&logoColor=white"/>
+            <img style="height: 28px; alt="OpenAI" src="https://img.shields.io/badge/openai%20-%23412991.svg?style=for-the-badge&logo=openai&logoColor=white"/>
+            <span style="background-color: #5D29F0; display: inline-block; padding: 2px 6px; vertical-align: top;">
+                <img style="height: 16px; alt="Runpod" src="https://cdn.prod.website-files.com/67d20fb9f56ff2ec6a7a657d/685b399e12c88ef52cbf1032_logo-white.svg" />
+            </span>
         </p>
         <table style="width:100%; table-layout: fixed;">
           <thead>
@@ -323,6 +344,14 @@
       <div>
         <h3 align="left">⚡ Backend - FastAPI</h3>
         <p align="center">
+            <img alt="Python" src="https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54">
+            <img alt="Visual Studio Code" src="https://img.shields.io/badge/Visual%20Studio%20Code-0078d7.svg?style=for-the-badge&logo=visual-studio-code&logoColor=white">
+            <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi">
+            <br>
+            <img style="height: 28px; alt="MQTT" src="https://img.shields.io/badge/mqtt%20-%23660066.svg?style=for-the-badge&logo=mqtt&logoColor=white"/>
+            <img style="height: 28px; alt="OpenAI" src="https://img.shields.io/badge/openai%20-%23412991.svg?style=for-the-badge&logo=openai&logoColor=white"/>
+            <img alt="Pydantic" src="https://img.shields.io/badge/pydantic-%23E92063.svg?style=for-the-badge&logo=pydantic&logoColor=white">
+            <img alt="SQLAlchemy" src="https://img.shields.io/badge/sqlalchemy-%23D71F00.svg?style=for-the-badge&logo=sqlalchemy&logoColor=white">
         </p>
         <table style="width:100%; table-layout: fixed;">
           <thead>
@@ -363,6 +392,11 @@
       <div>
         <h3 align="left">🍃 Backend - Spring Boot</h3>
         <p align="center">
+            <img alt="Java" src="https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white">
+            <img alt="IntelliJ IDEA" src="https://img.shields.io/badge/IntelliJIDEA-000000.svg?style=for-the-badge&logo=intellij-idea&logoColor=white">
+            <img alt="Spring" src="https://img.shields.io/badge/spring-%236DB33F.svg?style=for-the-badge&logo=spring&logoColor=white">
+            <img alt="JWT" src="https://img.shields.io/badge/JWT-black?style=for-the-badge&logo=JSON%20web%20tokens">
+            <img alt="Gradle" src="https://img.shields.io/badge/Gradle-02303A.svg?style=for-the-badge&logo=Gradle&logoColor=white">
         </p>
         <table style="width:100%; table-layout: fixed;">
           <thead>
@@ -403,6 +437,9 @@
       <div>
         <h3 align="left">💾 Database & Storage</h3>
         <p align="center">
+            <img alt="MySQL" src="https://img.shields.io/badge/mysql-4479A1.svg?style=for-the-badge&logo=mysql&logoColor=white">
+            <img alt="Redis" src="https://img.shields.io/badge/redis-%23DD0031.svg?style=for-the-badge&logo=redis&logoColor=white">
+            <img alt="Amazon S3" src="https://img.shields.io/badge/Amazon%20S3-FF9900?style=for-the-badge&logo=amazons3&logoColor=white">
         </p>
         <table style="width:100%; table-layout: fixed;">
           <thead>
@@ -431,6 +468,21 @@
       <div>
         <h3 align="left">🖥️ Frontend</h3>
         <p align="center">
+            <img alt="TypeScript" src="https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white">
+            <img alt="NodeJS" src="https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white">
+            <img alt="Visual Studio Code" src="https://img.shields.io/badge/Visual%20Studio%20Code-0078d7.svg?style=for-the-badge&logo=visual-studio-code&logoColor=white">
+            <img alt="WebStorm" src="https://img.shields.io/badge/webstorm-143?style=for-the-badge&logo=webstorm&logoColor=white&color=black"/>
+            <br>
+            <img alt="React" src="https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB">
+            <img alt="React Router" src="https://img.shields.io/badge/React_Router-CA4245?style=for-the-badge&logo=react-router&logoColor=white">
+            <img style="height: 28px; alt="MQTT" src="https://img.shields.io/badge/mqtt%20-%23660066.svg?style=for-the-badge&logo=mqtt&logoColor=white"/>
+            <img style="height: 28px; alt="Axios" src="https://img.shields.io/badge/axios%20-%235A29E4.svg?style=for-the-badge&logo=axios&logoColor=white"/>
+            <img style="height: 28px; alt="lottiefiles" src="https://img.shields.io/badge/lottiefiles%20-%2300ddb3.svg?style=for-the-badge&logo=lottiefiles&logoColor=white"/>
+            <br>
+            <img alt="Vite" src="https://img.shields.io/badge/vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white"/>
+            <img alt="TailwindCSS" src="https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white"/>
+            <img alt="Threejs" src="https://img.shields.io/badge/threejs-black?style=for-the-badge&logo=three.js&logoColor=white"/>
+            <img style="height: 28px; alt="vite-plugin-pwa" src="https://img.shields.io/badge/pwa%20-%235A0FC8.svg?style=for-the-badge&logo=pwa&logoColor=white"/>
         </p>
         <table style="width:100%; table-layout: fixed;">
           <thead>
@@ -487,6 +539,11 @@
       <div>
         <h3 align="left">♾️ DevOps & Infra</h3>
         <p align="center">
+            <img alt="Ubuntu" src="https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white">
+            <img alt="Linux" src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black">
+            <img alt="Docker" src="https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white">
+            <img alt="Jenkins" src="https://img.shields.io/badge/jenkins-%232C5263.svg?style=for-the-badge&logo=jenkins&logoColor=white">
+            <img alt="Nginx" src="https://img.shields.io/badge/nginx-%23009639.svg?style=for-the-badge&logo=nginx&logoColor=white">
         </p>
         <table style="width:100%; table-layout: fixed;">
           <thead>
@@ -544,11 +601,11 @@
   </div>
 
   <h2 align="left"><a name="ciCd">🚀 CI/CD</a></h2>
-  <!-- <div>
+  <div>
     <h3 align="left">🏗️ System Architecture</h3>
-    <img src="./readme-assets/system-architecture.png" width="90%" align="center" />
+    <img src="./assets/system-architecture.webp" width="90%" align="center" />
   </div>
-  <br> -->
+  <br>
   <div>
     <h3 align="left">🔔 Automated Workflow Notifications</h3>
     <div align="center">
@@ -576,7 +633,7 @@
   </div>
   <br><br>
 
-<h2 align="left"><a name="keyFeatures">🌠 주요 기능</a></h2>
+<h2 align="left"><a name="keyFeatures">🎯 주요 기능</a></h2>
 <div align="center">
   <table width="100%">
     <thead>
@@ -621,7 +678,7 @@
         </td>
       </tr>
     </tbody>
-    <!-- <thead>
+    <thead>
       <tr>
         <td colspan="2" style="background-color: #f6f8fa;">
           <h4 align="center" style="margin: 10px 0;">🤖 Robot Interaction</h4>
@@ -630,16 +687,18 @@
     </thead>
     <tbody align="center">
       <tr>
-        <th style="text-align: center"> 🧘‍♀️ AI 기반 체조 인터랙션 </th>
+        <th style="text-align: center"> 🧘‍♀️ AI 기반 체조 </th>
         <th style="text-align: center"> 🗣️ STT & TTS 음성 대화 </th>
       </tr>
       <tr>
         <td width="50%">
-          <img width="100%" src="./readme-assets/feature/" alt="AI 체조" />
+          <a href="./assets/feature/robot-stretching.mp4" target="_blank">
+          <img style="width: 100%; height: 700px; object-fit: cover;" src="./assets/feature/robot-stretching-thumbnail.png" alt="AI 체조" />
+          </a>
         </td>
         <td width="50%">
           <a href="./assets/feature/robot-stt.mp4" target="_blank">
-          <img width="100%" src="./assets/feature/robot-stt-thumbnail.png" alt="음성 대화" />
+          <img style="width: 100%; height: 700px; object-fit: cover;" src="./assets/feature/robot-stt-thumbnail.png" alt="음성 대화" />
           </a> 
         </td>
       </tr>
@@ -649,19 +708,19 @@
       </tr>
       <tr>
         <td width="50%">
-          <img width="100%" src="./assets/feature/robot-cmd.gif" alt="허그 및 감정" />
+          <img style="width: 100%; height: 700px; object-fit: cover;" src="./assets/feature/robot-cmd.gif" alt="허그 및 감정" />
         </td>
         <td width="50%">
-          <img width="100%" src="./readme-assets/feature/robot_idle.gif" alt="IDLE 모드" />
+          <img style="width: 100%; height: 700px; object-fit: cover;" src="./assets/feature/robot-idle.gif" alt="IDLE 모드" />
         </td>
       </tr>
-    </tbody> -->
+    </tbody>
   </table>
-  <!-- <div align="center">
+  <div align="center">
   <blockquote>
-    ※ "<strong>AI 기반 체조 인터랙션</strong>", "<strong>STT & TTS 음성 대화</strong>" 의 경우 <strong>이미지를 클릭</strong>하면 상세 <strong>영상 파일 경로</strong>로 이동합니다.
+    ※ "<strong>AI 기반 체조</strong>", "<strong>STT & TTS 음성 대화</strong>" 의 경우 <strong>이미지를 클릭</strong>하면 상세 <strong>영상 파일 경로</strong>로 이동합니다.
   </blockquote>
-  </div> -->
+  </div>
 </div>
   <br><br>
 
@@ -737,7 +796,7 @@
       </a>
     </div>
   </details>
-  <br>
+  <br><br>
 
   <h3 align="left">✅ Swagger API Docs</h3>
   <details align="left" open>

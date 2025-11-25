@@ -53,7 +53,7 @@
         <tr>
           <td width="20%" align="center">
             <a href="https://github.com/0w0n2" target="_blank">
-              <img src="./assets/profiles/hyewon_lee.png" width="140px" /> <br>
+              <img src="./assets/profiles/hyewon_lee.jpg" width="140px" /> <br>
               <p valign="top">
                 <strong>이혜원 (팀장)</strong><br>
                 《DevOps & EMB》
@@ -163,7 +163,7 @@
         <table style="width:100%; table-layout: fixed;">
           <thead>
             <tr>
-              <th style="width:25%;">구분</th>
+              <th width="20%">구분</th>
               <th>사용 기술</th>
             </tr>
           </thead>
@@ -542,9 +542,9 @@
 
   </div>
 
-  <h2 align="left"><a name="ciCd">🖧 CI/CD</a></h2>
+  <h2 align="left"><a name="ciCd">🚀 CI/CD</a></h2>
   <div>
-    <h3 align="left">🌐 System Architecture</h3>
+    <h3 align="left">🏗️ System Architecture</h3>
     <img src="./readme-assets/system-architecture.png" width="90%" align="center" />
   </div>
   <br>
@@ -558,16 +558,16 @@
             <td align="center" width="50%"><b>❌ Jenkins Pipeline Failure</b></td>
           </tr>
           <tr>
-            <td align="center"><img src="./assets/alerts/release-success.gif" /></td>
-            <td align="center"><img src="./assets/alerts/release-failed.gif" /></td>
+            <td align="center"><img src="./assets/alerts/release-success.gif" height="250" /></td>
+            <td align="center"><img src="./assets/alerts/release-failed.gif" height="250" /></td>
           </tr>
           <tr>
             <td align="center" width="50%"><b>🔀 Merge Request Notification</b></td>
             <td align="center" width="50%"><b>✍️ AI Code Analysis</b></td>
           </tr>
           <tr>
-            <td align="center"><img src="./assets/alerts/mr-notification.png" /></td>
-            <td align="center"><img src="./assets/alerts/llm-based-mr-review.png" /></td>
+            <td align="center"><img src="./assets/alerts/mr-notification.png" height="300" /></td>
+            <td align="center"><img src="./assets/alerts/llm-based-mr-review.png" height="300" /></td>
           </tr>
         </tbody>
       </table>
@@ -763,7 +763,7 @@
       </a><br>
     </div>
   </details>
-  <br>
+  <br><br>
   <a href="https://docs.google.com/spreadsheets/d/1uLT2qhdrGdgwB4zzW05Mutp8083yTrJc/edit?gid=1614946763#gid=1614946763" target="_blank">
   <h3 align="left">📅 Schedule List</h3>
   </a>

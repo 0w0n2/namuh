@@ -158,7 +158,7 @@
     <div>
       <div>
         <h3 align="left">📟 Embedded & IoT</h3>
-        <p align="center">
+        <p align="left">
             <img alt="C" src="https://img.shields.io/badge/c-%2300599C.svg?style=for-the-badge&logo=c&logoColor=white">
             <img alt="Python" src="https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54">
             <br>
@@ -223,7 +223,7 @@
       <br>
       <div>
         <h3 align="left">🕹️ Control Systems</h3>
-        <p align="center">
+        <p align="left">
         </p>
         <table style="width:100%; table-layout: fixed;">
           <thead>
@@ -255,16 +255,13 @@
       <br>
       <div>
         <h3 align="left">🧠 AI & CV</h3>
-        <p align="center">
+        <p align="left">
             <img alt="Python" src="https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54">
             <img alt="NumPy" src="https://img.shields.io/badge/numpy-%23013243.svg?style=for-the-badge&logo=numpy&logoColor=white">
             <img alt="OpenCV" src="https://img.shields.io/badge/opencv-%23white.svg?style=for-the-badge&logo=opencv&logoColor=white">
             <br>
             <img style="height: 28px; alt="MediaPipe" src="https://img.shields.io/badge/mediapipe%20-%230097A7.svg?style=for-the-badge&logo=mediapipe&logoColor=white"/>
             <img style="height: 28px; alt="OpenAI" src="https://img.shields.io/badge/openai%20-%23412991.svg?style=for-the-badge&logo=openai&logoColor=white"/>
-            <span style="background-color: #5D29F0; display: inline-block; padding: 2px 6px; vertical-align: top;">
-                <img style="height: 16px; alt="Runpod" src="https://cdn.prod.website-files.com/67d20fb9f56ff2ec6a7a657d/685b399e12c88ef52cbf1032_logo-white.svg" />
-            </span>
         </p>
         <table style="width:100%; table-layout: fixed;">
           <thead>
@@ -315,7 +312,7 @@
       <br>
       <div>
         <h3 align="left">📡 Communication Protocols</h3>
-        <p align="center">
+        <p align="left">
         </p>
         <table style="width:100%; table-layout: fixed;">
           <thead>
@@ -343,7 +340,7 @@
       <br>
       <div>
         <h3 align="left">⚡ Backend - FastAPI</h3>
-        <p align="center">
+        <p align="left">
             <img alt="Python" src="https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54">
             <img alt="Visual Studio Code" src="https://img.shields.io/badge/Visual%20Studio%20Code-0078d7.svg?style=for-the-badge&logo=visual-studio-code&logoColor=white">
             <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi">
@@ -391,7 +388,7 @@
       <br>
       <div>
         <h3 align="left">🍃 Backend - Spring Boot</h3>
-        <p align="center">
+        <p align="left">
             <img alt="Java" src="https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white">
             <img alt="IntelliJ IDEA" src="https://img.shields.io/badge/IntelliJIDEA-000000.svg?style=for-the-badge&logo=intellij-idea&logoColor=white">
             <img alt="Spring" src="https://img.shields.io/badge/spring-%236DB33F.svg?style=for-the-badge&logo=spring&logoColor=white">
@@ -436,7 +433,7 @@
       <br>
       <div>
         <h3 align="left">💾 Database & Storage</h3>
-        <p align="center">
+        <p align="left">
             <img alt="MySQL" src="https://img.shields.io/badge/mysql-4479A1.svg?style=for-the-badge&logo=mysql&logoColor=white">
             <img alt="Redis" src="https://img.shields.io/badge/redis-%23DD0031.svg?style=for-the-badge&logo=redis&logoColor=white">
             <img alt="Amazon S3" src="https://img.shields.io/badge/Amazon%20S3-FF9900?style=for-the-badge&logo=amazons3&logoColor=white">
@@ -467,7 +464,7 @@
       <br>
       <div>
         <h3 align="left">🖥️ Frontend</h3>
-        <p align="center">
+        <p align="left">
             <img alt="TypeScript" src="https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white">
             <img alt="NodeJS" src="https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white">
             <img alt="Visual Studio Code" src="https://img.shields.io/badge/Visual%20Studio%20Code-0078d7.svg?style=for-the-badge&logo=visual-studio-code&logoColor=white">
@@ -538,7 +535,7 @@
       <br>
       <div>
         <h3 align="left">♾️ DevOps & Infra</h3>
-        <p align="center">
+        <p align="left">
             <img alt="Ubuntu" src="https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white">
             <img alt="Linux" src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black">
             <img alt="Docker" src="https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white">

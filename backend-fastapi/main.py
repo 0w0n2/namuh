@@ -66,9 +66,11 @@ def create_app() -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         mqtt_client = container.mqtt_client()
+        faiss_rag_util = container.faiss_rag_util()
 
         try:
             await mqtt_client.start()
+            await faiss_rag_util.initialize()
         except Exception as e:
             logger = container.logger()
             logger.warning(f"MQTT 클라이언트 시작 중 오류 발생: {e}")

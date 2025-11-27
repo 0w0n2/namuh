@@ -15,3 +15,4 @@ redis
 boto3
 paho-mqtt
 aiomqtt
+faiss-cpu

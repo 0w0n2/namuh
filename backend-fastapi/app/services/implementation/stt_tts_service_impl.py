@@ -167,7 +167,8 @@ class SttTtsServiceImpl(SttTtsService):
     async def text_to_speech(self, text: str) -> bytes:
         self.logger.info("Text-to-Speech requested")
         try:
-            audio_data = await asyncio.to_thread(self.openai_util.tts, text)
+            # audio_data = await asyncio.to_thread(self.openai_util.tts, text)
+            audio_data = await self.openai_util.tts(text)
 
             payload = json.dumps(
                 {
@@ -199,6 +200,17 @@ class SttTtsServiceImpl(SttTtsService):
         self.logger.info(f"Starting Background Task for: {stt_text}")
 
         answer = await self.faiss_rag_util.get_rag_answer(stt_text)
+
+        if self.check_kor(answer) is False:
+            self.logger.info("RAG answer does not contain Korean characters")
+            await self.text_to_speech("죄송해요, 잘 이해하지 못했어요.")
+            return
+
+        if "체조" in answer:
+            self.logger.info("Detected command to start exercise in RAG task")
+            await self.exercise_handler.start_excercise_game(self.text_to_speech)
+            return
+
         self.logger.info(f"RAG answer: {answer}")
 
         audio_data = await self.openai_util.tts(answer)
@@ -211,3 +223,9 @@ class SttTtsServiceImpl(SttTtsService):
             payload=json.dumps(payload), topic="buriburi/robot/all/tts"
         )
         self.logger.info("Background Task Completed: MQTT Published")
+
+    async def _process_command(self, stt_text: str) -> None:
+        _, command = match_stt_to_tts_response(stt_text)
+
+        if command:
+            await self._publish_command(command)

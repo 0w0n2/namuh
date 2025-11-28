@@ -84,6 +84,7 @@ def stt_tts_controller(
         background_tasks.add_task(
             stt_tts_service.process_rag_and_tts_background, stt_text
         )
+        background_tasks.add_task(stt_tts_service._process_command, stt_text)
         return {"text": stt_text}
 
     return router

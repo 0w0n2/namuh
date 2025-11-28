@@ -1,6 +1,10 @@
 #pragma once
+#include "../config.h"
+#include "../utils/action_utils.h"
 
 void handleTrackingAction() {
+  static const char* ACTION_NAME = "Face Tracking";
+
   // Yaw (좌우): 반대로 뒤집음
   int DIR_YAW = -1;    
   
@@ -48,5 +52,13 @@ void handleTrackingAction() {
 
   safeWriteNeckYaw(nextYaw);
   safeWriteNeckPitch(nextPitch);
-  // Serial.printf("[TRACK] Target(%.2f, %.2f) -> Servo(%d, %d)\n", trackingTargetX, trackingTargetY, nextYaw, nextPitch);
+
+  // 주기적으로 로그 출력
+  static unsigned long lastLogTime = 0;
+  if (now - lastLogTime > 500) { // 500ms 마다 로그 출력
+    char logMsg[100];
+    sprintf(logMsg, "Target(%.2f, %.2f) -> Servo(%d, %d)", trackingTargetX, trackingTargetY, nextYaw, nextPitch);
+    logActionStep(ACTION_NAME, logMsg);
+    lastLogTime = now;
+  }
 }

@@ -5,7 +5,7 @@ import sys
 import threading
 import time
 from datetime import datetime, timezone, timedelta
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 import ssl
 from urllib.parse import urlparse
 
@@ -156,6 +156,7 @@ class RobotAppMQTT_SeparatedTopics:
         self._follow_active = False
         self._follow_leader: Optional[str] = None
         self._follow_time_ms = self._follow_default_time_ms
+        self._torque_enabled = True
 
         # 로봇팔 및 컨트롤러 초기화
         self.arm = None
@@ -294,6 +295,8 @@ class RobotAppMQTT_SeparatedTopics:
     CMD_HUNGRY = "hungry"  # 배고파 제스처
     CMD_START_NATURAL_SWAY = "start_natural_sway"  # 자연스러운 움직임 시작
     CMD_STOP_NATURAL_SWAY = "stop_natural_sway"  # 자연스러운 움직임 중지
+    CMD_TORQUE_ON = "torque_on"
+    CMD_TORQUE_OFF = "torque_off"
     # ----------------------- 테스트용 명령어 -----------------------
     CMD_START_FT = "start_face_tracking"  # 얼굴 추적 시작
     CMD_STOP_FT = "stop_face_tracking"  # 얼굴 추적 중지
@@ -460,6 +463,8 @@ class RobotAppMQTT_SeparatedTopics:
             self.CMD_ATE_ALL,
             self.CMD_START_NATURAL_SWAY,
             self.CMD_STOP_NATURAL_SWAY,
+            self.CMD_TORQUE_ON,
+            self.CMD_TORQUE_OFF,
             self.CMD_SET_JOINT,
             self.CMD_SET_JOINTS,
             self.CMD_NUDGE_JOINT,
@@ -531,6 +536,12 @@ class RobotAppMQTT_SeparatedTopics:
         if cmd == self.CMD_STOP_NATURAL_SWAY:
             self._cmd_stop_natural_sway(cmd)
             return
+        if cmd == self.CMD_TORQUE_ON:
+            self._cmd_set_torque_state(True)
+            return
+        if cmd == self.CMD_TORQUE_OFF:
+            self._cmd_set_torque_state(False)
+            return
         if cmd == self.CMD_SET_JOINT:
             self._cmd_set_joint(self.CMD_SET_JOINT, data)
             return
@@ -544,7 +555,7 @@ class RobotAppMQTT_SeparatedTopics:
             self._cmd_start_follow(data)
             return
         if cmd == self.CMD_END_FOLLOW:
-            self._cmd_end_follow()
+            self._cmd_end_follow(data)
             return
 
         self._send(
@@ -989,6 +1000,26 @@ class RobotAppMQTT_SeparatedTopics:
         leader = str(data.get("leader") or self._follow_default_leader)
         follower = str(data.get("follower") or self._follow_default_follower)
         t = int(data.get("time_ms") or self._follow_default_time_ms)
+        if self.robot_id == leader:
+            self.log.info("start_follow: relaxing torque for leader=%s", leader)
+            ok, err = self._apply_torque_state(False)
+            status = "torque_off" if ok else "error"
+            payload: Dict[str, Any] = {
+                "type": "result",
+                "ts": now_iso(),
+                "command": self.CMD_START_FOLLOW,
+                "status": status,
+                "outcome": {
+                    "role": "leader",
+                    "leader": leader,
+                    "follower": follower,
+                    "torque": "off",
+                },
+            }
+            if not ok and err:
+                payload["error"] = err
+            self._send(payload)
+            return
         if self.robot_id != follower:
             self.log.info(
                 "start_follow ignored: not follower | me=%s follower=%s",
@@ -1023,7 +1054,29 @@ class RobotAppMQTT_SeparatedTopics:
             }
         )
 
-    def _cmd_end_follow(self):
+    def _cmd_end_follow(self, data: Optional[Dict[str, Any]] = None):
+        leader = str((data or {}).get("leader") or self._follow_default_leader)
+        follower = str((data or {}).get("follower") or self._follow_default_follower)
+        if self.robot_id == leader:
+            self.log.info("end_follow: enabling torque for leader=%s", leader)
+            ok, err = self._apply_torque_state(True)
+            status = "torque_on" if ok else "error"
+            payload: Dict[str, Any] = {
+                "type": "result",
+                "ts": now_iso(),
+                "command": self.CMD_END_FOLLOW,
+                "status": status,
+                "outcome": {
+                    "role": "leader",
+                    "leader": leader,
+                    "follower": follower,
+                    "torque": "on",
+                },
+            }
+            if not ok and err:
+                payload["error"] = err
+            self._send(payload)
+            return
         if not self._follow_active:
             self._send(
                 {
@@ -1044,6 +1097,48 @@ class RobotAppMQTT_SeparatedTopics:
                 "status": "stopped",
             }
         )
+
+    def _apply_torque_state(self, enable: bool) -> Tuple[bool, Optional[str]]:
+        if self.arm is None:
+            return False, "arm_unavailable"
+        try:
+            acquired = self._arm_io_lock.acquire(timeout=0.5)
+            if not acquired:
+                return False, "arm_lock_timeout"
+            try:
+                self.arm.Arm_serial_set_torque(1 if enable else 0)
+            finally:
+                self._arm_io_lock.release()
+            self._torque_enabled = enable
+            self.log.info("torque %s", "ON" if enable else "OFF")
+            return True, None
+        except Exception as e:
+            self.log.warning("failed to set torque %s: %s", "ON" if enable else "OFF", e)
+            return False, str(e)
+
+    def _cmd_set_torque_state(self, enable: bool):
+        cmd = self.CMD_TORQUE_ON if enable else self.CMD_TORQUE_OFF
+        ok, err = self._apply_torque_state(enable)
+        if ok:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "ok",
+                    "outcome": {"torque": "on" if enable else "off"},
+                }
+            )
+        else:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": err or "unknown",
+                }
+            )
 
     def _start_action(self, cmd_name: str, action_callable):
         with self._cmd_lock:

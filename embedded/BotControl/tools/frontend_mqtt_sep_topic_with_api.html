@@ -339,7 +339,23 @@
 						</div>
 					</div>
 
-					<div class="row card" style="margin-top:12px">
+					<div class="row card" style="margin-top: 12px">
+						<div style="display: flex; flex-direction: column; gap: 10px">
+							<strong class="card-title">Torque Control</strong>
+							<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+								<span class="pill">Left (robot_left)</span>
+								<button id="torqueLeftOn" class="btn btn-primary">Torque ON</button>
+								<button id="torqueLeftOff" class="btn btn-danger">Torque OFF</button>
+							</div>
+							<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+								<span class="pill">Right (robot_right)</span>
+								<button id="torqueRightOn" class="btn btn-primary">Torque ON</button>
+								<button id="torqueRightOff" class="btn btn-danger">Torque OFF</button>
+							</div>
+						</div>
+					</div>
+
+					<div class="row card" style="margin-top: 12px">
 						<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
 							<strong class="card-title">Send Text</strong>
 							<button id="sendGoodMorning" class="btn btn-primary">굿모닝</button>
@@ -846,13 +862,13 @@
 			}
 
 			function sendText(command) {
-				let text = ""
+				let text = "";
 				if (command == "good_morning") {
-					text = "굿모닝"
+					text = "굿모닝";
 				} else if (command == "do_exercise") {
-					text = "체조하자"
+					text = "체조하자";
 				} else if (command == "make_hug") {
-					text = "안아줘"
+					text = "안아줘";
 				}
 				const res = fetch("https://api.buriburi.monster/fastapi/v1/stt-tts/text-to-text", {
 					method: "POST",
@@ -860,7 +876,7 @@
 					headers: {
 						"Content-Type": "application/json",
 					},
-					body: JSON.stringify({"text": text})
+					body: JSON.stringify({ text: text }),
 				});
 				return res.json();
 			}
@@ -894,6 +910,16 @@
 			};
 			$("cmdEndFollow").onclick = () => publishBroadcast({ type: "command", command: "end_follow", who: "backend" });
 
+			function sendTorqueCommand(rid, enable) {
+				const command = enable ? "torque_on" : "torque_off";
+				publishTo(rid, { type: "command", command, who: "frontend" });
+			}
+
+			$("torqueLeftOn").onclick = () => sendTorqueCommand("robot_left", true);
+			$("torqueLeftOff").onclick = () => sendTorqueCommand("robot_left", false);
+			$("torqueRightOn").onclick = () => sendTorqueCommand("robot_right", true);
+			$("torqueRightOff").onclick = () => sendTorqueCommand("robot_right", false);
+
 			$("btnStartNaturalSway").onclick = () => {
 				publishBroadcast({ type: "command", command: "start_natural_sway", who: "backend" });
 				logSend("send command: start_natural_sway", true, "send");
@@ -902,7 +928,6 @@
 				publishBroadcast({ type: "command", command: "stop_natural_sway", who: "backend" });
 				logSend("send command: stop_natural_sway", true, "send");
 			};
-
 
 			$("btnSendCustomCommand").onclick = () => {
 				const customCmd = $("customCommandInput").value.trim();

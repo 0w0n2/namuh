@@ -81,10 +81,10 @@ def stt_tts_controller(
         file: UploadFile = File(...),
     ):
         stt_text = await stt_tts_service.process_stt_only(file)
+        background_tasks.add_task(stt_tts_service._process_command, stt_text)
         background_tasks.add_task(
             stt_tts_service.process_rag_and_tts_background, stt_text
         )
-        background_tasks.add_task(stt_tts_service._process_command, stt_text)
         return {"text": stt_text}
 
     return router

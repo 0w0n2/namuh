@@ -129,21 +129,28 @@ class FaceTrackingController:
                     x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
                     if w >= 10 and h >= 10:
                         bbox = (int(x), int(y), int(w), int(h))
-                        # 얼굴 중심 좌표
-                        cx = x + w / 2.0
-                        cy = y + h / 2.0
+                        point_x = x + w / 2.0
+                        point_y = y + h / 2.0
 
-                        # 중심 주변 데드존(dead zone)
-                        dead_x = (260, 380)
-                        dead_y = (180, 300)
+                        dead_zone_hit = 260 < x < 380 and 180 < y < 300
+                        move_block_x = 1 if dead_zone_hit else 0
+                        move_block_y = 1 if dead_zone_hit else 0
 
                         # X축(팬) 갱신
                         if not (
-                            (self._target_servox >= 180 and cx <= 320)
-                            or (self._target_servox <= 0 and cx >= 320)
+                            (
+                                self._target_servox >= 180
+                                and point_x <= 320
+                                and move_block_x == 1
+                            )
+                            or (
+                                self._target_servox <= 0
+                                and point_x >= 320
+                                and move_block_x == 1
+                            )
                         ):
-                            if not (dead_x[0] <= cx <= dead_x[1]):
-                                self._pid_x.SystemOutput = cx
+                            if move_block_x == 0:
+                                self._pid_x.SystemOutput = point_x
                                 self._pid_x.SetStepSignal(320)
                                 self._pid_x.SetInertiaTime(0.01, 0.1)
                                 target_valuex = int(1500 + self._pid_x.SystemOutput)
@@ -155,11 +162,19 @@ class FaceTrackingController:
 
                         # Y축(틸트) 갱신
                         if not (
-                            (self._target_servoy >= 180 and cy <= 240)
-                            or (self._target_servoy <= 0 and cy >= 240)
+                            (
+                                self._target_servoy >= 180
+                                and point_y <= 240
+                                and move_block_y == 1
+                            )
+                            or (
+                                self._target_servoy <= 0
+                                and point_y >= 240
+                                and move_block_y == 1
+                            )
                         ):
-                            if not (dead_y[0] <= cy <= dead_y[1]):
-                                self._pid_y.SystemOutput = cy
+                            if move_block_y == 0:
+                                self._pid_y.SystemOutput = point_y
                                 self._pid_y.SetStepSignal(240)
                                 self._pid_y.SetInertiaTime(0.01, 0.1)
                                 target_valuey = int(1500 + self._pid_y.SystemOutput)

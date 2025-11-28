@@ -1113,7 +1113,9 @@ class RobotAppMQTT_SeparatedTopics:
             self.log.info("torque %s", "ON" if enable else "OFF")
             return True, None
         except Exception as e:
-            self.log.warning("failed to set torque %s: %s", "ON" if enable else "OFF", e)
+            self.log.warning(
+                "failed to set torque %s: %s", "ON" if enable else "OFF", e
+            )
             return False, str(e)
 
     def _cmd_set_torque_state(self, enable: bool):

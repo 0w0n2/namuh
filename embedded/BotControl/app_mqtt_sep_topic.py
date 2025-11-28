@@ -205,6 +205,7 @@ class RobotAppMQTT_SeparatedTopics:
                 arm_device=self.arm,
                 camera_index=camera_index,
                 update_interval_ms=update_interval_ms,
+                control_config=self._config,
             )
             self.face_tracking.set_callback(self._on_face_tracking_event)
             try:

@@ -466,7 +466,8 @@ class RobotAppMQTT_SeparatedTopics:
             self.CMD_HELLO_MINI,
             self.CMD_START_NATURAL_SWAY,
             self.CMD_STOP_NATURAL_SWAY,
-            self.CMD_TORQUE_ON,AL_SWAY,
+            self.CMD_TORQUE_ON,
+            AL_SWAY,
             self.CMD_TORQUE_ON,
             self.CMD_TORQUE_OFF,
             self.CMD_SET_JOINT,
@@ -758,6 +759,7 @@ class RobotAppMQTT_SeparatedTopics:
                     "error": "arm_unavailable",
                 }
             )
+
     def _cmd_ate_all(self, cmd: str):
         if self.actions is None:
             self._send(
@@ -788,9 +790,6 @@ class RobotAppMQTT_SeparatedTopics:
             return
         self._start_action(
             cmd, lambda cancel: self.actions.hello_mini(cancel_event=cancel)
-        )
-
-    def _cmd_start_natural_sway(self, cmd: str):_all(cancel_event=cancel)
         )
 
     def _cmd_start_natural_sway(self, cmd: str):

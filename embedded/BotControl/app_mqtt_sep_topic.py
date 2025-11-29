@@ -467,7 +467,6 @@ class RobotAppMQTT_SeparatedTopics:
             self.CMD_START_NATURAL_SWAY,
             self.CMD_STOP_NATURAL_SWAY,
             self.CMD_TORQUE_ON,
-            AL_SWAY,
             self.CMD_TORQUE_ON,
             self.CMD_TORQUE_OFF,
             self.CMD_SET_JOINT,
@@ -539,7 +538,6 @@ class RobotAppMQTT_SeparatedTopics:
             return
         if cmd == self.CMD_START_NATURAL_SWAY:
             self._cmd_start_natural_sway(cmd)
-            returncmd_start_natural_sway(cmd)
             return
         if cmd == self.CMD_STOP_NATURAL_SWAY:
             self._cmd_stop_natural_sway(cmd)

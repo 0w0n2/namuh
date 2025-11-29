@@ -123,6 +123,29 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
     }
   }
 
+  if (strcmp(cmd, "head_down") == 0) {
+    if (doc.containsKey("angle") && doc.containsKey("time_ms")) {
+      targetHeadAngle = doc["angle"];
+      moveHeadTimeMs = doc["time_ms"];
+    }
+  }
+
+  if (strcmp(cmd, "rotate_waist_idle") == 0) {
+    if (doc.containsKey("angle")) {
+      g_waistIdleCenterAngle = doc["angle"];
+      g_isWaistIdleCustom = true;
+      Serial.printf("Set custom idle waist angle to: %.2f\n", g_waistIdleCenterAngle);
+    }
+    return; // This is not an action, just sets a variable for idle mode
+  }
+
+  if (strcmp(cmd, "reset_waist_idle") == 0) {
+    g_isWaistIdleCustom = false;
+    g_waistIdleCenterAngle = SERVO_WAIST_YAW_INIT;
+    Serial.println("Reset custom idle waist angle to default.");
+    return;
+  }
+
   // track_face 또는 track_lost 명령이 아닐 때만 전체 메시지 로그를 출력
   if (strcmp(cmd, "track_face") != 0 && strcmp(cmd, "track_lost") != 0) {
     Serial.print("Message arrived [");

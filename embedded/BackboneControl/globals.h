@@ -19,7 +19,8 @@ enum ActionType {
   ACTION_ALIGN_THEN_EXECUTE, // 정렬 후 다음 명령을 실행하는 메타 액션
   ACTION_TRACKING,   // 얼굴 트래킹 모드
   ACTION_LOOKING_CENTER, // 중앙 응시 모드
-  ACTION_STOP // 현재 액션 중지
+  ACTION_STOP, // 현재 액션 중지
+  ACTION_HEAD_DOWN
 };
 
 extern ActionType currentAction;
@@ -39,6 +40,14 @@ extern const long commandTimeoutInterval;
 extern int targetServoId;
 extern int targetAngle;
 extern int moveTimeMs;
+
+// head_down 액션을 위한 전역 변수
+extern int targetHeadAngle;
+extern int moveHeadTimeMs;
+
+// Idle 동작 커스터마이징을 위한 전역 변수
+extern float g_waistIdleCenterAngle;
+extern bool g_isWaistIdleCustom;
 
 // 트래킹을 위한 전역 변수
 extern float trackingTargetX; // 0.0 ~ 1.0

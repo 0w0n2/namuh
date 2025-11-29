@@ -47,6 +47,14 @@ int targetServoId = 0;
 int targetAngle = 90;
 int moveTimeMs = 0;
 
+// head_down 액션을 위한 전역 변수 정의
+int targetHeadAngle = 110;
+int moveHeadTimeMs = 1000;
+
+// Idle 동작 커스터마이징을 위한 전역 변수 정의
+float g_waistIdleCenterAngle = SERVO_WAIST_YAW_INIT;
+bool g_isWaistIdleCustom = false;
+
 // 트래킹 변수 초기화
 float trackingTargetX = 0.5;
 float trackingTargetY = 0.5;

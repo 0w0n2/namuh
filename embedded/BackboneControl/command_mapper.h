@@ -40,8 +40,10 @@ static const CommandMapping commandMappings[] = {
   { "set_joint",    HANDLER_ACTION,     { .action = ACTION_SET_JOINT } }, 
   { "good_night",   HANDLER_ACTION,     { .action = ACTION_HELLO } },
   { "hello",        HANDLER_ACTION,     { .action = ACTION_HELLO } },
+  { "hello_mini",   HANDLER_ACTION,     { .action = ACTION_HELLO } },
   { "make_hello",   HANDLER_ACTION,     { .action = ACTION_HELLO } },
   { "good_morning", HANDLER_ACTION,     { .action = ACTION_NOD } },
+  { "nod",          HANDLER_ACTION,     { .action = ACTION_NOD } },
   { "hungry",       HANDLER_ACTION,     { .action = ACTION_SHAKE } },
   { "make_heart",   HANDLER_ACTION,     { .action = ACTION_MAKE_HEART } },
   { "make_hug",     HANDLER_ACTION,     { .action = ACTION_MAKE_HUG } },
@@ -51,6 +53,7 @@ static const CommandMapping commandMappings[] = {
   { "ate_all",      HANDLER_ACTION,     { .action = ACTION_ATE_ALL } },
   { "call_tori",   HANDLER_ACTION,      { .action = ACTION_CALL_TORI } }, 
   { "looking_center", HANDLER_ACTION,   { .action = ACTION_LOOKING_CENTER } },
+  { "head_down",      HANDLER_ACTION,   { .action = ACTION_HEAD_DOWN } },
 };
 
 // 명령어 문자열을 받아 테이블에서 맞는 동작을 찾아 실행하는 함수

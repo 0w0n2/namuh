@@ -14,19 +14,27 @@ class ActionHelloMini(ActionBase):
         else:
             return self._run_right_idle(cancel_event)
 
+    def _move_joints(self, angles, time_ms):
+        """관절을 지정된 각도로 이동"""
+        try:
+            with self._arm_lock:
+                self.arm.Arm_serial_servo_write6_array(angles, time_ms)
+        except Exception:
+            pass
+
     def _run_left_wave(self, cancel_event: threading.Event):
         # 1. 준비 동작 1
         # S1: 65 S2: 113 S3: 0 S4: 80 S5: 89 S6: 88
         if cancel_event.is_set():
             return "cancelled"
-        self.set_joints([65, 113, 0, 80, 89, 88], 500)
+        self._move_joints([65, 113, 0, 80, 89, 88], 500)
         time.sleep(0.5)
 
         # 2. 준비 동작 2 (팔 올리기)
         # S1: 180 S2: 153 S3: 2 S4: 53 S5: 181 S6: 104
         if cancel_event.is_set():
             return "cancelled"
-        self.set_joints([180, 153, 2, 53, 181, 104], 500)
+        self._move_joints([180, 153, 2, 53, 181, 104], 500)
         time.sleep(0.5)
 
         # 3. 흔들기 (왕복 4회)
@@ -40,7 +48,7 @@ class ActionHelloMini(ActionBase):
             s2_a = 115 + random.randint(-5, 5)
             s4_a = 38 + random.randint(-5, 5)
             s6_a = 104 + random.randint(-10, 10)
-            self.set_joints([180, s2_a, 0, s4_a, 181, s6_a], 300)
+            self._move_joints([180, s2_a, 0, s4_a, 181, s6_a], 300)
             time.sleep(0.3)
 
             if cancel_event.is_set():
@@ -50,27 +58,28 @@ class ActionHelloMini(ActionBase):
             s2_b = 127 + random.randint(-5, 5)
             s4_b = 92 + random.randint(-5, 5)
             s6_b = 104 + random.randint(-10, 10)
-            self.set_joints([180, s2_b, 14, s4_b, 181, s6_b], 300)
+            self._move_joints([180, s2_b, 14, s4_b, 181, s6_b], 300)
             time.sleep(0.3)
 
         # 4. 종료 동작 1 (움츠리기 준비)
         # S1: 135 S2: 161 S3: 0 S4: 15 S5: 181 S6: 84
         if cancel_event.is_set():
             return "cancelled"
-        self.set_joints([135, 161, 0, 15, 181, 84], 600)
+        self._move_joints([135, 161, 0, 15, 181, 84], 600)
         time.sleep(0.6)
 
         # 5. 종료 동작 2 (움츠린 채 돌리기)
         # S1: 37 S2: 140 S3: 0 S4: 37 S5: 90 S6: 98
         if cancel_event.is_set():
             return "cancelled"
-        self.set_joints([37, 140, 0, 37, 90, 98], 600)
+        self._move_joints([37, 140, 0, 37, 90, 98], 600)
         time.sleep(0.6)
 
         # 6. 뉴트럴 포즈
         if cancel_event.is_set():
             return "cancelled"
-        self.init_pose()
+        self._move_joints([90, 150, 20, 20, 90, 30], 1000)
+        time.sleep(1.0)
 
         return "completed"
 
@@ -97,11 +106,13 @@ class ActionHelloMini(ActionBase):
             s6 = random.randint(80, 100)
 
             move_time = random.randint(800, 1200)
-            self.set_joints([s1, s2, s3, s4, s5, s6], move_time)
+            self._move_joints([s1, s2, s3, s4, s5, s6], move_time)
 
             wait_s = move_time / 1000.0
             if cancel_event.wait(timeout=wait_s):
                 return "cancelled"
 
-        self.init_pose()
+        # 뉴트럴 포즈
+        self._move_joints([90, 150, 20, 20, 90, 30], 1000)
+        time.sleep(1.0)
         return "completed"

@@ -78,7 +78,8 @@ class ActionHelloMini(ActionBase):
         # 6. 뉴트럴 포즈
         if cancel_event.is_set():
             return "cancelled"
-        self._move_joints([90, 150, 20, 20, 90, 30], 1000)
+        neutral = self.neutral_pose()
+        self._move_joints(neutral, 1000)
         time.sleep(1.0)
 
         return "completed"
@@ -113,6 +114,7 @@ class ActionHelloMini(ActionBase):
                 return "cancelled"
 
         # 뉴트럴 포즈
-        self._move_joints([90, 150, 20, 20, 90, 30], 1000)
+        neutral = self.neutral_pose()
+        self._move_joints(neutral, 1000)
         time.sleep(1.0)
         return "completed"

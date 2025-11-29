@@ -65,14 +65,14 @@ class ActionHelloMini(ActionBase):
         # S1: 135 S2: 161 S3: 0 S4: 15 S5: 181 S6: 84
         if cancel_event.is_set():
             return "cancelled"
-        self._move_joints([135, 161, 0, 15, 181, 84], 600)
+        self._move_joints([135, 161, 0, 15, 181, 84], 500)
         time.sleep(0.3)
 
         # 5. 종료 동작 2 (움츠린 채 돌리기)
         # S1: 37 S2: 140 S3: 0 S4: 37 S5: 90 S6: 98
         if cancel_event.is_set():
             return "cancelled"
-        self._move_joints([37, 140, 0, 37, 90, 98], 600)
+        self._move_joints([37, 90, 15, 37, 90, 98], 600)
         time.sleep(0.6)
 
         # 6. 뉴트럴 포즈

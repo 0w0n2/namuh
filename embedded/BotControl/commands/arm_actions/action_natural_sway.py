@@ -63,6 +63,9 @@ class ActionNaturalSway:
             4: low_ranges.get("s4", 50),
         }
 
+        # S1 변화량에 따른 시간 가중치 (ms/degree)
+        self.s1_weight_ms = float(self.config.get("natural_sway_s1_weight_ms", 30.0))
+
         # 관절 각도 범위 (왼팔 기준)
         ranges_config = self.config.get("natural_sway_ranges", {})
         self.ranges = {
@@ -134,6 +137,16 @@ class ActionNaturalSway:
 
     def _sway_loop(self):
         """자연스러운 움직임을 반복 실행하는 루프."""
+        # 초기 S1 각도 읽기 시도
+        current_s1 = 90
+        try:
+            with self._arm_lock:
+                val = self.arm.Arm_serial_servo_read(1)
+                if val is not None:
+                    current_s1 = val
+        except Exception:
+            pass
+
         while not self._stop_event.is_set():
             # 다음 움직임까지의 랜덤 대기 시간
             wait_time = random.uniform(self.interval_min_s, self.interval_max_s)
@@ -144,11 +157,22 @@ class ActionNaturalSway:
 
             # 랜덤 포즈 생성 및 이동
             angles = self._get_random_angles()
-            move_ms = random.randint(self.move_ms_min, self.move_ms_max)
+
+            # S1 변화량에 따른 시간 가중치 적용
+            new_s1 = angles[0]
+            delta_s1 = abs(new_s1 - current_s1)
+
+            base_move_ms = random.randint(self.move_ms_min, self.move_ms_max)
+            added_ms = delta_s1 * self.s1_weight_ms
+            move_ms = int(base_move_ms + added_ms)
+
             hold_s = random.uniform(self.hold_s_min, self.hold_s_max)
 
             if not self._move_to_pose(angles, move_ms):
                 continue
+
+            # 현재 S1 각도 업데이트
+            current_s1 = new_s1
 
             # 이동 시간 대기
             if self._stop_event.wait(timeout=move_ms / 1000.0):

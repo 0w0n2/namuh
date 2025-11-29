@@ -97,10 +97,10 @@ class ActionHelloMini(ActionBase):
             s1 = random.randint(140, 150)
             # S2: 0~35
             s2 = random.randint(0, 35)
-            # S3: 57~80
-            s3 = random.randint(57, 80)
-            # S4: 55~90
-            s4 = random.randint(55, 90)
+            # S3: 65~80
+            s3 = random.randint(65, 80)
+            # S4: 65~90
+            s4 = random.randint(65, 90)
             # S5: 90~141
             s5 = random.randint(90, 141)
             # S6: Random (safe range)

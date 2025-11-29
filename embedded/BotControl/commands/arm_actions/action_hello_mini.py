@@ -10,9 +10,9 @@ class ActionHelloMini(ActionBase):
 
     def run(self, cancel_event: threading.Event):
         if self.robot_id == "robot_left":
-            return self._run_left_wave(cancel_event)
+            return self._run_left_idle(cancel_event)
         else:
-            return self._run_right_idle(cancel_event)
+            return self._run_right_wave(cancel_event)
 
     def _move_joints(self, angles, time_ms):
         """관절을 지정된 각도로 이동"""
@@ -22,7 +22,7 @@ class ActionHelloMini(ActionBase):
         except Exception:
             pass
 
-    def _run_left_wave(self, cancel_event: threading.Event):
+    def _run_right_wave(self, cancel_event: threading.Event):
         # 1. 준비 동작 1
         # S1: 65 S2: 113 S3: 0 S4: 80 S5: 89 S6: 88
         if cancel_event.is_set():
@@ -83,7 +83,7 @@ class ActionHelloMini(ActionBase):
 
         return "completed"
 
-    def _run_right_idle(self, cancel_event: threading.Event):
+    def _run_left_idle(self, cancel_event: threading.Event):
         # 왼팔이 움직이는 동안(약 4~5초) 랜덤 움직임 수행
         start_time = time.time()
         duration = 5.0

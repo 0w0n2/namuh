@@ -15,6 +15,7 @@ from .action_good_night import ActionGoodNight
 from .action_hungry import ActionHungry
 from .action_ate_all import ActionAteAll
 from .action_natural_sway import ActionNaturalSway
+from .action_hello_mini import ActionHelloMini
 
 
 class ArmActions:
@@ -227,6 +228,15 @@ class ArmActions:
 
     def ate_all(self, cancel_event=None) -> str:
         return ActionAteAll(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+            send_callback=self._send_callback,
+        ).run(cancel_event=cancel_event)
+
+    def hello_mini(self, cancel_event=None) -> str:
+        return ActionHelloMini(
             self.arm,
             robot_id=self.robot_id,
             arm_lock=self._arm_lock,

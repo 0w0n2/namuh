@@ -305,6 +305,7 @@
 							<button id="cmdHeart" class="btn">Make Heart</button>
 							<button id="cmdHug" class="btn">Make Hug</button>
 							<button id="cmdHello" class="btn">안녕?</button>
+							<button id="cmdHelloMini" class="btn">작은 안녕</button>
 							<button id="cmdScissors" class="btn">가위</button>
 							<button id="cmdRock" class="btn">바위</button>
 							<button id="cmdPaper" class="btn">보</button>
@@ -893,6 +894,7 @@
 			$("cmdHeart").onclick = () => publishBroadcast({ type: "command", command: "make_heart", who: "backend" });
 			$("cmdHug").onclick = () => publishBroadcast({ type: "command", command: "make_hug", who: "backend" });
 			$("cmdHello").onclick = () => publishBroadcast({ type: "command", command: "make_hello", who: "backend" });
+			$("cmdHelloMini").onclick = () => publishBroadcast({ type: "command", command: "hello_mini", who: "backend" });
 			$("cmdScissors").onclick = () => publishBroadcast({ type: "command", command: "scissors", who: "backend" });
 			$("cmdRock").onclick = () => publishBroadcast({ type: "command", command: "rock", who: "backend" });
 			$("cmdPaper").onclick = () => publishBroadcast({ type: "command", command: "paper", who: "backend" });

@@ -48,8 +48,8 @@ class ActionHelloMini(ActionBase):
             s2_a = 115 + random.randint(-5, 5)
             s4_a = 38 + random.randint(-5, 5)
             s6_a = 104 + random.randint(-10, 10)
-            self._move_joints([180, s2_a, 0, s4_a, 181, s6_a], 500)
-            time.sleep(0.5)
+            self._move_joints([180, s2_a, 0, s4_a, 181, s6_a], 400)
+            time.sleep(0.3)
 
             if cancel_event.is_set():
                 return "cancelled"
@@ -58,8 +58,8 @@ class ActionHelloMini(ActionBase):
             s2_b = 127 + random.randint(-5, 5)
             s4_b = 92 + random.randint(-5, 5)
             s6_b = 104 + random.randint(-10, 10)
-            self._move_joints([180, s2_b, 14, s4_b, 181, s6_b], 500)
-            time.sleep(0.5)
+            self._move_joints([180, s2_b, 14, s4_b, 181, s6_b], 400)
+            time.sleep(0.3)
 
         # 4. 종료 동작 1 (움츠리기 준비)
         # S1: 135 S2: 161 S3: 0 S4: 15 S5: 181 S6: 84

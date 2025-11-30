@@ -65,21 +65,11 @@ void updateServoAnimations() {
     }
 
     float easedProgress = easeInOutCubic(progress);
-    float newAngle = servoAnims[i].startAngle + (servoAnims[i].targetAngle - servoAnims[i].startAngle) * easedProgress;
-    
-    // Dead zone: 0.5도 이하 변화는 무시 (떨림 방지)
-    if (abs(newAngle - servoAnims[i].currentAngle) < 0.5 && servoAnims[i].isMoving) {
-      continue; // 각도 변화가 미미하면 서보에 명령 보내지 않음
-    }
-    
-    servoAnims[i].currentAngle = newAngle;
+    servoAnims[i].currentAngle = servoAnims[i].startAngle + (servoAnims[i].targetAngle - servoAnims[i].startAngle) * easedProgress;
 
-    // 정수로 반올림하여 서보에 전달 (미세한 떨림 방지)
-    int angleToWrite = round(servoAnims[i].currentAngle);
-    
-    if (i == 0) safeWriteNeckYaw(angleToWrite);
-    else if (i == 1) safeWriteNeckPitch(angleToWrite);
-    else if (i == 2) safeWriteWaistYaw(angleToWrite);
+    if (i == 0) safeWriteNeckYaw(servoAnims[i].currentAngle);
+    else if (i == 1) safeWriteNeckPitch(servoAnims[i].currentAngle);
+    else if (i == 2) safeWriteWaistYaw(servoAnims[i].currentAngle);
   }
 }
 
@@ -141,11 +131,6 @@ void moveInitPoseWithDuration(unsigned long duration) {
 }
 
 // ===== 안전 장치(Safety Features) =====
-// 마지막으로 write한 각도를 저장 (중복 write 방지)
-static int lastWrittenNeckYaw = -1;
-static int lastWrittenNeckPitch = -1;
-static int lastWrittenWaistYaw = -1;
-
 // 서보의 물리적 한계를 넘어선 명령을 막는 함수
 void safeWriteNeckPitch(int angle) {
   // config.h에 정의된 최소/최대 각도로 값을 제한
@@ -156,17 +141,11 @@ void safeWriteNeckPitch(int angle) {
     Serial.printf("[SAFETY] Neck Pitch angle %d was constrained to %d (valid range: %d-%d)\n", angle, constrainedAngle, SERVO_NECK_PITCH_MIN, SERVO_NECK_PITCH_MAX);
   }
   
-  // 같은 각도면 write 하지 않음 (떨림 방지)
-  if (constrainedAngle == lastWrittenNeckPitch) {
-    return;
-  }
-  
   if (!neckPitchServo.attached()) {
     Serial.println("[ERROR] Neck Pitch servo not attached!");
     return;
   }
   neckPitchServo.write(constrainedAngle);
-  lastWrittenNeckPitch = constrainedAngle;
   Serial.printf("[SERVO] Neck Pitch -> %d\n", constrainedAngle);
 }
 
@@ -176,18 +155,11 @@ void safeWriteNeckYaw(int angle) {
   if (angle != constrainedAngle) {
     Serial.printf("[SAFETY] Neck Yaw angle %d was constrained to %d (valid range: %d-%d)\n", angle, constrainedAngle, SERVO_NECK_YAW_MIN, SERVO_NECK_YAW_MAX);
   }
-  
-  // 같은 각도면 write 하지 않음 (떨림 방지)
-  if (constrainedAngle == lastWrittenNeckYaw) {
-    return;
-  }
-  
   if (!neckYawServo.attached()) {
     Serial.println("[ERROR] Neck Yaw servo not attached!");
     return;
   }
   neckYawServo.write(constrainedAngle);
-  lastWrittenNeckYaw = constrainedAngle;
   Serial.printf("[SERVO] Neck Yaw -> %d\n", constrainedAngle);
 }
 
@@ -197,14 +169,7 @@ void safeWriteWaistYaw(int angle) {
   if (angle != constrainedAngle) {
     Serial.printf("[SAFETY] Waist Yaw angle %d was constrained to %d (valid range: %d-%d)\n", angle, constrainedAngle, SERVO_WAIST_YAW_MIN, SERVO_WAIST_YAW_MAX);
   }
-  
-  // 같은 각도면 write 하지 않음 (떨림 방지)
-  if (constrainedAngle == lastWrittenWaistYaw) {
-    return;
-  }
-  
   waistYawServo.write(constrainedAngle);
-  lastWrittenWaistYaw = constrainedAngle;
 }
 
 // ===== Idle 움직임 제어 함수 =====

@@ -27,6 +27,7 @@ void handleScissorsAction();
 void handleRockAction();
 void handlePaperAction();
 void handleAteAllAction();
+void handleTigerRoarAction();
 void handleSetJointAction();
 void handleCallToriAction();
 void handleTrackingAction();
@@ -200,6 +201,10 @@ void handleCommand() {
     case ACTION_ATE_ALL:
       handleAteAllAction();
       break;
+    case ACTION_TIGER_ROAR:
+      handleTigerRoarAction();
+      break;
+      break;
     case ACTION_CALL_TORI: 
       handleCallToriAction();
       break;
@@ -271,6 +276,7 @@ void handleAlignThenExecuteAction() {
 #include "actions/action_rock.h"
 #include "actions/action_paper.h"
 #include "actions/action_ate_all.h"
+#include "actions/action_tiger_roar.h"
 #include "actions/action_set_joint.h"
 
 #include "actions/action_call_tori.h"

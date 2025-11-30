@@ -51,6 +51,7 @@ static const CommandMapping commandMappings[] = {
   { "rock",         HANDLER_ACTION,     { .action = ACTION_ROCK } },
   { "paper",        HANDLER_ACTION,     { .action = ACTION_PAPER } },
   { "ate_all",      HANDLER_ACTION,     { .action = ACTION_ATE_ALL } },
+  { "tiger_roar",   HANDLER_ACTION,     { .action = ACTION_TIGER_ROAR } },
   { "call_tori",   HANDLER_ACTION,      { .action = ACTION_CALL_TORI } }, 
   { "looking_center", HANDLER_ACTION,   { .action = ACTION_LOOKING_CENTER } },
   { "head_down",      HANDLER_ACTION,   { .action = ACTION_HEAD_DOWN } },
@@ -62,6 +63,8 @@ void executeCommand(const char* cmd, const JsonDocument& doc) {
     if (strcmp(cmd, mapping.commandString) == 0) {
       if (mapping.handlerType == HANDLER_ACTION) {
         currentAction = mapping.action;
+        actionStep = 0; // 새 액션 시작 시 항상 step 0부터
+        actionLastStepTime = millis(); // 타이머 초기화
       } else if (mapping.handlerType == HANDLER_IMMEDIATE_FN) {
         mapping.function();        
       }

@@ -33,8 +33,8 @@ bool isIdle = true;
 unsigned long lastIdleMoveTime = 0;
 unsigned long lastCommandTime = 0;
 unsigned long nextIdleMoveInterval = 5000;
-const long idleMinInterval = 3000;
-const long idleMaxInterval = 8000;
+const long idleMinInterval = 200;
+const long idleMaxInterval = 400;
 const long commandTimeoutInterval = 10000;
 
 // 비동기 액션(동작) 관리

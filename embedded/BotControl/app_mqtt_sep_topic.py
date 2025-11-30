@@ -171,11 +171,15 @@ class RobotAppMQTT_SeparatedTopics:
                         self.log.info("✓ 로봇팔 연결 성공: 포트=%s", self.arm_port)
                     except TypeError:
                         try:
-                            self.log.info("로봇팔 연결 재시도(위치 인자): 포트=%s", self.arm_port)
+                            self.log.info(
+                                "로봇팔 연결 재시도(위치 인자): 포트=%s", self.arm_port
+                            )
                             self.arm = Arm_Lib.Arm_Device(self.arm_port)  # type: ignore[misc]
                             self.log.info("✓ 로봇팔 연결 성공: 포트=%s", self.arm_port)
                         except Exception as e:
-                            self.log.warning("로봇팔 연결 실패(재시도), 기본 포트로 시도: %s", e)
+                            self.log.warning(
+                                "로봇팔 연결 실패(재시도), 기본 포트로 시도: %s", e
+                            )
                             self.arm = Arm_Lib.Arm_Device()
                             self.log.info("✓ 로봇팔 연결 성공: 기본 포트")
                 else:

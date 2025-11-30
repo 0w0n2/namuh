@@ -18,18 +18,24 @@ class ActionTigerRoar(ActionBase):
         config: Optional[Dict[str, Any]] = None,
         send_callback=None,
     ):
-        super().__init__(arm_device, robot_id=robot_id, arm_lock=arm_lock, config=config, send_callback=send_callback)
+        super().__init__(
+            arm_device,
+            robot_id=robot_id,
+            arm_lock=arm_lock,
+            config=config,
+            send_callback=send_callback,
+        )
 
     def run(self, cancel_event=None) -> str:
         try:
             # 1. 팔을 들어올린다 (왼팔 기준)
             # S1: 86 S2: 52 S3: 25 S4: 44 S5: 132 S6: 88 (3000~4000ms)
             left_raise = [86, 52, 25, 44, 132, 88]
-            
+
             # 2. 빠른 속도로 손을 벌리면서 팔을 돌린다
             # S1: 45 S2: 36 S3: 37 S4: 57 S5: 167 S6: 4 (300ms)
             left_snap = [45, 36, 37, 57, 167, 4]
-            
+
             # 3. S6 만 꿈틀 꿈틀
             left_wiggle_1 = [45, 36, 37, 57, 167, 90]
             left_wiggle_2 = [45, 36, 37, 57, 167, 4]
@@ -37,14 +43,22 @@ class ActionTigerRoar(ActionBase):
             # 로봇별 포즈 선택 (S1/S5 미러링)
             def pick_symmetric(left_pose: List[int]) -> List[int]:
                 """S1/S5 미러링 적용"""
-                return left_pose if self.robot_id_lower == "robot_left" else self.mirror_s1_s5(left_pose)
+                return (
+                    left_pose
+                    if self.robot_id_lower == "robot_left"
+                    else self.mirror_s1_s5(left_pose)
+                )
 
             # 1단계: 팔을 들어올린다 (3.5초)
-            if not self.write6_with_overlap(pick_symmetric(left_raise), 3500, 100, cancel_event):
+            if not self.write6_with_overlap(
+                pick_symmetric(left_raise), 3500, 100, cancel_event
+            ):
                 return "tiger_roar_cancelled"
 
             # 2단계: 빠른 속도로 손을 벌리면서 팔을 돌린다 (300ms)
-            if not self.write6_with_overlap(pick_symmetric(left_snap), 300, 50, cancel_event):
+            if not self.write6_with_overlap(
+                pick_symmetric(left_snap), 300, 50, cancel_event
+            ):
                 return "tiger_roar_cancelled"
 
             # 3단계: 잠시 대기 (2000ms)
@@ -53,9 +67,13 @@ class ActionTigerRoar(ActionBase):
 
             # 4단계: S6 만 꿈틀 꿈틀 (3회 반복)
             for _ in range(3):
-                if not self.write6_with_overlap(pick_symmetric(left_wiggle_1), 200, 50, cancel_event):
+                if not self.write6_with_overlap(
+                    pick_symmetric(left_wiggle_1), 200, 50, cancel_event
+                ):
                     return "tiger_roar_cancelled"
-                if not self.write6_with_overlap(pick_symmetric(left_wiggle_2), 200, 50, cancel_event):
+                if not self.write6_with_overlap(
+                    pick_symmetric(left_wiggle_2), 200, 50, cancel_event
+                ):
                     return "tiger_roar_cancelled"
 
             # 5단계: 3초 대기

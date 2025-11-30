@@ -140,11 +140,11 @@ class ActionBase:
 
     def return_to_neutral_and_notify(self, time_ms: int, cancel_event) -> bool:
         """뉴트럴 포즈로 복귀하고 init_completed 메시지를 전송합니다.
-        
+
         Args:
             time_ms: 이동 시간 (밀리초)
             cancel_event: 취소 이벤트
-        
+
         Returns:
             취소되지 않으면 True, 취소되면 False
         """
@@ -152,19 +152,21 @@ class ActionBase:
         self.write6_reliable(neutral, time_ms)
         if not self.sleep_interruptible(time_ms / 1000.0, cancel_event):
             return False
-        
+
         # init_completed 메시지 전송
         if self._send_callback is not None:
             try:
-                self._send_callback({
-                    "type": "result",
-                    "command": "init_pose",
-                    "status": "completed",
-                    "outcome": "init_completed"
-                })
+                self._send_callback(
+                    {
+                        "type": "result",
+                        "command": "init_pose",
+                        "status": "completed",
+                        "outcome": "init_completed",
+                    }
+                )
             except Exception:
                 pass
-        
+
         return True
 
     # ---- 단일 포즈 액션 템플릿 ----

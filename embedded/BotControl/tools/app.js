@@ -305,8 +305,10 @@ function createHeadMatrix() {
 	const matrixEl = document.getElementById("headMatrix");
 	if (!matrixEl) return;
 
-	const yawMin = 10, yawMax = 170;
-	const pitchMin = 45, pitchMax = 110;
+	const yawMin = 10,
+		yawMax = 170;
+	const pitchMin = 45,
+		pitchMax = 110;
 
 	const yawSteps = [];
 	const pitchSteps = [];
@@ -373,7 +375,8 @@ function createWaistMatrix() {
 	const matrixEl = document.getElementById("waistMatrix");
 	if (!matrixEl) return;
 
-	const waistMin = 30, waistMax = 150;
+	const waistMin = 30,
+		waistMax = 150;
 
 	const waistSteps = [];
 	for (let i = 0; i < 7; i++) {

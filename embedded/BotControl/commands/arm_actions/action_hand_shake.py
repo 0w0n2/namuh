@@ -41,14 +41,14 @@ class ActionHandShake(ActionBase):
         for _ in range(3):
             if cancel_event.is_set():
                 return "cancelled"
-            
+
             # S1: 60으로 이동
             self._move_joints([60, 17, 61, 80, 90, 90], 400)
             time.sleep(0.4)
 
             if cancel_event.is_set():
                 return "cancelled"
-            
+
             # S1: 45로 이동
             self._move_joints([45, 17, 61, 80, 90, 90], 400)
             time.sleep(0.4)
@@ -76,7 +76,7 @@ class ActionHandShake(ActionBase):
         if cancel_event.is_set():
             return "cancelled"
         self._move_joints([142, 7, 55, 53, 126, 162], 800)
-        
+
         # 3. 오른팔 동작이 완료될 때까지 대기 (약 5초)
         if cancel_event.wait(timeout=5.0):
             return "cancelled"

@@ -97,9 +97,18 @@ void initServos() {
 
 // 모든 서보의 전원을 인가하는 함수
 void attachAllServos() {
-  if (!neckYawServo.attached()) neckYawServo.attach(SERVO_PIN_NECK_YAW);
-  if (!neckPitchServo.attached()) neckPitchServo.attach(SERVO_PIN_NECK_PITCH);
-  if (!waistYawServo.attached()) waistYawServo.attach(SERVO_PIN_WAIST_YAW);
+  if (!neckYawServo.attached()) {
+    neckYawServo.attach(SERVO_PIN_NECK_YAW);
+    Serial.println("[SERVO] Attached Neck Yaw");
+  }
+  if (!neckPitchServo.attached()) {
+    neckPitchServo.attach(SERVO_PIN_NECK_PITCH);
+    Serial.println("[SERVO] Attached Neck Pitch");
+  }
+  if (!waistYawServo.attached()) {
+    waistYawServo.attach(SERVO_PIN_WAIST_YAW);
+    Serial.println("[SERVO] Attached Waist Yaw");
+  }
 }
 
 // 허리 서보의 전원만 차단하는 함수
@@ -131,7 +140,12 @@ void safeWriteNeckPitch(int angle) {
     Serial.printf("[SAFETY] Neck Pitch angle %d was constrained to %d (valid range: %d-%d)\n", angle, constrainedAngle, SERVO_NECK_PITCH_MIN, SERVO_NECK_PITCH_MAX);
   }
   
+  if (!neckPitchServo.attached()) {
+    Serial.println("[ERROR] Neck Pitch servo not attached!");
+    return;
+  }
   neckPitchServo.write(constrainedAngle);
+  Serial.printf("[SERVO] Neck Pitch -> %d\n", constrainedAngle);
 }
 
 // Yaw 서보를 위한 안전 장치
@@ -140,7 +154,12 @@ void safeWriteNeckYaw(int angle) {
   if (angle != constrainedAngle) {
     Serial.printf("[SAFETY] Neck Yaw angle %d was constrained to %d (valid range: %d-%d)\n", angle, constrainedAngle, SERVO_NECK_YAW_MIN, SERVO_NECK_YAW_MAX);
   }
+  if (!neckYawServo.attached()) {
+    Serial.println("[ERROR] Neck Yaw servo not attached!");
+    return;
+  }
   neckYawServo.write(constrainedAngle);
+  Serial.printf("[SERVO] Neck Yaw -> %d\n", constrainedAngle);
 }
 
 // Waist 서보를 위한 안전 장치

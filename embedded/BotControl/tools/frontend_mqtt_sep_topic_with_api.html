@@ -297,31 +297,56 @@
 					</div>
 
 					<div class="row card" style="margin-top: 12px">
-						<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
-							<strong class="card-title">Commands (broadcast to both)</strong>
-							<button id="cmdStartTrack" class="btn">Start Tracking</button>
-							<button id="cmdStopTrack" class="btn">Stop Tracking</button>
-							<button id="cmdInit" class="btn">Init Pose</button>
-							<button id="cmdHeart" class="btn">Make Heart</button>
-							<button id="cmdHug" class="btn">Make Hug</button>
-							<button id="cmdHello" class="btn">안녕?</button>
-							<button id="cmdHelloMini" class="btn">작은 안녕</button>
-							<button id="cmdHandShake" class="btn">악수</button>
-							<button id="cmdScissors" class="btn">가위</button>
-							<button id="cmdRock" class="btn">바위</button>
-							<button id="cmdPaper" class="btn">보</button>
-							<button id="cmdGoodMorning" class="btn">굿모닝</button>
-							<button id="cmdGoodNight" class="btn">굿나잇</button>
-							<button id="cmdHungry" class="btn">배고파</button>
-							<button id="cmdAteAll" class="btn">다먹었어!</button>
-							<button id="cmdRoar" class="btn">어흥</button>
-							<span style="width: 1px; height: 20px; background: #ddd"></span>
-							<button id="cmdLookingCenter" class="btn">Looking Center</button>
-							<button id="cmdLookingCenterEnd" class="btn">Looking Center End</button>
-							<button id="cmdCallTori" class="btn">Call Tori</button>
-							<span style="width: 1px; height: 20px; background: #ddd"></span>
-							<button id="cmdStartFollow" class="btn">Start Follow</button>
-							<button id="cmdEndFollow" class="btn">End Follow</button>
+						<div style="display: flex; flex-direction: column; gap: 16px">
+							<div>
+								<strong class="card-title">🤖 Robot Arm Commands</strong>
+								<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px">
+									<button id="cmdStartTrack" class="btn">Start Tracking</button>
+									<button id="cmdStopTrack" class="btn">Stop Tracking</button>
+									<button id="cmdInit" class="btn">Init Pose</button>
+									<button id="cmdHeart" class="btn">Make Heart</button>
+									<button id="cmdHug" class="btn">Make Hug</button>
+									<button id="cmdHello" class="btn">안녕?</button>
+									<button id="cmdHelloMini" class="btn">작은 안녕</button>
+									<button id="cmdHandShake" class="btn">악수</button>
+									<button id="cmdScissors" class="btn">가위</button>
+									<button id="cmdRock" class="btn">바위</button>
+									<button id="cmdPaper" class="btn">보</button>
+									<button id="cmdGoodMorning" class="btn">굿모닝</button>
+									<button id="cmdGoodNight" class="btn">굿나잇</button>
+									<button id="cmdHungry" class="btn">배고파</button>
+									<button id="cmdAteAll" class="btn">다먹었어!</button>
+									<button id="cmdRoar" class="btn">어흥</button>
+									<button id="cmdStartFollow" class="btn">Start Follow</button>
+									<button id="cmdEndFollow" class="btn">End Follow</button>
+								</div>
+							</div>
+							<div>
+								<strong class="card-title">🎯 Head/Waist Commands</strong>
+								<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px">
+									<button id="cmdLookingCenter" class="btn">Looking Center</button>
+									<button id="cmdLookingCenterEnd" class="btn">Looking Center End</button>
+									<button id="cmdCallTori" class="btn">Call Tori</button>
+								</div>
+							</div>
+							<div>
+								<strong class="card-title">👁️ Head Position Matrix (7x7)</strong>
+								<div id="headMatrix" style="display: grid; grid-template-columns: repeat(7, 40px); grid-template-rows: repeat(7, 40px); gap: 4px; margin-top: 8px; justify-content: start">
+									<!-- 7x7 버튼이 JavaScript로 생성됩니다 -->
+								</div>
+								<div style="margin-top: 8px; font-size: 12px; color: #666">
+									<span>좌우: 10° ~ 170° (중앙 90°) | 상하: 45° ~ 110° (중앙 75°)</span>
+								</div>
+							</div>
+							<div>
+								<strong class="card-title">🔄 Waist Position (7 steps)</strong>
+								<div id="waistMatrix" style="display: grid; grid-template-columns: repeat(7, 50px); gap: 4px; margin-top: 8px; justify-content: start">
+									<!-- 7개 버튼이 JavaScript로 생성됩니다 -->
+								</div>
+								<div style="margin-top: 8px; font-size: 12px; color: #666">
+									<span>허리 회전: 30° ~ 150° (중앙 90°)</span>
+								</div>
+							</div>
 						</div>
 					</div>
 
@@ -664,7 +689,12 @@
 				robot_right: { dragging: new Set(), timers: new Map() },
 			};
 			let isNaturalSwayActive = false;
-
+			// 현재 머리/허리 각도 추적
+			const currentBackboneAngles = {
+				neckYaw: 90,
+				neckPitch: 75,
+				waistYaw: 90,
+			};
 			function setStatus(text) {
 				statusEl.textContent = text;
 				statusEl.classList.remove("connected", "disconnected");
@@ -832,6 +862,16 @@
 				function renderJointState(d) {
 					const rid = d.robot_id || "unknown";
 					const a = d.angles;
+
+					// Backbone 각도 업데이트 (robot_id가 "robot_backbone"인 경우)
+					if (rid === "robot_backbone" && a && a.length >= 3) {
+						if (a[0] !== null && a[0] !== undefined) currentBackboneAngles.neckYaw = a[0];
+						if (a[1] !== null && a[1] !== undefined) currentBackboneAngles.neckPitch = a[1];
+						if (a[2] !== null && a[2] !== undefined) currentBackboneAngles.waistYaw = a[2];
+						updateMatrixHighlight();
+						return;
+					}
+
 					const prefix = rid === "robot_left" ? "l" : rid === "robot_right" ? "r" : null;
 					if (!prefix) return;
 					const state = sliderState[rid];
@@ -1109,6 +1149,202 @@
 
 			bindSliders("l", "robot_left");
 			bindSliders("r", "robot_right");
+
+			// ===== 7x7 Head Position Matrix =====
+			function createHeadMatrix() {
+				const matrixEl = document.getElementById("headMatrix");
+				if (!matrixEl) return;
+
+				// Neck Yaw: 10 ~ 170 (중앙 90)
+				// Neck Pitch: 45 ~ 110 (중앙 75)
+				const yawMin = 10,
+					yawMax = 170,
+					yawCenter = 90;
+				const pitchMin = 45,
+					pitchMax = 110,
+					pitchCenter = 75;
+
+				// 7단계로 분할
+				const yawSteps = [];
+				const pitchSteps = [];
+				for (let i = 0; i < 7; i++) {
+					yawSteps.push(Math.round(yawMin + ((yawMax - yawMin) * i) / 6));
+					pitchSteps.push(Math.round(pitchMin + ((pitchMax - pitchMin) * i) / 6));
+				}
+
+				// 7x7 매트릭스 생성 (row=pitch, col=yaw)
+				for (let row = 0; row < 7; row++) {
+					for (let col = 0; col < 7; col++) {
+						const btn = document.createElement("button");
+						btn.className = "btn head-matrix-btn";
+						btn.style.cssText = "padding: 0; width: 40px; height: 40px; font-size: 10px; margin: 0";
+
+						const yaw = yawSteps[6 - col]; // 좌우 반전: 왼쪽 버튼 → 왼쪽 보기
+						const pitch = pitchSteps[6 - row]; // 위쪽이 작은 각도(위로), 아래쪽이 큰 각도(아래로)
+
+						// data 속성에 각도 저장
+						btn.dataset.yaw = yaw;
+						btn.dataset.pitch = pitch;
+
+						// 중앙 표시
+						if (row === 3 && col === 3) {
+							btn.textContent = "C";
+							btn.title = `Center (Yaw: ${yaw}°, Pitch: ${pitch}°)`;
+						} else {
+							btn.textContent = "•";
+							btn.title = `Yaw: ${yaw}°, Pitch: ${pitch}°`;
+						}
+
+						btn.onclick = () => {
+							if (!client) {
+								logSend("mqtt not connected", false);
+								return;
+							}
+							const payload = JSON.stringify({
+								type: "command",
+								command: "set_joint",
+								id: 1, // Neck Yaw
+								angle: yaw,
+								time_ms: 500,
+								who: "frontend",
+							});
+							client.publish(topics.cmdBackbone, payload);
+							logSend(`send ${topics.cmdBackbone}: ${payload}`, true, "send");
+
+							const payload2 = JSON.stringify({
+								type: "command",
+								command: "set_joint",
+								id: 2, // Neck Pitch
+								angle: pitch,
+								time_ms: 500,
+								who: "frontend",
+							});
+							client.publish(topics.cmdBackbone, payload2);
+							logSend(`send ${topics.cmdBackbone}: ${payload2}`, true, "send");
+						};
+
+						matrixEl.appendChild(btn);
+					}
+				}
+			}
+
+			// ===== 7-Step Waist Position Matrix =====
+			function createWaistMatrix() {
+				const matrixEl = document.getElementById("waistMatrix");
+				if (!matrixEl) return;
+
+				// Waist Yaw: 30 ~ 150 (중앙 90)
+				const waistMin = 30,
+					waistMax = 150;
+
+				// 7단계로 분할
+				const waistSteps = [];
+				for (let i = 0; i < 7; i++) {
+					waistSteps.push(Math.round(waistMin + ((waistMax - waistMin) * i) / 6));
+				}
+
+				// 7개 버튼 생성
+				for (let i = 0; i < 7; i++) {
+					const btn = document.createElement("button");
+					btn.className = "btn waist-matrix-btn";
+					btn.style.cssText = "padding: 8px; width: 50px; height: 40px; font-size: 11px; margin: 0";
+
+					const waist = waistSteps[6 - i]; // 좌우 반전: 왼쪽 버튼 → 왼쪽 회전
+
+					// data 속성에 각도 저장
+					btn.dataset.waist = waist;
+
+					// 중앙 표시
+					if (i === 3) {
+						btn.textContent = `C\n${waist}°`;
+						btn.title = `Center (${waist}°)`;
+					} else {
+						btn.textContent = `${waist}°`;
+						btn.title = `Waist: ${waist}°`;
+					}
+
+					btn.onclick = () => {
+						if (!client) {
+							logSend("mqtt not connected", false);
+							return;
+						}
+						const payload = JSON.stringify({
+							type: "command",
+							command: "set_joint",
+							id: 3, // Waist Yaw
+							angle: waist,
+							time_ms: 500,
+							who: "frontend",
+						});
+						client.publish(topics.cmdBackbone, payload);
+						logSend(`send ${topics.cmdBackbone}: ${payload}`, true, "send");
+					};
+
+					matrixEl.appendChild(btn);
+				}
+			}
+
+			// ===== 매트릭스 하이라이트 업데이트 =====
+			function updateMatrixHighlight() {
+				// 머리 매트릭스 업데이트
+				const headBtns = document.querySelectorAll(".head-matrix-btn");
+				let closestHeadBtn = null;
+				let minHeadDist = Infinity;
+
+				headBtns.forEach((btn) => {
+					const yaw = parseFloat(btn.dataset.yaw);
+					const pitch = parseFloat(btn.dataset.pitch);
+					const dist = Math.sqrt(Math.pow(yaw - currentBackboneAngles.neckYaw, 2) + Math.pow(pitch - currentBackboneAngles.neckPitch, 2));
+
+					if (dist < minHeadDist) {
+						minHeadDist = dist;
+						closestHeadBtn = btn;
+					}
+
+					// 기본 스타일로 리셋
+					btn.style.background = "";
+					btn.style.borderColor = "";
+					btn.style.color = "";
+				});
+
+				// 가장 가까운 버튼 하이라이트
+				if (closestHeadBtn) {
+					closestHeadBtn.style.background = "#10b981";
+					closestHeadBtn.style.borderColor = "#059669";
+					closestHeadBtn.style.color = "#fff";
+				}
+
+				// 허리 매트릭스 업데이트
+				const waistBtns = document.querySelectorAll(".waist-matrix-btn");
+				let closestWaistBtn = null;
+				let minWaistDist = Infinity;
+
+				waistBtns.forEach((btn) => {
+					const waist = parseFloat(btn.dataset.waist);
+					const dist = Math.abs(waist - currentBackboneAngles.waistYaw);
+
+					if (dist < minWaistDist) {
+						minWaistDist = dist;
+						closestWaistBtn = btn;
+					}
+
+					// 기본 스타일로 리셋
+					btn.style.background = "";
+					btn.style.borderColor = "";
+					btn.style.color = "";
+				});
+
+				// 가장 가까운 버튼 하이라이트
+				if (closestWaistBtn) {
+					closestWaistBtn.style.background = "#10b981";
+					closestWaistBtn.style.borderColor = "#059669";
+					closestWaistBtn.style.color = "#fff";
+				}
+			}
+
+			createHeadMatrix();
+			createWaistMatrix();
+			updateMatrixHighlight();
 		</script>
 	</body>
 </html>

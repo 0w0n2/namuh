@@ -115,12 +115,35 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   
   const char* cmd = doc["command"] | "";
 
+  // ============================================================
+  // 즉시 실행 명령: set_joint (정렬 없이 바로 실행)
+  // ============================================================
   if (strcmp(cmd, "set_joint") == 0) {
     if (doc.containsKey("id") && doc.containsKey("angle") && doc.containsKey("time_ms")) {
       targetServoId = doc["id"];
       targetAngle = doc["angle"];
       moveTimeMs = doc["time_ms"];
+      
+      Serial.printf("Immediate set_joint: id=%d, angle=%d, time_ms=%d\n", targetServoId, targetAngle, moveTimeMs);
+      
+      attachAllServos();
+      
+      // 즉시 실행: 서보 인덱스로 변환 후 moveTo 호출
+      int servoIndex = targetServoId - 1; // ID 1,2,3 -> index 0,1,2
+      if (servoIndex >= 0 && servoIndex < 3) {
+        moveTo(servoIndex, targetAngle, moveTimeMs);
+        Serial.printf("[IMMEDIATE] moveTo servo %d (index %d) to angle %d in %d ms\n", 
+                      targetServoId, servoIndex, targetAngle, moveTimeMs);
+      } else {
+        Serial.printf("[ERROR] Invalid servo ID: %d\n", targetServoId);
+      }
+      
+      // 상태는 COMMAND 모드로 유지하되, 액션은 NONE으로 설정
+      // (애니메이션 완료 후 타임아웃으로 IDLE 복귀)
+      isIdle = false;
+      lastCommandTime = millis();
     }
+    return; // 바로 리턴
   }
 
   if (strcmp(cmd, "head_down") == 0) {

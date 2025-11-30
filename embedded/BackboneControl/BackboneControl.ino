@@ -36,7 +36,7 @@ unsigned long nextIdleMoveInterval = 5000;
 const long idleMinInterval = 200;
 const long idleMaxInterval = 400;
 const long commandTimeoutInterval = 10000;
-
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
 // 비동기 액션(동작) 관리
 ActionType currentAction = ACTION_NONE;
 int actionStep = 0;
@@ -131,6 +131,8 @@ void loop() {
     // 현재 진행 중인 액션(동작)이 있는지 확인
     if (currentAction != ACTION_NONE) {
       handleCommand();
+    } else {
+      Serial.println("[DEBUG] COMMAND mode but currentAction is NONE");
     }
     
     // 타임아웃 체크

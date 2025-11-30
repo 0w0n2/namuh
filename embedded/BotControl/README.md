@@ -85,6 +85,7 @@ python app_mqtt_sep_topic.py
 ### 지원 명령 전체 목록(공통)
 
 **제스처/동작 명령 (17가지)**
+
 - `start_face_tracking`: 얼굴 추적 시작
 - `stop_face_tracking`: 얼굴 추적 중지
 - `init_pose`: 초기/안전 자세로 이동
@@ -104,11 +105,13 @@ python app_mqtt_sep_topic.py
 - `tiger_roar`: 호랑이 어흥 동작
 
 **수동 제어 명령**
+
 - `set_joint`: 단일 관절 각도를 설정. 필드: `id(1..6)`, `angle(0..180)`, `time_ms(기본 500)`
 - `set_joints`: 6관절 일괄 설정. 필드: `angles(6개 정수)`, `time_ms`
 - `nudge_joint`: 현재 각도에서 증분 이동. 필드: `id`, `delta(±정수)`, `time_ms(기본 300)`
 
 **팔로우 모드 명령**
+
 - `start_follow`: 한 팔이 다른 팔을 실시간 미러링 시작. 필드: `leader`, `follower`, `time_ms`
 - `end_follow`: 팔로우 모드 종료
 
@@ -136,6 +139,7 @@ MQTT 브로커와 통신하는 앱은 `app_mqtt.py`입니다. 스프링부트(�
 - 관절 상태 발행(Publish by robot): `{base}/robot/joint`
 
 기본 `base`는 `buriburi`입니다. 예:
+
 - `buriburi/robot/all/command` (모든 로봇에 명령)
 - `buriburi/robot/robot_left/command` (왼쪽 로봇에만 명령)
 - `buriburi/robot/event` (이벤트/ACK/결과)

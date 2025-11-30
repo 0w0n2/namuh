@@ -868,9 +868,7 @@ class RobotAppMQTT_SeparatedTopics:
                 }
             )
             return
-        self._start_action(
-            cmd, lambda cancel: self.actions.salute(cancel_event=cancel)
-        )
+        self._start_action(cmd, lambda cancel: self.actions.salute(cancel_event=cancel))
 
     def _cmd_start_natural_sway(self, cmd: str):
         if self.actions is None:
@@ -1314,7 +1312,7 @@ class RobotAppMQTT_SeparatedTopics:
                 js = json.dumps(payload)
                 self.client.publish(topic, js, qos=self.mqtt_qos)
                 return
-            
+
             # 일반 로봇 메시지 처리
             payload["who"] = payload.get("who") or "robot"
             payload["robot_id"] = self.robot_id

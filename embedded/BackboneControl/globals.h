@@ -31,6 +31,7 @@ extern unsigned long actionLastStepTime;
 
 // IDLE/COMMAND 상태 관리 변수
 extern bool isIdle;
+extern bool idleMovementEnabled; // idle 자동 움직임 활성화 여부
 extern unsigned long lastIdleMoveTime;
 extern unsigned long lastCommandTime;
 extern unsigned long nextIdleMoveInterval;

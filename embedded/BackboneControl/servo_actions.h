@@ -172,6 +172,19 @@ void safeWriteWaistYaw(int angle) {
   waistYawServo.write(constrainedAngle);
 }
 
+// ===== Idle 움직임 제어 함수 =====
+void enableIdleMovement() {
+  idleMovementEnabled = true;
+  lastIdleMoveTime = millis(); // 타이머 재설정하여 즉시 idle 움직임 시작
+  nextIdleMoveInterval = random(idleMinInterval, idleMaxInterval + 1);
+  Serial.println("[IDLE] Idle movement ENABLED. Auto movement will resume.");
+}
+
+void disableIdleMovement() {
+  idleMovementEnabled = false;
+  Serial.println("[IDLE] Idle movement DISABLED. Robot will hold current position.");
+}
+
 // ===== 액션 중지 유틸리티 =====
 void stopCurrentAction(bool moveToInit) {
   if (currentAction != ACTION_NONE) {

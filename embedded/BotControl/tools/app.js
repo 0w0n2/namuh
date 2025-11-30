@@ -271,6 +271,20 @@ function publishTo(rid, obj) {
 	}
 }
 
+function publishBackbone(obj) {
+	if (!client) {
+		logSend("mqtt not connected", false);
+		return;
+	}
+	try {
+		const payload = JSON.stringify(obj);
+		client.publish(topics.cmdBackbone, payload);
+		logSend(`send ${topics.cmdBackbone}: ${payload}`, true, "send");
+	} catch (e) {
+		logSend("publish error: " + e.message, false);
+	}
+}
+
 function publishSetJoint(rid, sid, angle, time_ms = 150) {
 	publishTo(rid, { type: "command", command: "set_joint", id: sid, angle, time_ms, who: "backend" });
 }
@@ -594,6 +608,26 @@ function initializeEventListeners() {
 	$("btnStopNaturalSway").onclick = () => {
 		publishBroadcast({ type: "command", command: "stop_natural_sway", who: "backend" });
 		logSend("send command: stop_natural_sway", true, "send");
+	};
+
+	// Idle movement control (백본)
+	$("btnIdleOn").onclick = () => {
+		publishBackbone({ type: "command", command: "idle_on", who: "backend" });
+		logSend("send command to backbone: idle_on", true, "send");
+		const statusEl = $("idleStatus");
+		statusEl.textContent = "ON";
+		statusEl.style.background = "#d1fae5";
+		statusEl.style.color = "#059669";
+		statusEl.style.borderColor = "#a7f3d0";
+	};
+	$("btnIdleOff").onclick = () => {
+		publishBackbone({ type: "command", command: "idle_off", who: "backend" });
+		logSend("send command to backbone: idle_off", true, "send");
+		const statusEl = $("idleStatus");
+		statusEl.textContent = "OFF";
+		statusEl.style.background = "#fef2f2";
+		statusEl.style.color = "#dc2626";
+		statusEl.style.borderColor = "#fecaca";
 	};
 
 	// Custom command

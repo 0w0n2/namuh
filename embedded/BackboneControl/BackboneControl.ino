@@ -30,6 +30,7 @@ Servo waistYawServo;
 
 // IDLE/COMMAND 상태 관리
 bool isIdle = true;
+bool idleMovementEnabled = true; // idle 자동 움직임 활성화 여부 (기본값: true)
 unsigned long lastIdleMoveTime = 0;
 unsigned long lastCommandTime = 0;
 unsigned long nextIdleMoveInterval = 5000;
@@ -124,7 +125,8 @@ void loop() {
   // ===== 메인 상태 머신 로직 =====
   // (로직은 servo_actions.h의 함수들을 호출)
   if (isIdle) { // IDLE 모드
-    if (millis() - lastIdleMoveTime > nextIdleMoveInterval) {
+    // idle 움직임이 활성화되어 있을 때만 자동으로 움직임
+    if (idleMovementEnabled && millis() - lastIdleMoveTime > nextIdleMoveInterval) {
       performIdleMove();
     }
   } else { // COMMAND 모드

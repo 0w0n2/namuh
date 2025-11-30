@@ -105,7 +105,7 @@ class MQTTClient:
                             # init_pose이니면 tts
                             if command != "init_pose":
                                 tts_text = tts_service.get_tts_input(command)
-                                audio_bytes = self.openai_util.tts(tts_text)
+                                audio_bytes = await self.openai_util.tts(tts_text)
                                 encoded_audio = base64.b64encode(audio_bytes).decode(
                                     "utf-8"
                                 )

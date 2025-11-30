@@ -18,3 +18,15 @@ class SttTtsService(ABC):
     @abstractmethod
     def handle_worker_response(self, player_choice: str):
         pass
+
+    @abstractmethod
+    async def process_stt_only(self, file) -> str:
+        pass
+
+    @abstractmethod
+    async def process_rag_and_tts_background(self, stt_text: str):
+        pass
+
+    @abstractmethod
+    async def _process_command(self, stt_text: str) -> None:
+        pass

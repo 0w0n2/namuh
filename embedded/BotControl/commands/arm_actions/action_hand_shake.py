@@ -68,24 +68,27 @@ class ActionHandShake(ActionBase):
         # S1: 137 S2: 13 S3: 66 S4: 76 S5: 90 S6: 95
         if cancel_event.is_set():
             return "cancelled"
-        self._move_joints([137, 13, 66, 76, 90, 95], 1000)
-        time.sleep(1.0)
+        self.write6_reliable([137, 13, 66, 76, 90, 95], 1000)
+        time.sleep(0.8)
 
-        # 2. 배꼽 위치 2 (약간 변형)
+        # 2. 배꼽 위치 2 (약간 변형) - 오버랩으로 자연스럽게 이어짐
         # S1: 142 S2: 7 S3: 55 S4: 53 S5: 126 S6: 162
         if cancel_event.is_set():
             return "cancelled"
-        self._move_joints([142, 7, 55, 53, 126, 162], 800)
+        if not self.write6_with_overlap(
+            [142, 7, 55, 53, 126, 162], 800, 200, cancel_event
+        ):
+            return "cancelled"
 
-        # 3. 오른팔 동작이 완료될 때까지 대기 (약 5초)
-        if cancel_event.wait(timeout=5.0):
+        # 3. 오른팔 동작이 완료될 때까지 대기 (약 3.5초)
+        if cancel_event.wait(timeout=3.5):
             return "cancelled"
 
         # 4. 뉴트럴 포즈로 복귀
         if cancel_event.is_set():
             return "cancelled"
         neutral = self.neutral_pose()
-        self._move_joints(neutral, 1000)
+        self.write6_reliable(neutral, 1000)
         time.sleep(1.0)
 
         return "completed"

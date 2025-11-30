@@ -3,21 +3,25 @@ import base64
 import json
 from random import random
 import re
+
+from fastapi import File, UploadFile
 from ..stt_tts_service import SttTtsService
 from ...utils.openai_util import OpenAIUtil
+from ...utils.faiss_rag_util import FaissRAGUtil
 from ...utils.rsp_util import ExerciseGameHandler
 from ...schemas.tts_enum import match_stt_to_tts_response
 from typing import Optional
 
 
 class SttTtsServiceImpl(SttTtsService):
-    def __init__(self, settings, logger, mqtt_client):
+    def __init__(self, settings, logger, mqtt_client, faiss_rag_util: FaissRAGUtil):
         self.settings = settings
         self.logger = logger
         self.openai_util = OpenAIUtil(
             api_url=getattr(settings, "gms_api_url", None),
             api_key=getattr(settings, "gms_api_key", None),
         )
+        self.faiss_rag_util = faiss_rag_util
         self.mqtt_client = mqtt_client
         self.exercise_handler = ExerciseGameHandler(mqtt_client, logger)
 
@@ -163,13 +167,16 @@ class SttTtsServiceImpl(SttTtsService):
     async def text_to_speech(self, text: str) -> bytes:
         self.logger.info("Text-to-Speech requested")
         try:
-            audio_data = await asyncio.to_thread(self.openai_util.tts, text)
+            # audio_data = await asyncio.to_thread(self.openai_util.tts, text)
+            audio_data = await self.openai_util.tts(text)
 
-            payload = {
-                "audio_base64": base64.b64encode(audio_data).decode("utf-8"),
-                "mime_type": "audio/mpeg",
-            }
-            payload = json.dumps(payload)
+            payload = json.dumps(
+                {
+                    "audio_base64": base64.b64encode(audio_data).decode("utf-8"),
+                    "mime_type": "audio/mpeg",
+                }
+            )
+            self.logger.info("Publishing TTS audio to MQTT")
 
             await self.mqtt_client.publish(
                 payload=payload, topic="buriburi/robot/all/tts"
@@ -181,3 +188,44 @@ class SttTtsServiceImpl(SttTtsService):
 
     def handle_worker_response(self, payload):
         self.exercise_handler.handle_worker_response(payload)
+
+    async def process_stt_only(self, file: UploadFile) -> str:
+        self.logger.info("Speech-to-Text requested")
+        audio_data = await file.read()
+        result = await self.openai_util.stt(audio_data)
+        self.logger.info(f"STT result: {result}")
+        return result
+
+    async def process_rag_and_tts_background(self, stt_text: str):
+        self.logger.info(f"Starting Background Task for: {stt_text}")
+
+        answer = await self.faiss_rag_util.get_rag_answer(stt_text)
+
+        if self.check_kor(answer) is False:
+            self.logger.info("RAG answer does not contain Korean characters")
+            await self.text_to_speech("죄송해요, 잘 이해하지 못했어요.")
+            return
+
+        if "체조" in answer:
+            self.logger.info("Detected command to start exercise in RAG task")
+            await self.exercise_handler.start_excercise_game(self.text_to_speech)
+            return
+
+        self.logger.info(f"RAG answer: {answer}")
+
+        audio_data = await self.openai_util.tts(answer)
+
+        payload = {
+            "audio_base64": base64.b64encode(audio_data).decode("utf-8"),
+            "mime_type": "audio/mpeg",
+        }
+        await self.mqtt_client.publish(
+            payload=json.dumps(payload), topic="buriburi/robot/all/tts"
+        )
+        self.logger.info("Background Task Completed: MQTT Published")
+
+    async def _process_command(self, stt_text: str) -> None:
+        _, command = match_stt_to_tts_response(stt_text)
+
+        if command:
+            await self._publish_command(command)

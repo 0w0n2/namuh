@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, UploadFile, File, Body
+from fastapi import APIRouter, BackgroundTasks, Depends, UploadFile, File, Body
 from dependency_injector.wiring import Provide, inject
 
 import base64
@@ -37,6 +37,7 @@ def stt_tts_controller(
         "/text-to-text",
         summary="Text to Text",
         description="텍스트를 받아 동일한 텍스트를 반환합니다.",
+        include_in_schema=False,
     )
     async def text_to_text_endpoint(text: str = Body(...)):
         text = await stt_tts_service.text_to_text(text)
@@ -69,5 +70,21 @@ def stt_tts_controller(
         audio_bytes = await stt_tts_service.text_to_speech(req.text)
         audio_base64 = base64.b64encode(audio_bytes).decode("utf-8")
         return {"audio_base64": audio_base64, "mime_type": "audio/mpeg"}
+
+    @router.post(
+        "/speech-to-text-rag",
+        summary="Speech to Text for RAG",
+        description="파일 업로드로 오디오를 전송하여 RAG용 텍스트로 변환합니다.",
+    )
+    async def speech_to_text_for_rag_endpoint(
+        background_tasks: BackgroundTasks,
+        file: UploadFile = File(...),
+    ):
+        stt_text = await stt_tts_service.process_stt_only(file)
+        background_tasks.add_task(stt_tts_service._process_command, stt_text)
+        background_tasks.add_task(
+            stt_tts_service.process_rag_and_tts_background, stt_text
+        )
+        return {"text": stt_text}
 
     return router

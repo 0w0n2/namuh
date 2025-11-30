@@ -41,8 +41,10 @@ class RspUtil:
             return f"비겼네?"
         elif result == "Player Wins":
             return f"너가 이겼네..."
-        else:
+        elif result == "Robot Wins":
             return "내가 이겼다!"
+        else:
+            return "제대로 판단하지 못했어"
 
 
 class ExerciseGameHandler:

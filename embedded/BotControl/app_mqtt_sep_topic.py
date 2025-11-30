@@ -476,14 +476,16 @@ class RobotAppMQTT_SeparatedTopics:
             self.CMD_END_FOLLOW,
         }
         if cmd not in valid:
-            self._send(
-                {
-                    "type": "error",
-                    "ts": now_iso(),
-                    "error": "unknown_command",
-                    "command": cmd,
-                }
-            )
+            # 알 수 없는 명령어는 무시 (백엔드로 에러 전송하지 않음)
+            self.log.warning("unknown command ignored: %s", cmd)
+            # self._send(
+            #     {
+            #         "type": "error",
+            #         "ts": now_iso(),
+            #         "error": "unknown_command",
+            #         "command": cmd,
+            #     }
+            # )
             return
 
         # ack 전송
@@ -564,14 +566,15 @@ class RobotAppMQTT_SeparatedTopics:
             self._cmd_end_follow(data)
             return
 
-        self._send(
-            {
-                "type": "error",
-                "ts": now_iso(),
-                "error": "unknown_command",
-                "command": cmd,
-            }
-        )
+        # 여기 도달하지 않음 (valid 체크에서 이미 필터링됨)
+        # self._send(
+        #     {
+        #         "type": "error",
+        #         "ts": now_iso(),
+        #         "error": "unknown_command",
+        #         "command": cmd,
+        #     }
+        # )
 
     # -------------- 명령 헬퍼 --------------
     def _preempt_current(self):

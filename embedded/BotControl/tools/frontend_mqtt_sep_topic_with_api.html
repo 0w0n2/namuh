@@ -341,6 +341,51 @@
 					</div>
 
 					<div class="row card" style="margin-top: 12px">
+						<div style="display: flex; flex-direction: column; gap: 12px">
+							<strong class="card-title">Custom MQTT Message</strong>
+							<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+								<span class="label">Topic:</span>
+								<label style="display: flex; align-items: center; gap: 4px">
+									<input type="radio" name="customTopic" value="cmdAll" checked />
+									<span>Command (All)</span>
+								</label>
+								<label style="display: flex; align-items: center; gap: 4px">
+									<input type="radio" name="customTopic" value="cmdLeft" />
+									<span>Command (Left)</span>
+								</label>
+								<label style="display: flex; align-items: center; gap: 4px">
+									<input type="radio" name="customTopic" value="cmdRight" />
+									<span>Command (Right)</span>
+								</label>
+								<label style="display: flex; align-items: center; gap: 4px">
+									<input type="radio" name="customTopic" value="cmdBackbone" />
+									<span>Command (Backbone)</span>
+								</label>
+								<label style="display: flex; align-items: center; gap: 4px">
+									<input type="radio" name="customTopic" value="joint" />
+									<span>Joint</span>
+								</label>
+								<label style="display: flex; align-items: center; gap: 4px">
+									<input type="radio" name="customTopic" value="event" />
+									<span>Event</span>
+								</label>
+							</div>
+							<div style="display: flex; flex-direction: column; gap: 8px">
+								<label class="label">JSON Payload:</label>
+								<textarea
+									id="customMqttJson"
+									rows="6"
+									style="padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-family: ui-monospace, monospace; font-size: 13px; resize: vertical"
+									placeholder='{"type": "command", "command": "your_action", "who": "backend"}'
+								></textarea>
+							</div>
+							<div>
+								<button id="btnSendCustomMqtt" class="btn btn-primary">Send Custom MQTT</button>
+							</div>
+						</div>
+					</div>
+
+					<div class="row card" style="margin-top: 12px">
 						<div style="display: flex; flex-direction: column; gap: 10px">
 							<strong class="card-title">Torque Control</strong>
 							<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
@@ -685,6 +730,7 @@
 				topics.joint = `${base}/robot/joint`;
 				topics.event = `${base}/robot/event`;
 				topics.cmdForRobot = (rid) => `${base}/robot/${rid}/command`;
+				topics.cmdBackbone = `${base}/robot/robot_backbone/command`;
 			}
 
 			function connect() {
@@ -946,6 +992,57 @@
 					$("btnSendCustomCommand").click();
 				}
 			});
+
+			$("btnSendCustomMqtt").onclick = () => {
+				const jsonText = $("customMqttJson").value.trim();
+				if (!jsonText) {
+					logSend("error: JSON payload is empty", false);
+					return;
+				}
+				let payload;
+				try {
+					payload = JSON.parse(jsonText);
+				} catch (e) {
+					logSend("error: invalid JSON - " + e.message, false);
+					return;
+				}
+				const selectedTopic = document.querySelector('input[name="customTopic"]:checked')?.value || "cmdAll";
+				if (!client) {
+					logSend("mqtt not connected", false);
+					return;
+				}
+				let targetTopic;
+				switch (selectedTopic) {
+					case "cmdAll":
+						targetTopic = topics.cmdAll;
+						break;
+					case "cmdLeft":
+						targetTopic = topics.cmdForRobot("robot_left");
+						break;
+					case "cmdRight":
+						targetTopic = topics.cmdForRobot("robot_right");
+						break;
+					case "cmdBackbone":
+						targetTopic = topics.cmdBackbone;
+						break;
+					case "joint":
+						targetTopic = topics.joint;
+						break;
+					case "event":
+						targetTopic = topics.event;
+						break;
+					default:
+						logSend("error: unknown topic selection", false);
+						return;
+				}
+				try {
+					const payloadStr = JSON.stringify(payload);
+					client.publish(targetTopic, payloadStr);
+					logSend(`send ${targetTopic}: ${payloadStr}`, true, "send");
+				} catch (e) {
+					logSend("publish error: " + e.message, false);
+				}
+			};
 
 			globalThis.nudgeLeft = function (id, delta) {
 				publishTo("robot_left", { type: "command", command: "nudge_joint", id, delta, who: "backend" });

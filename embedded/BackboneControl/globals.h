@@ -17,6 +17,7 @@ enum ActionType {
   ACTION_TIGER_ROAR,
   ACTION_SET_JOINT,
   ACTION_CALL_TORI,
+  ACTION_SALUTE,
   ACTION_ALIGN_THEN_EXECUTE, // 정렬 후 다음 명령을 실행하는 메타 액션
   ACTION_TRACKING,   // 얼굴 트래킹 모드
   ACTION_LOOKING_CENTER, // 중앙 응시 모드

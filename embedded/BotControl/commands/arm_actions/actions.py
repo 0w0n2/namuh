@@ -18,6 +18,7 @@ from .action_tiger_roar import ActionTigerRoar
 from .action_natural_sway import ActionNaturalSway
 from .action_hello_mini import ActionHelloMini
 from .action_hand_shake import ActionHandShake
+from .action_salute import ActionSalute
 
 
 class ArmActions:
@@ -258,6 +259,16 @@ class ArmActions:
     def hand_shake(self, cancel_event=None) -> str:
         """악수 제스처를 수행합니다."""
         return ActionHandShake(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+            send_callback=self._send_callback,
+        ).run(cancel_event=cancel_event)
+
+    def salute(self, cancel_event=None) -> str:
+        """경례 제스처를 수행합니다."""
+        return ActionSalute(
             self.arm,
             robot_id=self.robot_id,
             arm_lock=self._arm_lock,

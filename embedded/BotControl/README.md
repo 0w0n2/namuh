@@ -7,10 +7,10 @@ DOFBOT 로봇팔을 MQTT로 제어하는 애플리케이션입니다. `app_mqtt_
 ## 주요 기능
 
 - **얼굴 추적**: 카메라에서 얼굴을 감지하고 S1(팬)/S3,S4(틸트)를 PID로 따라갑니다.
-- **제스처 동작 (11가지)**:
-  - 기본: `init_pose`, `make_heart`, `make_hug`, `make_hello`
+- **제스처 동작 (17가지)**:
+  - 기본: `init_pose`, `make_heart`, `make_hug`, `make_hello`, `hello_mini`, `hand_shake`, `salute`
   - 가위바위보: `scissors`, `rock`, `paper`
-  - 일상 표현: `good_morning`, `good_night`, `hungry`, `ate_all`
+  - 일상 표현: `good_morning`, `good_night`, `hungry`, `ate_all`, `tiger_roar`
 - **수동 제어**: 단일 관절 설정(`set_joint`), 6관절 일괄 설정(`set_joints`), 미세 가감(`nudge_joint`)
 - **팔로우 모드**: `start_follow`/`end_follow`로 한 팔이 다른 팔을 실시간 미러링
 - **분리된 토픽 구조**:
@@ -84,13 +84,16 @@ python app_mqtt_sep_topic.py
 
 ### 지원 명령 전체 목록(공통)
 
-**제스처/동작 명령 (11가지)**
+**제스처/동작 명령 (17가지)**
 - `start_face_tracking`: 얼굴 추적 시작
 - `stop_face_tracking`: 얼굴 추적 중지
 - `init_pose`: 초기/안전 자세로 이동
 - `make_heart`: 하트 동작 수행(미러링 포함 로직은 팔에 따라 자동 처리)
 - `make_hug`: 안기 동작 수행
 - `make_hello`: 손 흔들며 인사하기
+- `hello_mini`: 작은 손 인사
+- `hand_shake`: 악수 동작
+- `salute`: 경례 동작
 - `scissors`: 가위 제스처
 - `rock`: 바위 제스처
 - `paper`: 보 제스처
@@ -98,6 +101,7 @@ python app_mqtt_sep_topic.py
 - `good_night`: 잘 자요 동작
 - `hungry`: 배고파 표현 동작
 - `ate_all`: 다 먹었어 동작
+- `tiger_roar`: 호랑이 어흥 동작
 
 **수동 제어 명령**
 - `set_joint`: 단일 관절 각도를 설정. 필드: `id(1..6)`, `angle(0..180)`, `time_ms(기본 500)`
@@ -359,11 +363,14 @@ public class robotService {
 
 ## 도구(테스트/디버깅)
 
-- `tools/frontend_mqtt_sep_topic.html`: 분리된 토픽 구조용 MQTT WebSocket 기반 테스트 UI
+- `tools/index.html`, `tools/app.js`, `tools/styles.css`: 분리된 토픽 구조용 MQTT WebSocket 기반 테스트 UI
   - 3x2 로그 패널 (Send, Status, Left, Right, Frontend, SpringBoot)
-  - 11가지 제스처 명령 버튼 지원
+  - 17가지 제스처 명령 버튼 지원 (안녕?, 작은 안녕, 악수, 경례 등 포함)
+  - 7x7 머리 위치 매트릭스 (Yaw 10°-170°, Pitch 45°-110°)
+  - 7단계 허리 위치 제어 (30°-150°)
   - 팔로우 모드 시작/종료 버튼
   - 좌/우 로봇 개별 슬라이더 제어
+  - 실시간 관절 각도 하이라이팅
 
 프론트엔드 슬라이더는 `set_joint`를 80ms 간격으로 쓰로틀링하여 발행하며, 드래그 중에는 수신된 `joint_state`에 의한 값 되돌림을 억제합니다.
 

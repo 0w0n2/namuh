@@ -29,6 +29,7 @@ void handlePaperAction();
 void handleAteAllAction();
 void handleTigerRoarAction();
 void handleSetJointAction();
+void handleSaluteAction();
 void handleCallToriAction();
 void handleTrackingAction();
 void handleAlignThenExecuteAction();
@@ -227,6 +228,9 @@ void handleCommand() {
     case ACTION_CALL_TORI: 
       handleCallToriAction();
       break;
+    case ACTION_SALUTE:
+      handleSaluteAction();
+      break;
     case ACTION_ALIGN_THEN_EXECUTE:
       handleAlignThenExecuteAction();
       break;
@@ -297,6 +301,7 @@ void handleAlignThenExecuteAction() {
 #include "actions/action_ate_all.h"
 #include "actions/action_tiger_roar.h"
 #include "actions/action_set_joint.h"
+#include "actions/action_salute.h"
 
 #include "actions/action_call_tori.h"
 #include "actions/action_looking_center.h"

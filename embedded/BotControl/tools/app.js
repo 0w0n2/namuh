@@ -557,6 +557,7 @@ function initializeEventListeners() {
 	$("cmdHello").onclick = () => publishBroadcast({ type: "command", command: "make_hello", who: "backend" });
 	$("cmdHelloMini").onclick = () => publishBroadcast({ type: "command", command: "hello_mini", who: "backend" });
 	$("cmdHandShake").onclick = () => publishBroadcast({ type: "command", command: "hand_shake", who: "backend" });
+	$("cmdSalute").onclick = () => publishBroadcast({ type: "command", command: "salute", who: "backend" });
 	$("cmdScissors").onclick = () => publishBroadcast({ type: "command", command: "scissors", who: "backend" });
 	$("cmdRock").onclick = () => publishBroadcast({ type: "command", command: "rock", who: "backend" });
 	$("cmdPaper").onclick = () => publishBroadcast({ type: "command", command: "paper", who: "backend" });

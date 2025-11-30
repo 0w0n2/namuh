@@ -166,15 +166,24 @@ class RobotAppMQTT_SeparatedTopics:
             if Arm_Lib is not None:
                 if self.arm_port:
                     try:
+                        self.log.info("로봇팔 연결 시도: 포트=%s", self.arm_port)
                         self.arm = Arm_Lib.Arm_Device(port=self.arm_port)  # type: ignore[arg-type]
+                        self.log.info("✓ 로봇팔 연결 성공: 포트=%s", self.arm_port)
                     except TypeError:
                         try:
+                            self.log.info("로봇팔 연결 재시도(위치 인자): 포트=%s", self.arm_port)
                             self.arm = Arm_Lib.Arm_Device(self.arm_port)  # type: ignore[misc]
-                        except Exception:
+                            self.log.info("✓ 로봇팔 연결 성공: 포트=%s", self.arm_port)
+                        except Exception as e:
+                            self.log.warning("로봇팔 연결 실패(재시도), 기본 포트로 시도: %s", e)
                             self.arm = Arm_Lib.Arm_Device()
+                            self.log.info("✓ 로봇팔 연결 성공: 기본 포트")
                 else:
+                    self.log.info("로봇팔 연결: 기본 포트 사용")
                     self.arm = Arm_Lib.Arm_Device()
-        except Exception:
+                    self.log.info("✓ 로봇팔 연결 성공: 기본 포트")
+        except Exception as e:
+            self.log.error("✗ 로봇팔 연결 실패: %s", e)
             self.arm = None
 
         try:
@@ -293,6 +302,7 @@ class RobotAppMQTT_SeparatedTopics:
     CMD_GOOD_MORNING = "good_morning"  # 좋은 아침 제스처
     CMD_GOOD_NIGHT = "good_night"  # 잘 자요 제스처
     CMD_ATE_ALL = "ate_all"  # 다 먹었어 제스처
+    CMD_TIGER_ROAR = "tiger_roar"  # 어흥(호랑이가 잡아먹는 팔 동작)
     CMD_HUNGRY = "hungry"  # 배고파 제스처
     CMD_HELLO_MINI = "hello_mini"  # 작은 손인사 제스처
     CMD_HAND_SHAKE = "hand_shake"  # 악수 제스처
@@ -347,6 +357,7 @@ class RobotAppMQTT_SeparatedTopics:
                 self.CMD_GOOD_NIGHT,
                 self.CMD_HUNGRY,
                 self.CMD_ATE_ALL,
+                self.CMD_TIGER_ROAR,
                 self.CMD_HELLO_MINI,
                 self.CMD_HAND_SHAKE,
                 self.CMD_START_NATURAL_SWAY,
@@ -465,6 +476,7 @@ class RobotAppMQTT_SeparatedTopics:
             self.CMD_GOOD_NIGHT,
             self.CMD_HUNGRY,
             self.CMD_ATE_ALL,
+            self.CMD_TIGER_ROAR,
             self.CMD_HELLO_MINI,
             self.CMD_HAND_SHAKE,
             self.CMD_START_NATURAL_SWAY,
@@ -537,6 +549,9 @@ class RobotAppMQTT_SeparatedTopics:
             self._cmd_hungry(cmd)
         if cmd == self.CMD_ATE_ALL:
             self._cmd_ate_all(cmd)
+            return
+        if cmd == self.CMD_TIGER_ROAR:
+            self._cmd_tiger_roar(cmd)
             return
         if cmd == self.CMD_HELLO_MINI:
             self._cmd_hello_mini(cmd)
@@ -781,6 +796,22 @@ class RobotAppMQTT_SeparatedTopics:
             return
         self._start_action(
             cmd, lambda cancel: self.actions.ate_all(cancel_event=cancel)
+        )
+
+    def _cmd_tiger_roar(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(
+            cmd, lambda cancel: self.actions.tiger_roar(cancel_event=cancel)
         )
 
     def _cmd_hello_mini(self, cmd: str):

@@ -314,6 +314,7 @@
 							<button id="cmdGoodNight" class="btn">굿나잇</button>
 							<button id="cmdHungry" class="btn">배고파</button>
 							<button id="cmdAteAll" class="btn">다먹었어!</button>
+							<button id="cmdRoar" class="btn">어흥</button>
 							<span style="width: 1px; height: 20px; background: #ddd"></span>
 							<button id="cmdLookingCenter" class="btn">Looking Center</button>
 							<button id="cmdLookingCenterEnd" class="btn">Looking Center End</button>
@@ -950,6 +951,7 @@
 			$("cmdGoodNight").onclick = () => publishBroadcast({ type: "command", command: "good_night", who: "backend" });
 			$("cmdHungry").onclick = () => publishBroadcast({ type: "command", command: "hungry", who: "backend" });
 			$("cmdAteAll").onclick = () => publishBroadcast({ type: "command", command: "ate_all", who: "backend" });
+			$("cmdRoar").onclick = () => publishBroadcast({ type: "command", command: "tiger_roar", who: "backend" });
 			$("cmdLookingCenter").onclick = () => publishBroadcast({ type: "command", command: "looking_center", who: "backend" });
 			$("cmdLookingCenterEnd").onclick = () => publishBroadcast({ type: "command", command: "looking_center_end", who: "backend" });
 			$("cmdCallTori").onclick = () => publishBroadcast({ type: "command", command: "call_tori", who: "backend" });

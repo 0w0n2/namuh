@@ -311,6 +311,7 @@ class RobotAppMQTT_SeparatedTopics:
     CMD_HELLO_MINI = "hello_mini"  # 작은 손인사 제스처
     CMD_HAND_SHAKE = "hand_shake"  # 악수 제스처
     CMD_SALUTE = "salute"  # 경례 제스처
+    CMD_ROBOT_LIKE = "robot_like"  # 로봇같은 랜덤 움직임
     CMD_START_NATURAL_SWAY = "start_natural_sway"  # 자연스러운 움직임 시작
     CMD_STOP_NATURAL_SWAY = "stop_natural_sway"  # 자연스러운 움직임 중지
     CMD_TORQUE_ON = "torque_on"
@@ -366,6 +367,7 @@ class RobotAppMQTT_SeparatedTopics:
                 self.CMD_HELLO_MINI,
                 self.CMD_HAND_SHAKE,
                 self.CMD_SALUTE,
+                self.CMD_ROBOT_LIKE,
                 self.CMD_START_NATURAL_SWAY,
                 self.CMD_STOP_NATURAL_SWAY,
                 "manual_control",
@@ -486,6 +488,7 @@ class RobotAppMQTT_SeparatedTopics:
             self.CMD_HELLO_MINI,
             self.CMD_HAND_SHAKE,
             self.CMD_SALUTE,
+            self.CMD_ROBOT_LIKE,
             self.CMD_START_NATURAL_SWAY,
             self.CMD_STOP_NATURAL_SWAY,
             self.CMD_TORQUE_ON,
@@ -568,6 +571,9 @@ class RobotAppMQTT_SeparatedTopics:
             return
         if cmd == self.CMD_SALUTE:
             self._cmd_salute(cmd)
+            return
+        if cmd == self.CMD_ROBOT_LIKE:
+            self._cmd_robot_like(cmd)
             return
         if cmd == self.CMD_START_NATURAL_SWAY:
             self._cmd_start_natural_sway(cmd)
@@ -869,6 +875,22 @@ class RobotAppMQTT_SeparatedTopics:
             )
             return
         self._start_action(cmd, lambda cancel: self.actions.salute(cancel_event=cancel))
+
+    def _cmd_robot_like(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(
+            cmd, lambda cancel: self.actions.robot_like(cancel_event=cancel)
+        )
 
     def _cmd_start_natural_sway(self, cmd: str):
         if self.actions is None:

@@ -26,8 +26,8 @@ lrwxrwxrwx 1 root root 13 11月 12 14:42 pci-0000:02:00.0-usb-0:2.2:1.0-port0 ->
 
 cd S13P31E108/embedded/BotControl
 
-python app_mqtt_sep_topic.py which_arm=left
-python app_mqtt_sep_topic.py which_arm=right
+python3 app_mqtt_sep_topic.py which_arm=left
+python3 app_mqtt_sep_topic.py which_arm=right
 
 ---
 

@@ -250,6 +250,20 @@
 }
 ```
 
+### tiger_roar
+
+- 필드: 공통만
+
+예시
+
+```json
+{
+	"type": "command",
+	"command": "tiger_roar",
+	"robot_id": "all"
+}
+```
+
 ### start_follow
 
 - 설명: 팔 미러링 모드 시작. 기본값으로 `robot_left`(리더) 각도를 `robot_right`(팔로워)가 따라갑니다. 이 명령은 로봇 앱(팔로워)이 처리하며 백엔드는 단순 전달만 합니다.

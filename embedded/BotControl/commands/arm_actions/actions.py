@@ -22,6 +22,7 @@ from .action_hand_shake import ActionHandShake
 from .action_salute import ActionSalute
 from .action_robot_like import ActionRobotLike
 from .action_cheer_up import ActionCheerUp
+from .action_dance import ActionDance
 
 
 class ArmActions:
@@ -302,6 +303,16 @@ class ArmActions:
     def cheer_up(self, cancel_event=None) -> str:
         """아자아자 응원 제스처를 수행합니다."""
         return ActionCheerUp(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+            send_callback=self._send_callback,
+        ).run(cancel_event=cancel_event)
+
+    def dance(self, cancel_event=None) -> str:
+        """로봇팔 댄스 동작을 수행합니다."""
+        return ActionDance(
             self.arm,
             robot_id=self.robot_id,
             arm_lock=self._arm_lock,

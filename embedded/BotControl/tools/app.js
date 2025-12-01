@@ -707,6 +707,15 @@ function initializeEventListeners() {
 		statusEl.style.color = "#dc2626";
 		statusEl.style.borderColor = "#fecaca";
 	};
+	$("btnForceIdle").onclick = () => {
+		publishBackbone({ type: "command", command: "force_idle", who: "backend" });
+		logSend("send command to backbone: force_idle", true, "send");
+		const statusEl = $("idleStatus");
+		statusEl.textContent = "ON";
+		statusEl.style.background = "#d1fae5";
+		statusEl.style.color = "#059669";
+		statusEl.style.borderColor = "#a7f3d0";
+	};
 
 	// Custom command
 	$("btnSendCustomCommand").onclick = () => {

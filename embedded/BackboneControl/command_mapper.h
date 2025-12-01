@@ -32,6 +32,7 @@ struct CommandMapping {
 // idle 움직임 제어 함수 선언
 void enableIdleMovement();
 void disableIdleMovement();
+void forceIdleMode();
 
 // 명령어 매핑 테이블
 static const CommandMapping commandMappings[] = {
@@ -39,6 +40,7 @@ static const CommandMapping commandMappings[] = {
   { "init_pose",    HANDLER_IMMEDIATE_FN, { .function = moveInitPose } },
   { "idle_on",      HANDLER_IMMEDIATE_FN, { .function = enableIdleMovement } },
   { "idle_off",     HANDLER_IMMEDIATE_FN, { .function = disableIdleMovement } },
+  { "force_idle",   HANDLER_IMMEDIATE_FN, { .function = forceIdleMode } },
 //   { "good_night",   HANDLER_IMMEDIATE_FN, { .function = []{ neckPitchServo.write(120); } } }, // 간단한 동작은 람다로 즉시 정의
   { "looking_center_end", HANDLER_ACTION,     { .action = ACTION_STOP } },
 

@@ -187,6 +187,17 @@ void disableIdleMovement() {
   Serial.println("[IDLE] Idle movement DISABLED. Robot will hold current position.");
 }
 
+void forceIdleMode() {
+  Serial.println("[FORCE] Forcing IDLE mode...");
+  isIdle = true;
+  currentAction = ACTION_NONE;
+  actionStep = 0;
+  lastIdleMoveTime = millis();
+  nextIdleMoveInterval = random(idleMinInterval, idleMaxInterval + 1);
+  detachWaistServo();
+  Serial.println("[FORCE] Switched to IDLE mode.");
+}
+
 // ===== 액션 중지 유틸리티 =====
 void stopCurrentAction(bool moveToInit) {
   if (currentAction != ACTION_NONE) {

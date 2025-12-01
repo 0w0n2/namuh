@@ -30,13 +30,13 @@
 // ===== Servo Physical Limits =====
 // 로봇의 물리적 파손을 막기 위한 서보 각도 제한
 #define SERVO_NECK_YAW_MIN   10     // 목 좌우 최소 각도
-#define SERVO_NECK_YAW_MAX   170    // 목 좌우 최대 각도
-#define SERVO_NECK_PITCH_MIN 45     // 목 상하 최소 각도 (너무 높이 들면 부딪힘)
+#define SERVO_NECK_YAW_MAX   143    // 목 좌우 최대 각도
+#define SERVO_NECK_PITCH_MIN 37     // 목 상하 최소 각도 (너무 높이 들면 부딪힘)
 #define SERVO_NECK_PITCH_MAX 110    // 목 상하 최대 각도 (너무 숙이면 부딪힘)
 
 // --- 허리 제어 ---
-#define SERVO_WAIST_YAW_MIN  15     // 허리 좌우 최소 각도
-#define SERVO_WAIST_YAW_MAX  165    // 허리 좌우 최대 각도
+#define SERVO_WAIST_YAW_MIN  50     // 허리 좌우 최소 각도
+#define SERVO_WAIST_YAW_MAX  130    // 허리 좌우 최대 각도
 // #define SERVO_WAIST_YAW_MIN  60     // 허리 좌우 최소 각도
 // #define SERVO_WAIST_YAW_MAX  120    // 허리 좌우 최대 각도
 #define HYEWON_POSITION 30

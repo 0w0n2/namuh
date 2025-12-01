@@ -15,6 +15,10 @@ class RspUtil:
         return random.choice(RspUtil.CHOICES)
 
     @staticmethod
+    def get_all_choices() -> list:
+        return RspUtil.CHOICES
+
+    @staticmethod
     def determine_winner(player_choice: str, robot_choice: str) -> str:
         player_choice = player_choice.lower()
         robot_choice = robot_choice.lower()
@@ -55,37 +59,44 @@ class ExerciseGameHandler:
 
     async def start_excercise_game(self, tts_callback):
         try:
-            await tts_callback("그래")
+            # await tts_callback("그래")
             if not self._is_mqtt_connected():
                 raise ConnectionError("MQTT client not connected")
             await self._send_prepare_status()
-            await tts_callback("준비됐어? 하나 둘 셋!")
-            await asyncio.sleep(5)
+            await tts_callback("체조 한번 해볼까요??")
+            await asyncio.sleep(3)
 
-            robot_choice = RspUtil.get_random_choice()
-            self.logger.info(f"Robot choice: {robot_choice}")
+            # robot_choice = RspUtil.get_random_choice()
+            # self.logger.info(f"Robot choice: {robot_choice}")
 
             if not self._is_mqtt_connected():
                 raise ConnectionError("MQTT client not connected")
 
-            await self._send_robot_command(robot_choice)
-            await tts_callback(get_text_from_command(robot_choice))
-            await self._send_worker_request()
+            robot_choices = RspUtil.get_all_choices()
+            self.logger.info(f"Robot choice: {robot_choices}")
+            for robot_choice in robot_choices:
+                await tts_callback("하나 둘")
+                await asyncio.sleep(1.5)
+                await self._send_robot_command(robot_choice)
 
-            player_choice = await self._wait_for_worker_response(timeout=10)
-            self.logger.info(f"Player choice received: {player_choice}")
+            await tts_callback("모두 잘 따라 하셨나요?")
+            # await tts_callback(get_text_from_command(robot_choice))
+            # await self._send_worker_request()
 
-            if player_choice in ["NoLandmarks", "Unknown"]:
-                result = "Robot Wins"
-                result_korean = "너의 포즈를 탐지하지 못했어"
-            else:
-                result = RspUtil.determine_winner(player_choice, robot_choice)
-                self.logger.info(f"Game result: {result}")
-                result_korean = RspUtil.translate_result(
-                    result, player_choice, robot_choice
-                )
+            # player_choice = await self._wait_for_worker_response(timeout=10)
+            # self.logger.info(f"Player choice received: {player_choice}")
 
-            await tts_callback(result_korean)
+            # if player_choice in ["NoLandmarks", "Unknown"]:
+            #     result = "Robot Wins"
+            #     result_korean = "너의 포즈를 탐지하지 못했어"
+            # else:
+            #     result = RspUtil.determine_winner(player_choice, robot_choice)
+            #     self.logger.info(f"Game result: {result}")
+            #     result_korean = RspUtil.translate_result(
+            #         result, player_choice, robot_choice
+            #     )
+
+            # await tts_callback(result_korean)
 
             await asyncio.sleep(3)
             await self._return_to_idle()

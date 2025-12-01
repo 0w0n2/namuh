@@ -71,6 +71,7 @@ def create_app() -> FastAPI:
         try:
             await mqtt_client.start()
             await faiss_rag_util.initialize()
+            await container.stt_tts_service()._pre_generate_tts_cache()
         except Exception as e:
             logger = container.logger()
             logger.warning(f"MQTT 클라이언트 시작 중 오류 발생: {e}")

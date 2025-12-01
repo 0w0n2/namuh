@@ -30,6 +30,31 @@ const currentBackboneAngles = {
 let headMatrixTimeMs = 1000;
 let waistMatrixTimeMs = 1000;
 
+// ===== Config Loading =====
+function loadConfig() {
+	try {
+		// config.js 파일이 로드되면 window.dashboardConfig가 존재함
+		if (!window.dashboardConfig) {
+			console.warn("config.js not found, using default values");
+			return;
+		}
+
+		const config = window.dashboardConfig;
+
+		if (config.mqtt) {
+			if (config.mqtt.brokerUrl) $("brokerUrl").value = config.mqtt.brokerUrl;
+			if (config.mqtt.baseTopic) $("baseTopic").value = config.mqtt.baseTopic;
+			if (config.mqtt.clientId) $("clientId").value = config.mqtt.clientId;
+			if (config.mqtt.username) $("brokerUser").value = config.mqtt.username;
+			if (config.mqtt.password) $("brokerPass").value = config.mqtt.password;
+		}
+
+		console.log("Configuration loaded from config.js");
+	} catch (error) {
+		console.warn("Failed to load config:", error.message);
+	}
+}
+
 // ===== Utility Functions =====
 function setStatus(text) {
 	statusEl.textContent = text;
@@ -713,12 +738,37 @@ function initializeEventListeners() {
 	});
 }
 
+// ===== Tab Navigation =====
+function initTabNavigation() {
+	const tabButtons = document.querySelectorAll(".tab-btn");
+	const tabContents = document.querySelectorAll(".tab-content");
+
+	tabButtons.forEach((btn) => {
+		btn.addEventListener("click", () => {
+			const targetTab = btn.getAttribute("data-tab");
+
+			// Remove active class from all buttons and contents
+			tabButtons.forEach((b) => b.classList.remove("active"));
+			tabContents.forEach((c) => c.classList.remove("active"));
+
+			// Add active class to clicked button and corresponding content
+			btn.classList.add("active");
+			const targetContent = document.querySelector(`.tab-content[data-tab="${targetTab}"]`);
+			if (targetContent) {
+				targetContent.classList.add("active");
+			}
+		});
+	});
+}
+
 // ===== Initialize =====
 document.addEventListener("DOMContentLoaded", () => {
+	loadConfig();
 	initializeEventListeners();
 	bindSliders("l", "robot_left");
 	bindSliders("r", "robot_right");
 	createHeadMatrix();
 	createWaistMatrix();
 	updateMatrixHighlight();
+	initTabNavigation();
 });

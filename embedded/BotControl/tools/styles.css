@@ -284,12 +284,108 @@ input[type="range"] {
 	gap: 8px;
 }
 
+/* Tab Styles */
+.tab-container {
+	margin-top: 8px;
+}
+
+.tab-nav {
+	display: flex;
+	gap: 4px;
+	margin-bottom: 16px;
+	border-bottom: 2px solid var(--border);
+	padding-bottom: 0;
+}
+
+.tab-btn {
+	padding: 10px 16px;
+	border: none;
+	border-bottom: 3px solid transparent;
+	background: transparent;
+	color: var(--muted);
+	cursor: pointer;
+	font-size: 14px;
+	font-weight: 500;
+	transition: all 0.2s;
+	border-radius: 0;
+}
+
+.tab-btn:hover {
+	background: rgba(37, 99, 235, 0.05);
+	color: var(--primary);
+}
+
+.tab-btn.active {
+	color: var(--primary);
+	border-bottom-color: var(--primary);
+	background: transparent;
+}
+
+.tab-content {
+	display: none;
+}
+
+.tab-content.active {
+	display: block;
+}
+
+/* Gesture Grid */
+.gesture-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 16px;
+}
+
+.gesture-section {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.gesture-section h4 {
+	margin: 0 0 4px 0;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--muted);
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+
+.gesture-section .btn {
+	width: 100%;
+	margin: 0;
+	justify-content: center;
+}
+
+/* Section Title (for collapsible) */
+summary.section-title {
+	cursor: pointer;
+	font-weight: 600;
+	color: var(--text);
+	padding: 8px 0;
+	user-select: none;
+}
+
+summary.section-title:hover {
+	color: var(--primary);
+}
+
+details[open] summary.section-title {
+	margin-bottom: 8px;
+}
+
 @media (max-width: 900px) {
 	#mainSplit {
 		grid-template-columns: 1fr;
 	}
 	#logSendWrap {
 		margin-top: 12px;
+	}
+	.tab-nav {
+		flex-wrap: wrap;
+	}
+	.gesture-grid {
+		grid-template-columns: 1fr;
 	}
 }
 

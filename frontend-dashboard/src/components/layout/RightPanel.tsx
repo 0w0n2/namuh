@@ -1,6 +1,7 @@
 import EventTimeline from '../monitoring/EventTimeline'
 import RobotPOV from '../monitoring/RobotPOV'
 import Scene3D from '../3d/Scene3D'
+import MqttPanel from './MqttPanel'
 
 interface RightPanelProps {
   onToggleSwap: () => void
@@ -30,7 +31,8 @@ export default function RightPanel({ onToggleSwap, isRobotInCenter }: RightPanel
 
         {/* Event Timeline */}
         <div className="flex-1 min-h-0">
-          <EventTimeline />
+          {/* <EventTimeline /> */}
+          <MqttPanel />
         </div>
 
         {/* AI Inference Results */}

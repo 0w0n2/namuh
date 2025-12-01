@@ -62,6 +62,7 @@ static const CommandMapping commandMappings[] = {
   { "salute",       HANDLER_ACTION,     { .action = ACTION_SALUTE } }, 
   { "looking_center", HANDLER_ACTION,   { .action = ACTION_LOOKING_CENTER } },
   { "head_down",      HANDLER_ACTION,   { .action = ACTION_HEAD_DOWN } },
+  { "robot_like",     HANDLER_ACTION,   { .action = ACTION_ROBOT_LIKE } },
 };
 
 // 명령어 문자열을 받아 테이블에서 맞는 동작을 찾아 실행하는 함수

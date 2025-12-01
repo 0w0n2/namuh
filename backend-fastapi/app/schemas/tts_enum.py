@@ -15,6 +15,17 @@ class TTSInputMapping(str, Enum):
     INIT_POSE = "초기 자세로 이동할게"
 
 
+STT_TTS_MAPPING = {
+    r"안녕": ("안녕하세요! 만나서 반가워요.", None),
+    r"고마워|감사": ("천만에요! 도움이 되셨다니 다행이에요.", None),
+    r"이름이 뭐야": ("제 이름은 나무예요. 아이들을 위한 친구 로봇이죠.", None),
+    r"누가 만들었어": ("저는 싸피 13기 부울경 E일공팔팀이 만들었어요.", None),
+    r"잘 가|다음에 봐": ("다음에 또 만나요! 안녕히 가세요.", "wave"),
+    r"수고했어": ("칭찬해주셔서 감사해요! 더 힘이 나네요.", "bow"),
+    r"춤 춰봐": ("신나는 춤을 보여드릴게요!", "dance"),
+}
+
+
 # Command Enum을 TTSInputMapping 변환하는 함수
 def get_text_from_command(command: str) -> str:
     mapping = {

@@ -62,24 +62,24 @@ class ActionCheerUp(ActionBase):
             for i in range(2):
                 # 1번 자세: 팔 들기 - 앞으로 찌르기 준비
                 if is_left:
-                    if not self.write6_with_overlap(left_pose1, 800, 50, cancel_event):
+                    if not self.write6_with_overlap(left_pose1, 700, 50, cancel_event):
                         return "cheer_up_cancelled"
                 else:
                     # 오른손은 대기
-                    if not self.sleep_interruptible(0.8, cancel_event):
+                    if not self.sleep_interruptible(0.7, cancel_event):
                         return "cheer_up_cancelled"
 
                 # 2번 자세: 앞으로 찌르기
                 if is_left:
-                    if not self.write6_with_overlap(left_pose2, 300, 50, cancel_event):
+                    if not self.write6_with_overlap(left_pose2, 280, 50, cancel_event):
                         return "cheer_up_cancelled"
                 else:
                     # 오른손은 대기
-                    if not self.sleep_interruptible(0.3, cancel_event):
+                    if not self.sleep_interruptible(0.28, cancel_event):
                         return "cheer_up_cancelled"
 
                 # 2번 동작 후 500ms 대기
-                if not self.sleep_interruptible(0.5, cancel_event):
+                if not self.sleep_interruptible(0.4, cancel_event):
                     return "cheer_up_cancelled"
 
             # 3-4 반복 3번 (팔 들기) - 양손 모두 미러링하여 움직임
@@ -87,7 +87,7 @@ class ActionCheerUp(ActionBase):
                 # 3번 자세: 팔 들기
                 if not self.write6_with_overlap(
                     self.mirror_s1_s5(left_pose3) if not is_left else left_pose3,
-                    600,
+                    500,
                     50,
                     cancel_event,
                 ):
@@ -96,7 +96,7 @@ class ActionCheerUp(ActionBase):
                 # 4번 자세: 팔 살짝 내리기
                 if not self.write6_with_overlap(
                     self.mirror_s1_s5(left_pose4) if not is_left else left_pose4,
-                    400,
+                    350,
                     50,
                     cancel_event,
                 ):

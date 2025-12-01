@@ -26,7 +26,7 @@
 	"hug_move_ms": 1100,
 	"hug_overlap_ms": 120,
 	"hug_hold_between_s": 0.0,
-	"hug_pat_ms": 450,
+	"hug_pat_ms": 350,
 	"hug_pat_overlap_ms": 80,
 	"hug_pat_hold_s": 0.1,
 	"hug_pat_repeat": 2,

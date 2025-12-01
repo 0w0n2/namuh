@@ -56,7 +56,7 @@ export default function MqttPanel() {
     }, [push]);
 
     useEffect(() => {
-        const clientId = `frontend-web`;
+        const clientId = `frontend-web-${Math.random().toString(16).substr(2, 8)}`;
         
         const client = mqtt.connect(brokerUrl, {
             clientId: clientId,
@@ -181,7 +181,7 @@ export default function MqttPanel() {
                                 {l.topic}
                             </div>
                             
-                            <div className="bg-green-50/20 text-green-400 text-xs p-1 rounded break-all">
+                            <div className="bg-green-50/20 text-[#4dff8c] text-xs p-1 rounded break-all">
                                 <p className="text-[11px] break-all">
                                     {l.payload}
                                 </p>

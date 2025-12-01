@@ -27,7 +27,7 @@ class ActionScissors(ActionBase):
 
             # 1차: 준비 동작 (1500ms)
             if not self.write6_with_overlap(
-                pick_ready(left_ready), 1500, 100, cancel_event
+                pick_ready(left_ready), 600, 100, cancel_event
             ):
                 return "scissors_cancelled"
 

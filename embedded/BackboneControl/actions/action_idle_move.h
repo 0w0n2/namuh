@@ -16,7 +16,7 @@ void performIdleMove() {
   
   lastIdleMoveTime = now;
   // 동작 사이의 간격 설정
-  nextIdleMoveInterval = random(1000, 4000); // 5-12초 -> 1-4초 변경 (정적 상태가 잦아서)
+  nextIdleMoveInterval = random(500, 2000); // 5-12초 -> 1-4초 변경 (정적 상태가 잦아서)
   
   static const char* ACTION_NAME = "Idle Move";
   int moveType = random(0, 8);

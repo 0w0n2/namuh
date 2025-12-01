@@ -303,6 +303,7 @@ class RobotAppMQTT_SeparatedTopics:
     CMD_SCISSORS = "scissors"  # 가위 제스처
     CMD_ROCK = "rock"  # 바위 제스처
     CMD_PAPER = "paper"  # 보 제스처
+    CMD_RSP = "rsp"  # 가위바위보 연속 동작
     CMD_GOOD_MORNING = "good_morning"  # 좋은 아침 제스처
     CMD_GOOD_NIGHT = "good_night"  # 잘 자요 제스처
     CMD_ATE_ALL = "ate_all"  # 다 먹었어 제스처
@@ -481,6 +482,7 @@ class RobotAppMQTT_SeparatedTopics:
             self.CMD_SCISSORS,
             self.CMD_ROCK,
             self.CMD_PAPER,
+            self.CMD_RSP,
             self.CMD_GOOD_NIGHT,
             self.CMD_HUNGRY,
             self.CMD_ATE_ALL,
@@ -545,6 +547,9 @@ class RobotAppMQTT_SeparatedTopics:
             return
         if cmd == self.CMD_PAPER:
             self._cmd_paper(cmd)
+            return
+        if cmd == self.CMD_RSP:
+            self._cmd_rsp(cmd)
             return
         if cmd == self.CMD_INIT_POSE:
             self._cmd_init_pose(cmd)
@@ -971,6 +976,20 @@ class RobotAppMQTT_SeparatedTopics:
             )
             return
         self._start_action(cmd, lambda cancel: self.actions.paper(cancel_event=cancel))
+
+    def _cmd_rsp(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(cmd, lambda cancel: self.actions.rsp(cancel_event=cancel))
 
     def _cmd_set_joint(self, cmd: str, data: Dict[str, Any]):
         if self.actions is None:

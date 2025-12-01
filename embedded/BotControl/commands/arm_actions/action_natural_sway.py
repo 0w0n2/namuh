@@ -64,7 +64,7 @@ class ActionNaturalSway:
         }
 
         # S1 변화량에 따른 시간 가중치 (ms/degree)
-        self.s1_weight_ms = float(self.config.get("natural_sway_s1_weight_ms", 30.0))
+        self.s1_weight_ms = float(self.config.get("natural_sway_s1_weight_ms", 10.0))
 
         # 관절 각도 범위 (왼팔 기준)
         ranges_config = self.config.get("natural_sway_ranges", {})

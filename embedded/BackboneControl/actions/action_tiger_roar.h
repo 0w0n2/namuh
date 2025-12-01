@@ -11,8 +11,9 @@ void handleTigerRoarAction() {
 
   switch(actionStep) {
     case 0:
-      // 팔이 들어올려지는 3.5초 동안 목은 정면 유지
-      Serial.println("[TIGER_ROAR] Step 0: Raise arms (3.5s)");
+      // 팔이 들어올려지는 3.5초 동안 목은 정면 유지, 허리는 HYEWON_POSITION으로 이동
+      Serial.println("[TIGER_ROAR] Step 0: Raise arms (3.5s) + Waist to HYEWON_POSITION");
+      moveTo(2, HYEWON_POSITION, 1000); // Waist를 HYEWON_POSITION으로
       actionLastStepTime = millis();
       actionStep = 1;
       break;
@@ -136,8 +137,9 @@ void handleTigerRoarAction() {
       break;
 
     case 17:
-      // 뉴트럴 복귀
-      Serial.println("[TIGER_ROAR] Step 17: Return to neutral");
+      // 뉴트럴 복귀 (허리 포함)
+      Serial.println("[TIGER_ROAR] Step 17: Return to neutral (with waist)");
+      moveTo(2, SERVO_WAIST_YAW_INIT, 1000); // Waist를 SERVO_WAIST_YAW_INIT으로
       moveInitPose();
       actionLastStepTime = millis();
       actionStep = 18;

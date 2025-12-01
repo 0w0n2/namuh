@@ -339,6 +339,29 @@ function sendText(command) {
 	return res.json();
 }
 
+// ===== Scenario Command Helper =====
+globalThis.sendCommand = function (command) {
+	publishBroadcast({ type: "command", command: command, who: "backend" });
+	logSend("send command: " + command, true, "send");
+};
+
+globalThis.sendCommandToBackbone = function (id, angle) {
+	if (!client) {
+		logSend("mqtt not connected", false);
+		return;
+	}
+	const payload = JSON.stringify({
+		type: "command",
+		command: "set_joint",
+		id: id,
+		angle: angle,
+		time_ms: 1000,
+		who: "frontend",
+	});
+	client.publish(topics.cmdBackbone, payload);
+	logSend(`send ${topics.cmdBackbone}: ${payload}`, true, "send");
+};
+
 // ===== Matrix Functions =====
 function createHeadMatrix() {
 	const matrixEl = document.getElementById("headMatrix");
@@ -464,6 +487,7 @@ function updateMatrixHighlight() {
 	const headBtns = document.querySelectorAll(".head-matrix-btn");
 	let closestHeadBtn = null;
 	let minHeadDist = Infinity;
+	let previousActiveHeadBtn = null;
 
 	headBtns.forEach((btn) => {
 		const yaw = parseFloat(btn.dataset.yaw);
@@ -475,20 +499,33 @@ function updateMatrixHighlight() {
 			closestHeadBtn = btn;
 		}
 
+		// Find previously active button
+		if (btn.style.background === "rgb(16, 185, 129)" || btn.style.background === "#10b981") {
+			previousActiveHeadBtn = btn;
+		}
+
 		btn.style.background = "";
 		btn.style.borderColor = "";
 		btn.style.color = "";
+		btn.classList.remove("fadeout");
 	});
+
+	// Add fadeout to previous active if it's different from new active
+	if (previousActiveHeadBtn && previousActiveHeadBtn !== closestHeadBtn) {
+		previousActiveHeadBtn.classList.add("fadeout");
+	}
 
 	if (closestHeadBtn) {
 		closestHeadBtn.style.background = "#10b981";
 		closestHeadBtn.style.borderColor = "#059669";
 		closestHeadBtn.style.color = "#fff";
+		closestHeadBtn.classList.remove("fadeout");
 	}
 
 	const waistBtns = document.querySelectorAll(".waist-matrix-btn");
 	let closestWaistBtn = null;
 	let minWaistDist = Infinity;
+	let previousActiveWaistBtn = null;
 
 	waistBtns.forEach((btn) => {
 		const waist = parseFloat(btn.dataset.waist);
@@ -499,15 +536,27 @@ function updateMatrixHighlight() {
 			closestWaistBtn = btn;
 		}
 
+		// Find previously active button
+		if (btn.style.background === "rgb(16, 185, 129)" || btn.style.background === "#10b981") {
+			previousActiveWaistBtn = btn;
+		}
+
 		btn.style.background = "";
 		btn.style.borderColor = "";
 		btn.style.color = "";
+		btn.classList.remove("fadeout");
 	});
+
+	// Add fadeout to previous active if it's different from new active
+	if (previousActiveWaistBtn && previousActiveWaistBtn !== closestWaistBtn) {
+		previousActiveWaistBtn.classList.add("fadeout");
+	}
 
 	if (closestWaistBtn) {
 		closestWaistBtn.style.background = "#10b981";
 		closestWaistBtn.style.borderColor = "#059669";
 		closestWaistBtn.style.color = "#fff";
+		closestWaistBtn.classList.remove("fadeout");
 	}
 }
 
@@ -601,6 +650,7 @@ function initializeEventListeners() {
 	$("cmdScissors").onclick = () => publishBroadcast({ type: "command", command: "scissors", who: "backend" });
 	$("cmdRock").onclick = () => publishBroadcast({ type: "command", command: "rock", who: "backend" });
 	$("cmdPaper").onclick = () => publishBroadcast({ type: "command", command: "paper", who: "backend" });
+	$("cmdRSP").onclick = () => publishBroadcast({ type: "command", command: "rsp", who: "backend" });
 	$("cmdGoodMorning").onclick = () => publishBroadcast({ type: "command", command: "good_morning", who: "backend" });
 	$("cmdGoodNight").onclick = () => publishBroadcast({ type: "command", command: "good_night", who: "backend" });
 	$("cmdHungry").onclick = () => publishBroadcast({ type: "command", command: "hungry", who: "backend" });

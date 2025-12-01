@@ -51,8 +51,8 @@
 							<button class="tab-btn" data-tab="head-waist">🎯 Head/Waist</button>
 							<button class="tab-btn" data-tab="manual">🎮 Manual</button>
 							<button class="tab-btn" data-tab="advanced">⚡ Advanced</button>
+							<button class="tab-btn" data-tab="scenario">🎬 Scenario</button>
 						</div>
-
 						<!-- Gestures Tab -->
 						<div class="tab-content active" data-tab="gestures">
 							<div class="card">
@@ -77,6 +77,7 @@
 										<button id="cmdScissors" class="btn">가위</button>
 										<button id="cmdRock" class="btn">바위</button>
 										<button id="cmdPaper" class="btn">보</button>
+										<button id="cmdRSP" class="btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white">가위바위보 연속</button>
 									</div>
 									<div class="gesture-section">
 										<h4>일상 표현</h4>
@@ -356,6 +357,48 @@
 								</div>
 								<div style="margin-top: 12px">
 									<button id="btnSendCustomMqtt" class="btn btn-primary">Send Custom MQTT</button>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Scenario Tab -->
+					<div class="tab-content" data-tab="scenario">
+						<div class="card">
+							<strong class="card-title">🎬 나무 시연 시나리오 (이혜원 개발자)</strong>
+						</div>
+
+						<!-- 시연 시나리오 -->
+						<div class="card" style="margin-top: 12px">
+							<strong class="card-title">📋 나무 서비스 발표 시나리오</strong>
+							<div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-top: 12px; line-height: 2; font-size: 15px">
+								<p style="margin: 0; font-weight: 600; color: #1f2937">안녕하십니까, 나무 서비스 개발자 이혜원입니다.</p>
+								<p style="margin: 8px 0">지금 이 자리에서, 저희의 휴머노이드인 나무를 여러분들께 소개드리도록 하겠습니다.</p>
+
+								<p style="margin: 16px 0 8px 0; display: inline; font-weight: 500">나무야, 준비됐어? 우리 인사해볼까?</p>
+								<button class="btn btn-primary" style="margin: 0 0 0 8px; display: inline-block; vertical-align: middle" onclick="sendCommand('hello_mini')">👋 작은 인사</button>
+
+								<p style="margin: 24px 0 8px 0">저희의 노력의 산물인 나무를 이 자리에서 발표드리려고 하니, 정말 긴장되고, 걱정이됩니다.</p>
+								<button class="btn btn-primary" style="margin: 0 0 0 0; display: block" onclick="sendCommand('tiger_roar')">🐯 어흥 (응원)</button>
+
+								<p style="margin: 24px 0 8px 0; display: inline">아, 나무가 저를 응원해주니 힘을 내서 마저 시연을 진행해보도록 하겠습니다. 나무야, 다시해볼까?</p>
+								<button class="btn btn-danger" style="margin: 0 0 0 8px; display: inline-block; vertical-align: middle" disabled>🤸 (음성입력)체조 시작</button>
+
+								<p style="margin: 24px 0 0 0">저희 나무의 체조 기능을 잘 보셨나요? 나무는 이렇게 아픈 소아암 환아들을 위해, 체조 기능을 제공합니다.</p>
+
+								<p style="margin: 24px 0 8px 0; display: inline; font-weight: 500">나무야, 오늘 시연은 이렇게 마무리하려고 해. 정말 고생 많았어.</p>
+								<button class="btn btn-primary" style="margin: 0 0 0 8px; display: inline-block; vertical-align: middle" onclick="sendCommand('make_hug')">🤗 허그</button>
+
+								<p style="margin: 24px 0 8px 0; font-weight: 600; color: #1f2937">이상으로 시연을 마무리하겠습니다. 감사합니다.</p>
+								<div style="margin-top: 8px">
+									<button
+										class="btn btn-primary"
+										style="margin: 0 8px 8px 0; display: inline-block"
+										onclick="sendCommandToBackbone(1, 90); sendCommandToBackbone(2, 75); sendCommandToBackbone(3, 90);"
+									>
+										📍 머리/허리 정면
+									</button>
+									<button class="btn btn-primary" style="margin: 0 0 8px 0; display: inline-block" onclick="sendCommand('salute')">🫡 경례</button>
 								</div>
 							</div>
 						</div>

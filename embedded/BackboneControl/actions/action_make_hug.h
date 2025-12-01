@@ -11,7 +11,7 @@ void handleMakeHugAction() {
             logActionStep(ACTION_NAME, "Step 0 (Nod 1)");
             startPitch = servoAnims[1].currentAngle;
             moveTo(1, startPitch - 15, 150);
-            moveTo(2, SERVO_WAIST_YAW_INIT, 300); // 허리 정렬
+            moveTo(2, HYEWON_POSITION, 300); // 허리 정렬
             actionStep = 1;
             break;
         case 1:

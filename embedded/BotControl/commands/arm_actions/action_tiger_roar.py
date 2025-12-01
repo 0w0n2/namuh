@@ -28,6 +28,23 @@ class ActionTigerRoar(ActionBase):
 
     def run(self, cancel_event=None) -> str:
         try:
+            # 백본에 허리 위치 명령 전송 (HYEWON_POSITION = 45도)
+            if self._send_callback:
+                try:
+                    self._send_callback(
+                        {
+                            "type": "command",
+                            "command": "set_joint",
+                            "id": 3,
+                            "angle": 45,  # HYEWON_POSITION
+                            "time_ms": 1000,
+                            "robot_id": "robot_backbone",
+                            "who": "robot",
+                        }
+                    )
+                except Exception:
+                    pass
+
             # 1. 팔을 들어올린다 (왼팔 기준)
             # S1: 86 S2: 52 S3: 25 S4: 44 S5: 132 S6: 88 (3000~4000ms)
             left_raise = [86, 52, 25, 44, 132, 88]
@@ -80,7 +97,24 @@ class ActionTigerRoar(ActionBase):
             if not self.sleep_interruptible(3.0, cancel_event):
                 return "tiger_roar_cancelled"
 
-            # 6단계: base neutral 복귀
+            # 6단계: 허리 복귀 (SERVO_WAIST_YAW_INIT = 90도)
+            if self._send_callback:
+                try:
+                    self._send_callback(
+                        {
+                            "type": "command",
+                            "command": "set_joint",
+                            "id": 3,
+                            "angle": 90,  # SERVO_WAIST_YAW_INIT
+                            "time_ms": 1000,
+                            "robot_id": "robot_backbone",
+                            "who": "robot",
+                        }
+                    )
+                except Exception:
+                    pass
+
+            # 7단계: base neutral 복귀
             if not self.return_to_neutral_and_notify(1000, cancel_event):
                 return "tiger_roar_cancelled"
 

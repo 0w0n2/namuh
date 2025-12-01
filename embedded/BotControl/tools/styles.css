@@ -374,6 +374,27 @@ details[open] summary.section-title {
 	margin-bottom: 8px;
 }
 
+/* Matrix button fadeout animation */
+.head-matrix-btn.fadeout,
+.waist-matrix-btn.fadeout {
+	animation: matrix-fadeout 3s ease-out forwards;
+}
+
+@keyframes matrix-fadeout {
+	0% {
+		background: #10b981;
+		border-color: #059669;
+		color: #fff;
+		opacity: 1;
+	}
+	100% {
+		background: #d1fae5;
+		border-color: #a7f3d0;
+		color: #6ee7b7;
+		opacity: 0.3;
+	}
+}
+
 @media (max-width: 900px) {
 	#mainSplit {
 		grid-template-columns: 1fr;

@@ -10,6 +10,7 @@ from .action_hello import ActionHello
 from .action_scissors import ActionScissors
 from .action_rock import ActionRock
 from .action_paper import ActionPaper
+from .action_rsp import ActionRSP
 from .action_good_morning import ActionGoodMorning
 from .action_good_night import ActionGoodNight
 from .action_hungry import ActionHungry
@@ -200,6 +201,16 @@ class ArmActions:
             robot_id=self.robot_id,
             arm_lock=self._arm_lock,
             config=self.config,
+        ).run(cancel_event=cancel_event)
+
+    def rsp(self, cancel_event=None) -> str:
+        """가위바위보 연속 동작을 수행합니다."""
+        return ActionRSP(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+            send_callback=self._send_callback,
         ).run(cancel_event=cancel_event)
 
     # -------- 신규 액션들 --------

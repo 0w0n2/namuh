@@ -90,6 +90,7 @@
 									<div class="gesture-section">
 										<h4>특수 동작</h4>
 										<button id="cmdRobotLike" class="btn">로봇같은 움직임</button>
+										<button id="cmdCheerUp" class="btn">아자아자</button>
 										<button id="cmdStartFollow" class="btn">Follow 시작</button>
 										<button id="cmdEndFollow" class="btn">Follow 종료</button>
 									</div>
@@ -376,7 +377,7 @@
 								<p style="margin: 8px 0">지금 이 자리에서, 저희의 휴머노이드인 나무를 여러분들께 소개드리도록 하겠습니다.</p>
 
 								<p style="margin: 16px 0 8px 0; display: inline; font-weight: 500">나무야, 준비됐어? 우리 인사해볼까?</p>
-								<button class="btn btn-primary" style="margin: 0 0 0 8px; display: inline-block; vertical-align: middle" onclick="sendCommand('hello_mini')">👋 작은 인사</button>
+								<button class="btn btn-primary" style="margin: 0 0 0 8px; display: inline-block; vertical-align: middle" onclick="sendCommand('salute')">🫡 경례</button>
 
 								<p style="margin: 24px 0 8px 0">저희의 노력의 산물인 나무를 이 자리에서 발표드리려고 하니, 정말 긴장되고, 걱정이됩니다.</p>
 								<button class="btn btn-primary" style="margin: 0 0 0 0; display: block" onclick="sendCommand('tiger_roar')">🐯 어흥 (응원)</button>
@@ -391,14 +392,10 @@
 
 								<p style="margin: 24px 0 8px 0; font-weight: 600; color: #1f2937">이상으로 시연을 마무리하겠습니다. 감사합니다.</p>
 								<div style="margin-top: 8px">
-									<button
-										class="btn btn-primary"
-										style="margin: 0 8px 8px 0; display: inline-block"
-										onclick="sendCommandToBackbone(1, 90); sendCommandToBackbone(2, 75); sendCommandToBackbone(3, 90);"
-									>
+									<button class="btn btn-primary" style="margin: 0 8px 8px 0; display: inline-block" onclick="sendCommand('hello_mini')">👋 작은 인사</button>
+									<button class="btn btn-primary" style="margin: 0 0 8px 0; display: inline-block" onclick="sendCommandToBackbone(1, 90); sendCommandToBackbone(2, 75); sendCommandToBackbone(3, 90);">
 										📍 머리/허리 정면
 									</button>
-									<button class="btn btn-primary" style="margin: 0 0 8px 0; display: inline-block" onclick="sendCommand('salute')">🫡 경례</button>
 								</div>
 							</div>
 						</div>

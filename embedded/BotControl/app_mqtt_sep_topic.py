@@ -313,6 +313,7 @@ class RobotAppMQTT_SeparatedTopics:
     CMD_HAND_SHAKE = "hand_shake"  # 악수 제스처
     CMD_SALUTE = "salute"  # 경례 제스처
     CMD_ROBOT_LIKE = "robot_like"  # 로봇같은 랜덤 움직임
+    CMD_CHEER_UP = "cheer_up"  # 아자아자 응원 제스처
     CMD_START_NATURAL_SWAY = "start_natural_sway"  # 자연스러운 움직임 시작
     CMD_STOP_NATURAL_SWAY = "stop_natural_sway"  # 자연스러운 움직임 중지
     CMD_TORQUE_ON = "torque_on"
@@ -491,6 +492,7 @@ class RobotAppMQTT_SeparatedTopics:
             self.CMD_HAND_SHAKE,
             self.CMD_SALUTE,
             self.CMD_ROBOT_LIKE,
+            self.CMD_CHEER_UP,
             self.CMD_START_NATURAL_SWAY,
             self.CMD_STOP_NATURAL_SWAY,
             self.CMD_TORQUE_ON,
@@ -579,6 +581,9 @@ class RobotAppMQTT_SeparatedTopics:
             return
         if cmd == self.CMD_ROBOT_LIKE:
             self._cmd_robot_like(cmd)
+            return
+        if cmd == self.CMD_CHEER_UP:
+            self._cmd_cheer_up(cmd)
             return
         if cmd == self.CMD_START_NATURAL_SWAY:
             self._cmd_start_natural_sway(cmd)
@@ -833,6 +838,22 @@ class RobotAppMQTT_SeparatedTopics:
             return
         self._start_action(
             cmd, lambda cancel: self.actions.tiger_roar(cancel_event=cancel)
+        )
+
+    def _cmd_cheer_up(self, cmd: str):
+        if self.actions is None:
+            self._send(
+                {
+                    "type": "result",
+                    "ts": now_iso(),
+                    "command": cmd,
+                    "status": "error",
+                    "error": "arm_unavailable",
+                }
+            )
+            return
+        self._start_action(
+            cmd, lambda cancel: self.actions.cheer_up(cancel_event=cancel)
         )
 
     def _cmd_hello_mini(self, cmd: str):

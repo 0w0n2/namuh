@@ -28,6 +28,20 @@ class ActionCheerUp(ActionBase):
 
     def run(self, cancel_event=None) -> str:
         try:
+            # 백본에 cheer_up 명령 전송 (머리 움직임)
+            if self._send_callback:
+                try:
+                    self._send_callback(
+                        {
+                            "type": "command",
+                            "command": "cheer_up",
+                            "robot_id": "robot_backbone",
+                            "who": "robot",
+                        }
+                    )
+                except Exception:
+                    pass
+
             # 왼손 각도 정의
             # 1. 팔 들기 - 앞으로 찌르기 준비 (800ms)
             left_pose1 = [0, 67, 0, 90, 0, 90]

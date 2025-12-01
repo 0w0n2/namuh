@@ -37,6 +37,7 @@ void stopCurrentAction(bool moveToInit = true);
 void handleLookingCenterAction();
 void handleHeadDownAction();
 void handleRobotLikeAction();
+void handleCheerUpAction();
 
 // ===== 애니메이션 엔진 함수 =====
 void moveTo(int servoIndex, float targetAngle, unsigned long duration) {
@@ -260,6 +261,9 @@ void handleCommand() {
     case ACTION_ROBOT_LIKE:
       handleRobotLikeAction();
       break;
+    case ACTION_CHEER_UP:
+      handleCheerUpAction();
+      break;
     case ACTION_STOP:
       stopCurrentAction(true); // 즉시 모든 동작을 멈추고 init pose로 복귀
       break;
@@ -326,3 +330,4 @@ void handleAlignThenExecuteAction() {
 #include "actions/action_face_tracking.h"
 #include "actions/action_head_down.h"
 #include "actions/action_robot_like.h"
+#include "actions/action_cheer_up.h"

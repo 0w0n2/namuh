@@ -23,7 +23,8 @@ enum ActionType {
   ACTION_LOOKING_CENTER, // 중앙 응시 모드
   ACTION_STOP, // 현재 액션 중지
   ACTION_HEAD_DOWN,
-  ACTION_ROBOT_LIKE  // 로봇같은 랜덤 움직임
+  ACTION_ROBOT_LIKE,  // 로봇같은 랜덤 움직임
+  ACTION_CHEER_UP  // 아자아자 응원 동작
 };
 
 extern ActionType currentAction;

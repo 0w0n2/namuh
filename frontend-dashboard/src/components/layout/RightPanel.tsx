@@ -1,4 +1,4 @@
-import EventTimeline from '../monitoring/EventTimeline'
+// import EventTimeline from '../monitoring/EventTimeline'
 import RobotPOV from '../monitoring/RobotPOV'
 import Scene3D from '../3d/Scene3D'
 import MqttPanel from './MqttPanel'

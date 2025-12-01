@@ -1,11 +1,6 @@
-// MqttPanel.tsx (JSON 너비 벗어남 방지 수정 버전)
-
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import mqtt, { MqttClient } from "mqtt";
 
-// ======================
-// 1. 타입 및 상수 정의 (생략)
-// ======================
 type LogEntry = {
     ts: string;
     topic: string;
@@ -130,27 +125,27 @@ export default function MqttPanel() {
         };
     }, [push, handleIncoming]);
 
-    const handlePublish = (topic: string, message: object) => {
-        const client = clientRef.current;
-        if (client && client.connected) {
-            const payloadStr = JSON.stringify(message); 
+    // const handlePublish = (topic: string, message: object) => {
+    //     const client = clientRef.current;
+    //     if (client && client.connected) {
+    //         const payloadStr = JSON.stringify(message); 
             
-            client.publish(topic, payloadStr);
+    //         client.publish(topic, payloadStr);
 
-            push(setSendLog, { 
-                ts: now(), 
-                topic: `[TX] ${topic}`, 
-                payload: payloadStr, 
-                parsed: message 
-            });
-        } else {
-            push(setStatusLog, { 
-                ts: now(), 
-                topic: "mqtt/warn", 
-                payload: "Client not connected. Cannot publish.",
-            });
-        }
-    };
+    //         push(setSendLog, { 
+    //             ts: now(), 
+    //             topic: `[TX] ${topic}`, 
+    //             payload: payloadStr, 
+    //             parsed: message 
+    //         });
+    //     } else {
+    //         push(setStatusLog, { 
+    //             ts: now(), 
+    //             topic: "mqtt/warn", 
+    //             payload: "Client not connected. Cannot publish.",
+    //         });
+    //     }
+    // };
 
     const LogBox = ({
         title,

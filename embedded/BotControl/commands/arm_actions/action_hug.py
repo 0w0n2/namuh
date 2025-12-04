@@ -34,16 +34,16 @@ class ActionHug(ActionBase):
         try:
             # 왼팔 기준 포즈들
             left_open = [90, 90, 85, 65, 90, 30]  # 1차: 팔 벌리기
-            left_light_hug = [90, 27, 78, 70, 90, 80]  # 2차: 살짝 껴안기
-            left_full_hug = [90, 26, 66, 58, 90, 110]  # 3차: 진짜 껴안기
-            left_open_a_bit = [
-                90,
-                45,
-                80,
-                75,
-                90,
-                80,
-            ]
+            left_light_hug = [90, 40, 80, 70, 90, 80]  # 2차: 살짝 껴안기
+            left_full_hug = [90, 30, 77, 66, 90, 110]  # 3차: 진짜 껴안기
+            # left_open_a_bit = [
+            #     90,
+            #     45,
+            #     80,봐
+            #     75,
+            #     90,
+            #     80,
+            # ]
             # 5차: 팔 내리기 전에 살짝 벌리기
 
             def pick(p: list) -> list:
@@ -52,31 +52,41 @@ class ActionHug(ActionBase):
                 )
 
             # 1차: 팔 벌리기 (1800ms)
-            if not self.write6_with_overlap(pick(left_open), 1800, 100, cancel_event):
+            if not self.write6_with_overlap(pick(left_open), 800, 100, cancel_event):
                 return "hug_cancelled"
 
-            # 2차: 살짝 껴안기 (3000ms)
+            # 1차 후 2초 대기
+            if not self.sleep_interruptible(2.0, cancel_event):
+                return "hug_cancelled"
+
+            # 2차: 살짝 껴안기 (2500ms)
             if not self.write6_with_overlap(
-                pick(left_light_hug), 3000, 150, cancel_event
+                pick(left_light_hug), 1700, 150, cancel_event
             ):
                 return "hug_cancelled"
 
-            # 3차: 진짜 껴안기 (3000ms)
-            if not self.write6_with_overlap(
-                pick(left_full_hug), 3000, 150, cancel_event
-            ):
-                return "hug_cancelled"
+            # 3차: 토닥토닥 (살짝 껴안기 <-> 진짜 껴안기 3회 반복)
+            for i in range(3):
+                # 진짜 껴안기로 빠르게 이동
+                if not self.write6_with_overlap(
+                    pick(left_full_hug), 350, 50, cancel_event
+                ):
+                    return "hug_cancelled"
+
+                # 살짝 껴안기로 빠르게 복귀
+                if not self.write6_with_overlap(
+                    pick(left_light_hug), 350, 50, cancel_event
+                ):
+                    return "hug_cancelled"
 
             # 4차: 다시 살짝 껴안기로 복귀 (3000ms)
             if not self.write6_with_overlap(
-                pick(left_light_hug), 2000, 150, cancel_event
+                pick(left_light_hug), 1000, 150, cancel_event
             ):
                 return "hug_cancelled"
 
-            # 5차: 팔 내리기 전에 살짝 벌리기 (2000ms)
-            if not self.write6_with_overlap(
-                pick(left_open_a_bit), 2000, 100, cancel_event
-            ):
+            # 5차: 팔 내리기 전에 살짝 벌리기 (1500ms)
+            if not self.write6_with_overlap(pick(left_open), 1500, 100, cancel_event):
                 return "hug_cancelled"
 
             # 5차: 뉴트럴 복귀 (2000ms)

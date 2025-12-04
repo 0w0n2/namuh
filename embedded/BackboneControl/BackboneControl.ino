@@ -30,13 +30,14 @@ Servo waistYawServo;
 
 // IDLE/COMMAND 상태 관리
 bool isIdle = true;
+bool idleMovementEnabled = true; // idle 자동 움직임 활성화 여부 (기본값: true)
 unsigned long lastIdleMoveTime = 0;
 unsigned long lastCommandTime = 0;
 unsigned long nextIdleMoveInterval = 5000;
-const long idleMinInterval = 3000;
-const long idleMaxInterval = 8000;
+const long idleMinInterval = 200;
+const long idleMaxInterval = 400;
 const long commandTimeoutInterval = 10000;
-
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
 // 비동기 액션(동작) 관리
 ActionType currentAction = ACTION_NONE;
 int actionStep = 0;
@@ -46,6 +47,14 @@ unsigned long actionLastStepTime = 0;
 int targetServoId = 0;
 int targetAngle = 90;
 int moveTimeMs = 0;
+
+// head_down 액션을 위한 전역 변수 정의
+int targetHeadAngle = 110;
+int moveHeadTimeMs = 1000;
+
+// Idle 동작 커스터마이징을 위한 전역 변수 정의
+float g_waistIdleCenterAngle = SERVO_WAIST_YAW_INIT;
+bool g_isWaistIdleCustom = false;
 
 // 트래킹 변수 초기화
 float trackingTargetX = 0.5;
@@ -116,13 +125,16 @@ void loop() {
   // ===== 메인 상태 머신 로직 =====
   // (로직은 servo_actions.h의 함수들을 호출)
   if (isIdle) { // IDLE 모드
-    if (millis() - lastIdleMoveTime > nextIdleMoveInterval) {
+    // idle 움직임이 활성화되어 있을 때만 자동으로 움직임
+    if (idleMovementEnabled && millis() - lastIdleMoveTime > nextIdleMoveInterval) {
       performIdleMove();
     }
   } else { // COMMAND 모드
     // 현재 진행 중인 액션(동작)이 있는지 확인
     if (currentAction != ACTION_NONE) {
       handleCommand();
+    } else {
+      Serial.println("[DEBUG] COMMAND mode but currentAction is NONE");
     }
     
     // 타임아웃 체크

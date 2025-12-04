@@ -2,6 +2,10 @@
 #include "../config.h"
 #include "../utils/action_utils.h"
 
+// main.ino 또는 globals.h 등에서 선언된 전역 변수에 접근하기 위함
+extern float g_waistIdleCenterAngle;
+extern bool g_isWaistIdleCustom;
+
 void performIdleMove() {
   if (isMoving()) return; // 애니메이션이 진행 중이면 IDLE 동작을 실행하지 않음
 
@@ -12,13 +16,17 @@ void performIdleMove() {
   
   lastIdleMoveTime = now;
   // 동작 사이의 간격 설정
-  nextIdleMoveInterval = random(1000, 4000); // 5-12초 -> 1-4초 변경 (정적 상태가 잦아서)
+  nextIdleMoveInterval = random(500, 2000); // 5-12초 -> 1-4초 변경 (정적 상태가 잦아서)
   
   static const char* ACTION_NAME = "Idle Move";
   int moveType = random(0, 8);
   
   float targetYaw, targetPitch, targetWaistYaw;
   unsigned long duration = random(1800, 3000); // 동작 시간을 무작위로 설정
+
+  // 커스텀 허리 각도가 설정되었는지 확인하고 오프셋 계산
+  float waistCenter = g_isWaistIdleCustom ? g_waistIdleCenterAngle : SERVO_WAIST_YAW_INIT;
+  float waistOffset = waistCenter - SERVO_WAIST_YAW_INIT;
 
   switch (moveType) {
     // =========================================================
@@ -47,7 +55,7 @@ void performIdleMove() {
     case 2: // [왼쪽] 허리를 크게 사용하여 쳐다보기
       logActionStep(ACTION_NAME, "Look Left (Waist lead)...");
       duration = random(1200, 2000); 
-      targetWaistYaw = random(SERVO_WAIST_YAW_MIN, SERVO_WAIST_YAW_INIT - 10);
+      targetWaistYaw = random(SERVO_WAIST_YAW_MIN, SERVO_WAIST_YAW_INIT - 10) + waistOffset;
       targetYaw = targetWaistYaw - random(10, 30); // 허리보다 더 많이 꺾음
       
       // 허리가 먼저 돌고(duration), 목이 살짝 늦게(duration + delay) 도착하면 더 자연스러움
@@ -59,7 +67,7 @@ void performIdleMove() {
     case 3: // [오른쪽] 허리를 크게 사용하여 쳐다보기
       logActionStep(ACTION_NAME, "Look Right (Waist lead)...");
       duration = random(1200, 2000);
-      targetWaistYaw = random(SERVO_WAIST_YAW_INIT + 10, SERVO_WAIST_YAW_MAX);
+      targetWaistYaw = random(SERVO_WAIST_YAW_INIT + 10, SERVO_WAIST_YAW_MAX) + waistOffset;
       targetYaw = targetWaistYaw + random(10, 30);
       
       moveTo(2, targetWaistYaw, duration);
@@ -70,7 +78,7 @@ void performIdleMove() {
       logActionStep(ACTION_NAME, "Looking Up...");
       duration = random(1500, 2500);
       targetPitch = random(SERVO_NECK_PITCH_MIN, SERVO_NECK_PITCH_INIT - 10);
-      targetWaistYaw = SERVO_WAIST_YAW_INIT + random(-10, 10); // 허리는 거의 정면
+      targetWaistYaw = SERVO_WAIST_YAW_INIT + random(-10, 10) + waistOffset;
       
       moveTo(1, targetPitch, duration);
       moveTo(2, targetWaistYaw, duration);

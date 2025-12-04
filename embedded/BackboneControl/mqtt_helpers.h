@@ -115,12 +115,58 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   
   const char* cmd = doc["command"] | "";
 
+  // ============================================================
+  // 즉시 실행 명령: set_joint (정렬 없이 바로 실행)
+  // ============================================================
   if (strcmp(cmd, "set_joint") == 0) {
     if (doc.containsKey("id") && doc.containsKey("angle") && doc.containsKey("time_ms")) {
       targetServoId = doc["id"];
       targetAngle = doc["angle"];
       moveTimeMs = doc["time_ms"];
+      
+      Serial.printf("Immediate set_joint: id=%d, angle=%d, time_ms=%d\n", targetServoId, targetAngle, moveTimeMs);
+      
+      attachAllServos();
+      
+      // 즉시 실행: 서보 인덱스로 변환 후 moveTo 호출
+      int servoIndex = targetServoId - 1; // ID 1,2,3 -> index 0,1,2
+      if (servoIndex >= 0 && servoIndex < 3) {
+        moveTo(servoIndex, targetAngle, moveTimeMs);
+        Serial.printf("[IMMEDIATE] moveTo servo %d (index %d) to angle %d in %d ms\n", 
+                      targetServoId, servoIndex, targetAngle, moveTimeMs);
+      } else {
+        Serial.printf("[ERROR] Invalid servo ID: %d\n", targetServoId);
+      }
+      
+      // 상태는 COMMAND 모드로 유지하되, 액션은 NONE으로 설정
+      // (애니메이션 완료 후 타임아웃으로 IDLE 복귀)
+      isIdle = false;
+      lastCommandTime = millis();
     }
+    return; // 바로 리턴
+  }
+
+  if (strcmp(cmd, "head_down") == 0) {
+    if (doc.containsKey("angle") && doc.containsKey("time_ms")) {
+      targetHeadAngle = doc["angle"];
+      moveHeadTimeMs = doc["time_ms"];
+    }
+  }
+
+  if (strcmp(cmd, "rotate_waist_idle") == 0) {
+    if (doc.containsKey("angle")) {
+      g_waistIdleCenterAngle = doc["angle"];
+      g_isWaistIdleCustom = true;
+      Serial.printf("Set custom idle waist angle to: %.2f\n", g_waistIdleCenterAngle);
+    }
+    return; // This is not an action, just sets a variable for idle mode
+  }
+
+  if (strcmp(cmd, "reset_waist_idle") == 0) {
+    g_isWaistIdleCustom = false;
+    g_waistIdleCenterAngle = SERVO_WAIST_YAW_INIT;
+    Serial.println("Reset custom idle waist angle to default.");
+    return;
   }
 
   // track_face 또는 track_lost 명령이 아닐 때만 전체 메시지 로그를 출력

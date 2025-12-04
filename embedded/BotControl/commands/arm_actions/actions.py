@@ -10,6 +10,7 @@ from .action_hello import ActionHello
 from .action_scissors import ActionScissors
 from .action_rock import ActionRock
 from .action_paper import ActionPaper
+from .action_rsp import ActionRSP
 from .action_good_morning import ActionGoodMorning
 from .action_good_night import ActionGoodNight
 from .action_hungry import ActionHungry
@@ -18,6 +19,10 @@ from .action_tiger_roar import ActionTigerRoar
 from .action_natural_sway import ActionNaturalSway
 from .action_hello_mini import ActionHelloMini
 from .action_hand_shake import ActionHandShake
+from .action_salute import ActionSalute
+from .action_robot_like import ActionRobotLike
+from .action_cheer_up import ActionCheerUp
+from .action_dance import ActionDance
 
 
 class ArmActions:
@@ -200,6 +205,16 @@ class ArmActions:
             config=self.config,
         ).run(cancel_event=cancel_event)
 
+    def rsp(self, cancel_event=None) -> str:
+        """가위바위보 연속 동작을 수행합니다."""
+        return ActionRSP(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+            send_callback=self._send_callback,
+        ).run(cancel_event=cancel_event)
+
     # -------- 신규 액션들 --------
     def good_morning(self, cancel_event=None) -> str:
         return ActionGoodMorning(
@@ -258,6 +273,46 @@ class ArmActions:
     def hand_shake(self, cancel_event=None) -> str:
         """악수 제스처를 수행합니다."""
         return ActionHandShake(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+            send_callback=self._send_callback,
+        ).run(cancel_event=cancel_event)
+
+    def salute(self, cancel_event=None) -> str:
+        """경례 제스처를 수행합니다."""
+        return ActionSalute(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+            send_callback=self._send_callback,
+        ).run(cancel_event=cancel_event)
+
+    def robot_like(self, cancel_event=None) -> str:
+        """로봇같은 랜덤 움직임을 수행합니다."""
+        return ActionRobotLike(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+            send_callback=self._send_callback,
+        ).run(cancel_event=cancel_event)
+
+    def cheer_up(self, cancel_event=None) -> str:
+        """아자아자 응원 제스처를 수행합니다."""
+        return ActionCheerUp(
+            self.arm,
+            robot_id=self.robot_id,
+            arm_lock=self._arm_lock,
+            config=self.config,
+            send_callback=self._send_callback,
+        ).run(cancel_event=cancel_event)
+
+    def dance(self, cancel_event=None) -> str:
+        """로봇팔 댄스 동작을 수행합니다."""
+        return ActionDance(
             self.arm,
             robot_id=self.robot_id,
             arm_lock=self._arm_lock,

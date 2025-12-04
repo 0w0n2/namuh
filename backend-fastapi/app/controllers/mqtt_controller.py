@@ -16,7 +16,7 @@ def mqtt_controller(
     @router.post(
         "/publish",
         summary="메시지 발행",
-        include_in_schema=False,
+        # include_in_schema=False,
     )
     async def publish_message(
         request: MQTTPublishRequest,

@@ -22,6 +22,7 @@ from app.services.implementation.mqtt_service_impl import MQTTServiceImpl
 
 
 from app.repositories.media_repository import MediaRepository
+from app.utils.faiss_rag_util import FaissRAGUtil
 
 
 class Container(containers.DeclarativeContainer):
@@ -54,6 +55,14 @@ class Container(containers.DeclarativeContainer):
         MQTTClient, settings=settings, logger=logger, redis=redis
     )
 
+    faiss_rag_util = providers.Singleton(
+        lambda settings: FaissRAGUtil(
+            api_key=getattr(settings, "gms_api_key", None),
+            api_url=getattr(settings, "gms_api_url", None),
+        ),
+        settings=settings,
+    )
+
     # Session Factory
     db_session = providers.Factory(
         lambda mysql_instance: mysql_instance.get_session(), mysql_instance=mysql
@@ -79,6 +88,7 @@ class Container(containers.DeclarativeContainer):
         settings=settings,
         logger=logger,
         mqtt_client=mqtt_client,
+        faiss_rag_util=faiss_rag_util,
     )
     s3_service = providers.Singleton(
         S3ServiceImpl,

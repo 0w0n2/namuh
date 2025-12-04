@@ -1,6 +1,7 @@
-import EventTimeline from '../monitoring/EventTimeline'
+// import EventTimeline from '../monitoring/EventTimeline'
 import RobotPOV from '../monitoring/RobotPOV'
 import Scene3D from '../3d/Scene3D'
+import MqttPanel from './MqttPanel'
 
 interface RightPanelProps {
   onToggleSwap: () => void
@@ -9,12 +10,12 @@ interface RightPanelProps {
 
 export default function RightPanel({ onToggleSwap, isRobotInCenter }: RightPanelProps) {
   return (
-    <div className="col-span-1 w-full h-screen bg-black/40 backdrop-blur-md z-10 flex flex-col">
+    <div className="col-span-2 w-full h-screen bg-black/40 backdrop-blur-md z-10 flex flex-col">
       <div className="h-full py-4 pr-4 flex flex-col overflow-y-auto">
         {/* Robot POV */}
         <div className="mb-4">
           <div
-            className="h-[30vh] cursor-pointer"
+            className="h-[50vh] cursor-pointer"
             onDoubleClick={onToggleSwap}
             title="더블클릭하여 중앙 화면과 교체"
           >
@@ -30,7 +31,8 @@ export default function RightPanel({ onToggleSwap, isRobotInCenter }: RightPanel
 
         {/* Event Timeline */}
         <div className="flex-1 min-h-0">
-          <EventTimeline />
+          {/* <EventTimeline /> */}
+          <MqttPanel />
         </div>
 
         {/* AI Inference Results */}

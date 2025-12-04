@@ -1,4 +1,4 @@
-import RobotStateMachine from '../robot/RobotStateMachine'
+// import RobotStateMachine from '../robot/RobotStateMachine'
 // import VoiceMonitor from '../voice/VoiceMonitor'
 // import RobotArmController from '../robot/RobotArmController'
 import SystemStatus from '../monitoring/SystemStatus'
@@ -14,16 +14,16 @@ export default function LeftPanel({}: LeftPanelProps) {
   // const { leftArm, rightArm, connectionStatus } = useMqttRobot()
   return (
     // 🔹 그리드에서 주어진 높이를 꽉 채우도록 설정
-    <div className="col-span-1 w-full h-full min-h-0 z-0">
+    <div className="col-span-1 w-[50%] min-h-0 z-0 absolute z-99 bottom-0 left-0">
       {/* 🔹 내부를 세로 flex 레이아웃으로 만들고 전체 높이 채우기 */}
       <div className="py-4 pl-4 h-full flex flex-col space-y-6">
         {/* System Status – 내용만큼만 높이 사용 */}
         <SystemStatus />
 
         {/* Robot State Machine – 남은 공간 전체를 차지 */}
-        <div className="flex-1 min-h-0">
+        {/* <div className="flex-1 min-h-0">
           <RobotStateMachine />
-        </div>
+        </div> */}
 
         {/* Voice Monitor (STT/TTS) */}
         {/* <h2 className="text-lg font-semibold text-cyan-400 mb-4">Voice Monitor</h2>

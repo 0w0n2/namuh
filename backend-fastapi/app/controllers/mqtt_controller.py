@@ -13,8 +13,14 @@ def mqtt_controller(
 ) -> APIRouter:
     router = APIRouter(prefix="/mqtt", tags=["MQTT"])
 
-    @router.post("/publish", summary="메시지 발행")
-    async def publish_message(request: MQTTPublishRequest):
+    @router.post(
+        "/publish",
+        summary="메시지 발행",
+        # include_in_schema=False,
+    )
+    async def publish_message(
+        request: MQTTPublishRequest,
+    ):
         await mqtt_service.publish_message(request)
         return BaseResponse.success_response(
             message="메시지 발행 성공",

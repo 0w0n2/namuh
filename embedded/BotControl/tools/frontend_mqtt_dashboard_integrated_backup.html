@@ -297,24 +297,143 @@
 					</div>
 
 					<div class="row card" style="margin-top: 12px">
+						<div style="display: flex; flex-direction: column; gap: 16px">
+							<div>
+								<strong class="card-title">🤖 Robot Arm Commands</strong>
+								<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px">
+									<button id="cmdStartTrack" class="btn">Start Tracking</button>
+									<button id="cmdStopTrack" class="btn">Stop Tracking</button>
+									<button id="cmdInit" class="btn">Init Pose</button>
+									<button id="cmdHeart" class="btn">Make Heart</button>
+									<button id="cmdHug" class="btn">Make Hug</button>
+									<button id="cmdHello" class="btn">안녕?</button>
+									<button id="cmdHelloMini" class="btn">작은 안녕</button>
+									<button id="cmdHandShake" class="btn">악수</button>
+									<button id="cmdScissors" class="btn">가위</button>
+									<button id="cmdRock" class="btn">바위</button>
+									<button id="cmdPaper" class="btn">보</button>
+									<button id="cmdGoodMorning" class="btn">굿모닝</button>
+									<button id="cmdGoodNight" class="btn">굿나잇</button>
+									<button id="cmdHungry" class="btn">배고파</button>
+									<button id="cmdAteAll" class="btn">다먹었어!</button>
+									<button id="cmdRoar" class="btn">어흥</button>
+									<button id="cmdStartFollow" class="btn">Start Follow</button>
+									<button id="cmdEndFollow" class="btn">End Follow</button>
+								</div>
+							</div>
+							<div>
+								<strong class="card-title">🎯 Head/Waist Commands</strong>
+								<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px">
+									<button id="cmdLookingCenter" class="btn">Looking Center</button>
+									<button id="cmdLookingCenterEnd" class="btn">Looking Center End</button>
+									<button id="cmdCallTori" class="btn">Call Tori</button>
+								</div>
+							</div>
+							<div>
+								<strong class="card-title">👁️ Head Position Matrix (7x7)</strong>
+								<div id="headMatrix" style="display: grid; grid-template-columns: repeat(7, 40px); grid-template-rows: repeat(7, 40px); gap: 4px; margin-top: 8px; justify-content: start">
+									<!-- 7x7 버튼이 JavaScript로 생성됩니다 -->
+								</div>
+								<div style="margin-top: 8px; font-size: 12px; color: #666">
+									<span>좌우: 10° ~ 170° (중앙 90°) | 상하: 45° ~ 110° (중앙 75°)</span>
+								</div>
+							</div>
+							<div>
+								<strong class="card-title">🔄 Waist Position (7 steps)</strong>
+								<div id="waistMatrix" style="display: grid; grid-template-columns: repeat(7, 50px); gap: 4px; margin-top: 8px; justify-content: start">
+									<!-- 7개 버튼이 JavaScript로 생성됩니다 -->
+								</div>
+								<div style="margin-top: 8px; font-size: 12px; color: #666">
+									<span>허리 회전: 30° ~ 150° (중앙 90°)</span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="row card" style="margin-top: 12px">
 						<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
-							<strong class="card-title">Commands (broadcast to both)</strong>
-							<button id="cmdStartTrack" class="btn">Start Tracking</button>
-							<button id="cmdStopTrack" class="btn">Stop Tracking</button>
-							<button id="cmdInit" class="btn">Init Pose</button>
-							<button id="cmdHeart" class="btn">Make Heart</button>
-							<button id="cmdHug" class="btn">Make Hug</button>
-							<button id="cmdHello" class="btn">안녕?</button>
-							<button id="cmdScissors" class="btn">가위</button>
-							<button id="cmdRock" class="btn">바위</button>
-							<button id="cmdPaper" class="btn">보</button>
-							<button id="cmdGoodMorning" class="btn">굿모닝</button>
-							<button id="cmdGoodNight" class="btn">굿나잇</button>
-							<button id="cmdHungry" class="btn">배고파</button>
-							<button id="cmdAteAll" class="btn">다먹었어!</button>
-							<span style="width: 1px; height: 20px; background: #ddd"></span>
-							<button id="cmdStartFollow" class="btn">Start Follow</button>
-							<button id="cmdEndFollow" class="btn">End Follow</button>
+							<strong class="card-title">Natural Sway (자연스러운 움직임)</strong>
+							<button id="btnStartNaturalSway" class="btn btn-primary">Start Natural Sway</button>
+							<button id="btnStopNaturalSway" class="btn">Stop Natural Sway</button>
+							<span id="naturalSwayStatus" class="pill" style="background: #f3f4f6; color: #6b7280; border: 1px solid #d1d5db">OFF</span>
+						</div>
+					</div>
+
+					<div class="row card" style="margin-top: 12px">
+						<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+							<strong class="card-title">Custom Command</strong>
+							<input type="text" id="customCommandInput" placeholder="Enter command (e.g., custom_action)" style="flex: 1; min-width: 200px" />
+							<button id="btnSendCustomCommand" class="btn btn-primary">Send Custom Command</button>
+						</div>
+					</div>
+
+					<div class="row card" style="margin-top: 12px">
+						<div style="display: flex; flex-direction: column; gap: 12px">
+							<strong class="card-title">Custom MQTT Message</strong>
+							<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+								<span class="label">Topic:</span>
+								<label style="display: flex; align-items: center; gap: 4px">
+									<input type="radio" name="customTopic" value="cmdAll" checked />
+									<span>Command (All)</span>
+								</label>
+								<label style="display: flex; align-items: center; gap: 4px">
+									<input type="radio" name="customTopic" value="cmdLeft" />
+									<span>Command (Left)</span>
+								</label>
+								<label style="display: flex; align-items: center; gap: 4px">
+									<input type="radio" name="customTopic" value="cmdRight" />
+									<span>Command (Right)</span>
+								</label>
+								<label style="display: flex; align-items: center; gap: 4px">
+									<input type="radio" name="customTopic" value="cmdBackbone" />
+									<span>Command (Backbone)</span>
+								</label>
+								<label style="display: flex; align-items: center; gap: 4px">
+									<input type="radio" name="customTopic" value="joint" />
+									<span>Joint</span>
+								</label>
+								<label style="display: flex; align-items: center; gap: 4px">
+									<input type="radio" name="customTopic" value="event" />
+									<span>Event</span>
+								</label>
+							</div>
+							<div style="display: flex; flex-direction: column; gap: 8px">
+								<label class="label">JSON Payload:</label>
+								<textarea
+									id="customMqttJson"
+									rows="6"
+									style="padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-family: ui-monospace, monospace; font-size: 13px; resize: vertical"
+									placeholder='{"type": "command", "command": "your_action", "who": "backend"}'
+								></textarea>
+							</div>
+							<div>
+								<button id="btnSendCustomMqtt" class="btn btn-primary">Send Custom MQTT</button>
+							</div>
+						</div>
+					</div>
+
+					<div class="row card" style="margin-top: 12px">
+						<div style="display: flex; flex-direction: column; gap: 10px">
+							<strong class="card-title">Torque Control</strong>
+							<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+								<span class="pill">Left (robot_left)</span>
+								<button id="torqueLeftOn" class="btn btn-primary">Torque ON</button>
+								<button id="torqueLeftOff" class="btn btn-danger">Torque OFF</button>
+							</div>
+							<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+								<span class="pill">Right (robot_right)</span>
+								<button id="torqueRightOn" class="btn btn-primary">Torque ON</button>
+								<button id="torqueRightOff" class="btn btn-danger">Torque OFF</button>
+							</div>
+						</div>
+					</div>
+
+					<div class="row card" style="margin-top: 12px">
+						<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+							<strong class="card-title">Send Text</strong>
+							<button id="sendGoodMorning" class="btn btn-primary">굿모닝</button>
+							<button id="sendDoExercise" class="btn btn-primary">체조하자</button>
+							<button id="sendMakeHug" class="btn btn-primary">안아줘</button>
 						</div>
 					</div>
 
@@ -561,6 +680,7 @@
 			const logFrontendEl = $("logFrontend");
 			const logStatusEl = $("logStatus");
 			const logSpringBootEl = $("logSpringBoot");
+			const naturalSwayStatusEl = $("naturalSwayStatus");
 
 			let client = null;
 			let topics = { base: null, cmdAll: null, joint: null, event: null, cmdForRobot: (rid) => "" };
@@ -568,7 +688,13 @@
 				robot_left: { dragging: new Set(), timers: new Map() },
 				robot_right: { dragging: new Set(), timers: new Map() },
 			};
-
+			let isNaturalSwayActive = false;
+			// 현재 머리/허리 각도 추적
+			const currentBackboneAngles = {
+				neckYaw: 90,
+				neckPitch: 75,
+				waistYaw: 90,
+			};
 			function setStatus(text) {
 				statusEl.textContent = text;
 				statusEl.classList.remove("connected", "disconnected");
@@ -607,6 +733,21 @@
 				appendLog(logSpringBootEl, msg, ok, asClass);
 			}
 
+			function updateNaturalSwayStatus(active) {
+				isNaturalSwayActive = active;
+				if (active) {
+					naturalSwayStatusEl.textContent = "ON";
+					naturalSwayStatusEl.style.background = "#d1fae5";
+					naturalSwayStatusEl.style.color = "#065f46";
+					naturalSwayStatusEl.style.borderColor = "#6ee7b7";
+				} else {
+					naturalSwayStatusEl.textContent = "OFF";
+					naturalSwayStatusEl.style.background = "#f3f4f6";
+					naturalSwayStatusEl.style.color = "#6b7280";
+					naturalSwayStatusEl.style.borderColor = "#d1d5db";
+				}
+			}
+
 			$("btnClearSend").onclick = () => (logSendEl.innerHTML = "");
 			$("btnClearStatus").onclick = () => (logStatusEl.innerHTML = "");
 			$("btnClearLeft").onclick = () => (logLeftEl.innerHTML = "");
@@ -621,6 +762,7 @@
 				topics.joint = `${base}/robot/joint`;
 				topics.event = `${base}/robot/event`;
 				topics.cmdForRobot = (rid) => `${base}/robot/${rid}/command`;
+				topics.cmdBackbone = `${base}/robot/robot_backbone/command`;
 			}
 
 			function connect() {
@@ -657,6 +799,10 @@
 				function handleMessage(topic, payload) {
 					const { data, raw } = safeParse(payload);
 					const cls = classify(data);
+
+					// Natural Sway 상태 업데이트
+					handleNaturalSwayMessage(data);
+
 					if (isJointMessage(topic, data)) {
 						renderJointState(data);
 						logFrontend(`recv ${topic}: ${raw}`, true, "recv");
@@ -698,9 +844,34 @@
 					else if (rid === "robot_right") logRight(msg, true, cls);
 					else logSend(msg, true, cls);
 				}
+				function handleNaturalSwayMessage(d) {
+					if (d && d.type === "progress" && d.action === "natural_sway") {
+						if (d.status === "started") {
+							updateNaturalSwayStatus(true);
+						} else if (d.status === "stopped") {
+							updateNaturalSwayStatus(false);
+						}
+					} else if (d && d.type === "result" && (d.command === "start_natural_sway" || d.command === "stop_natural_sway")) {
+						if (d.status === "started" || d.status === "already_running") {
+							updateNaturalSwayStatus(true);
+						} else if (d.status === "stopped" || d.status === "not_running") {
+							updateNaturalSwayStatus(false);
+						}
+					}
+				}
 				function renderJointState(d) {
 					const rid = d.robot_id || "unknown";
 					const a = d.angles;
+
+					// Backbone 각도 업데이트 (robot_id가 "robot_backbone"인 경우)
+					if (rid === "robot_backbone" && a && a.length >= 3) {
+						if (a[0] !== null && a[0] !== undefined) currentBackboneAngles.neckYaw = a[0];
+						if (a[1] !== null && a[1] !== undefined) currentBackboneAngles.neckPitch = a[1];
+						if (a[2] !== null && a[2] !== undefined) currentBackboneAngles.waistYaw = a[2];
+						updateMatrixHighlight();
+						return;
+					}
+
 					const prefix = rid === "robot_left" ? "l" : rid === "robot_right" ? "r" : null;
 					if (!prefix) return;
 					const state = sliderState[rid];
@@ -779,6 +950,29 @@
 				logSend("send command: " + command, true, "send");
 			}
 
+			function sendText(command) {
+				let text = "";
+				if (command == "good_morning") {
+					text = "굿모닝";
+				} else if (command == "do_exercise") {
+					text = "체조하자";
+				} else if (command == "make_hug") {
+					text = "안아줘";
+				}
+				const res = fetch("https://api.buriburi.monster/fastapi/v1/stt-tts/text-to-text", {
+					method: "POST",
+					mode: "no-cors",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify({ text: text }),
+				});
+				return res.json();
+			}
+			$("sendGoodMorning").onclick = () => sendText("good_morning");
+			$("sendDoExercise").onclick = () => sendText("do_exercise");
+			$("sendMakeHug").onclick = () => sendText("make_hug");
+
 			$("btnConnect").onclick = connect;
 			$("btnDisconnect").onclick = disconnect;
 
@@ -788,6 +982,8 @@
 			$("cmdHeart").onclick = () => publishBroadcast({ type: "command", command: "make_heart", who: "backend" });
 			$("cmdHug").onclick = () => publishBroadcast({ type: "command", command: "make_hug", who: "backend" });
 			$("cmdHello").onclick = () => publishBroadcast({ type: "command", command: "make_hello", who: "backend" });
+			$("cmdHelloMini").onclick = () => publishBroadcast({ type: "command", command: "hello_mini", who: "backend" });
+			$("cmdHandShake").onclick = () => publishBroadcast({ type: "command", command: "hand_shake", who: "backend" });
 			$("cmdScissors").onclick = () => publishBroadcast({ type: "command", command: "scissors", who: "backend" });
 			$("cmdRock").onclick = () => publishBroadcast({ type: "command", command: "rock", who: "backend" });
 			$("cmdPaper").onclick = () => publishBroadcast({ type: "command", command: "paper", who: "backend" });
@@ -795,12 +991,102 @@
 			$("cmdGoodNight").onclick = () => publishBroadcast({ type: "command", command: "good_night", who: "backend" });
 			$("cmdHungry").onclick = () => publishBroadcast({ type: "command", command: "hungry", who: "backend" });
 			$("cmdAteAll").onclick = () => publishBroadcast({ type: "command", command: "ate_all", who: "backend" });
+			$("cmdRoar").onclick = () => publishBroadcast({ type: "command", command: "tiger_roar", who: "backend" });
+			$("cmdLookingCenter").onclick = () => publishBroadcast({ type: "command", command: "looking_center", who: "backend" });
+			$("cmdLookingCenterEnd").onclick = () => publishBroadcast({ type: "command", command: "looking_center_end", who: "backend" });
+			$("cmdCallTori").onclick = () => publishBroadcast({ type: "command", command: "call_tori", who: "backend" });
 			$("cmdStartFollow").onclick = () => {
 				const tRaw = document.getElementById("r_set_joint_ms")?.value;
 				const time_ms = Math.max(0, Number.parseInt(tRaw, 10) || 160);
 				publishBroadcast({ type: "command", command: "start_follow", leader: "robot_left", follower: "robot_right", time_ms, who: "backend" });
 			};
 			$("cmdEndFollow").onclick = () => publishBroadcast({ type: "command", command: "end_follow", who: "backend" });
+
+			function sendTorqueCommand(rid, enable) {
+				const command = enable ? "torque_on" : "torque_off";
+				publishTo(rid, { type: "command", command, who: "frontend" });
+			}
+
+			$("torqueLeftOn").onclick = () => sendTorqueCommand("robot_left", true);
+			$("torqueLeftOff").onclick = () => sendTorqueCommand("robot_left", false);
+			$("torqueRightOn").onclick = () => sendTorqueCommand("robot_right", true);
+			$("torqueRightOff").onclick = () => sendTorqueCommand("robot_right", false);
+
+			$("btnStartNaturalSway").onclick = () => {
+				publishBroadcast({ type: "command", command: "start_natural_sway", who: "backend" });
+				logSend("send command: start_natural_sway", true, "send");
+			};
+			$("btnStopNaturalSway").onclick = () => {
+				publishBroadcast({ type: "command", command: "stop_natural_sway", who: "backend" });
+				logSend("send command: stop_natural_sway", true, "send");
+			};
+
+			$("btnSendCustomCommand").onclick = () => {
+				const customCmd = $("customCommandInput").value.trim();
+				if (!customCmd) {
+					logSend("error: custom command is empty", false);
+					return;
+				}
+				publishBroadcast({ type: "command", command: customCmd, who: "backend" });
+				logSend("send custom command: " + customCmd, true, "send");
+			};
+
+			$("customCommandInput").addEventListener("keypress", (e) => {
+				if (e.key === "Enter") {
+					$("btnSendCustomCommand").click();
+				}
+			});
+
+			$("btnSendCustomMqtt").onclick = () => {
+				const jsonText = $("customMqttJson").value.trim();
+				if (!jsonText) {
+					logSend("error: JSON payload is empty", false);
+					return;
+				}
+				let payload;
+				try {
+					payload = JSON.parse(jsonText);
+				} catch (e) {
+					logSend("error: invalid JSON - " + e.message, false);
+					return;
+				}
+				const selectedTopic = document.querySelector('input[name="customTopic"]:checked')?.value || "cmdAll";
+				if (!client) {
+					logSend("mqtt not connected", false);
+					return;
+				}
+				let targetTopic;
+				switch (selectedTopic) {
+					case "cmdAll":
+						targetTopic = topics.cmdAll;
+						break;
+					case "cmdLeft":
+						targetTopic = topics.cmdForRobot("robot_left");
+						break;
+					case "cmdRight":
+						targetTopic = topics.cmdForRobot("robot_right");
+						break;
+					case "cmdBackbone":
+						targetTopic = topics.cmdBackbone;
+						break;
+					case "joint":
+						targetTopic = topics.joint;
+						break;
+					case "event":
+						targetTopic = topics.event;
+						break;
+					default:
+						logSend("error: unknown topic selection", false);
+						return;
+				}
+				try {
+					const payloadStr = JSON.stringify(payload);
+					client.publish(targetTopic, payloadStr);
+					logSend(`send ${targetTopic}: ${payloadStr}`, true, "send");
+				} catch (e) {
+					logSend("publish error: " + e.message, false);
+				}
+			};
 
 			globalThis.nudgeLeft = function (id, delta) {
 				publishTo("robot_left", { type: "command", command: "nudge_joint", id, delta, who: "backend" });
@@ -863,6 +1149,202 @@
 
 			bindSliders("l", "robot_left");
 			bindSliders("r", "robot_right");
+
+			// ===== 7x7 Head Position Matrix =====
+			function createHeadMatrix() {
+				const matrixEl = document.getElementById("headMatrix");
+				if (!matrixEl) return;
+
+				// Neck Yaw: 10 ~ 170 (중앙 90)
+				// Neck Pitch: 45 ~ 110 (중앙 75)
+				const yawMin = 10,
+					yawMax = 170,
+					yawCenter = 90;
+				const pitchMin = 45,
+					pitchMax = 110,
+					pitchCenter = 75;
+
+				// 7단계로 분할
+				const yawSteps = [];
+				const pitchSteps = [];
+				for (let i = 0; i < 7; i++) {
+					yawSteps.push(Math.round(yawMin + ((yawMax - yawMin) * i) / 6));
+					pitchSteps.push(Math.round(pitchMin + ((pitchMax - pitchMin) * i) / 6));
+				}
+
+				// 7x7 매트릭스 생성 (row=pitch, col=yaw)
+				for (let row = 0; row < 7; row++) {
+					for (let col = 0; col < 7; col++) {
+						const btn = document.createElement("button");
+						btn.className = "btn head-matrix-btn";
+						btn.style.cssText = "padding: 0; width: 40px; height: 40px; font-size: 10px; margin: 0";
+
+						const yaw = yawSteps[6 - col]; // 좌우 반전: 왼쪽 버튼 → 왼쪽 보기
+						const pitch = pitchSteps[6 - row]; // 위쪽이 작은 각도(위로), 아래쪽이 큰 각도(아래로)
+
+						// data 속성에 각도 저장
+						btn.dataset.yaw = yaw;
+						btn.dataset.pitch = pitch;
+
+						// 중앙 표시
+						if (row === 3 && col === 3) {
+							btn.textContent = "C";
+							btn.title = `Center (Yaw: ${yaw}°, Pitch: ${pitch}°)`;
+						} else {
+							btn.textContent = "•";
+							btn.title = `Yaw: ${yaw}°, Pitch: ${pitch}°`;
+						}
+
+						btn.onclick = () => {
+							if (!client) {
+								logSend("mqtt not connected", false);
+								return;
+							}
+							const payload = JSON.stringify({
+								type: "command",
+								command: "set_joint",
+								id: 1, // Neck Yaw
+								angle: yaw,
+								time_ms: 500,
+								who: "frontend",
+							});
+							client.publish(topics.cmdBackbone, payload);
+							logSend(`send ${topics.cmdBackbone}: ${payload}`, true, "send");
+
+							const payload2 = JSON.stringify({
+								type: "command",
+								command: "set_joint",
+								id: 2, // Neck Pitch
+								angle: pitch,
+								time_ms: 500,
+								who: "frontend",
+							});
+							client.publish(topics.cmdBackbone, payload2);
+							logSend(`send ${topics.cmdBackbone}: ${payload2}`, true, "send");
+						};
+
+						matrixEl.appendChild(btn);
+					}
+				}
+			}
+
+			// ===== 7-Step Waist Position Matrix =====
+			function createWaistMatrix() {
+				const matrixEl = document.getElementById("waistMatrix");
+				if (!matrixEl) return;
+
+				// Waist Yaw: 30 ~ 150 (중앙 90)
+				const waistMin = 30,
+					waistMax = 150;
+
+				// 7단계로 분할
+				const waistSteps = [];
+				for (let i = 0; i < 7; i++) {
+					waistSteps.push(Math.round(waistMin + ((waistMax - waistMin) * i) / 6));
+				}
+
+				// 7개 버튼 생성
+				for (let i = 0; i < 7; i++) {
+					const btn = document.createElement("button");
+					btn.className = "btn waist-matrix-btn";
+					btn.style.cssText = "padding: 8px; width: 50px; height: 40px; font-size: 11px; margin: 0";
+
+					const waist = waistSteps[6 - i]; // 좌우 반전: 왼쪽 버튼 → 왼쪽 회전
+
+					// data 속성에 각도 저장
+					btn.dataset.waist = waist;
+
+					// 중앙 표시
+					if (i === 3) {
+						btn.textContent = `C\n${waist}°`;
+						btn.title = `Center (${waist}°)`;
+					} else {
+						btn.textContent = `${waist}°`;
+						btn.title = `Waist: ${waist}°`;
+					}
+
+					btn.onclick = () => {
+						if (!client) {
+							logSend("mqtt not connected", false);
+							return;
+						}
+						const payload = JSON.stringify({
+							type: "command",
+							command: "set_joint",
+							id: 3, // Waist Yaw
+							angle: waist,
+							time_ms: 500,
+							who: "frontend",
+						});
+						client.publish(topics.cmdBackbone, payload);
+						logSend(`send ${topics.cmdBackbone}: ${payload}`, true, "send");
+					};
+
+					matrixEl.appendChild(btn);
+				}
+			}
+
+			// ===== 매트릭스 하이라이트 업데이트 =====
+			function updateMatrixHighlight() {
+				// 머리 매트릭스 업데이트
+				const headBtns = document.querySelectorAll(".head-matrix-btn");
+				let closestHeadBtn = null;
+				let minHeadDist = Infinity;
+
+				headBtns.forEach((btn) => {
+					const yaw = parseFloat(btn.dataset.yaw);
+					const pitch = parseFloat(btn.dataset.pitch);
+					const dist = Math.sqrt(Math.pow(yaw - currentBackboneAngles.neckYaw, 2) + Math.pow(pitch - currentBackboneAngles.neckPitch, 2));
+
+					if (dist < minHeadDist) {
+						minHeadDist = dist;
+						closestHeadBtn = btn;
+					}
+
+					// 기본 스타일로 리셋
+					btn.style.background = "";
+					btn.style.borderColor = "";
+					btn.style.color = "";
+				});
+
+				// 가장 가까운 버튼 하이라이트
+				if (closestHeadBtn) {
+					closestHeadBtn.style.background = "#10b981";
+					closestHeadBtn.style.borderColor = "#059669";
+					closestHeadBtn.style.color = "#fff";
+				}
+
+				// 허리 매트릭스 업데이트
+				const waistBtns = document.querySelectorAll(".waist-matrix-btn");
+				let closestWaistBtn = null;
+				let minWaistDist = Infinity;
+
+				waistBtns.forEach((btn) => {
+					const waist = parseFloat(btn.dataset.waist);
+					const dist = Math.abs(waist - currentBackboneAngles.waistYaw);
+
+					if (dist < minWaistDist) {
+						minWaistDist = dist;
+						closestWaistBtn = btn;
+					}
+
+					// 기본 스타일로 리셋
+					btn.style.background = "";
+					btn.style.borderColor = "";
+					btn.style.color = "";
+				});
+
+				// 가장 가까운 버튼 하이라이트
+				if (closestWaistBtn) {
+					closestWaistBtn.style.background = "#10b981";
+					closestWaistBtn.style.borderColor = "#059669";
+					closestWaistBtn.style.color = "#fff";
+				}
+			}
+
+			createHeadMatrix();
+			createWaistMatrix();
+			updateMatrixHighlight();
 		</script>
 	</body>
 </html>

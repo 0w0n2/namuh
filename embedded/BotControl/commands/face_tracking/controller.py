@@ -25,6 +25,7 @@ class FaceTrackingController:
         arm_device,  # Arm_Lib.Arm_Device()
         camera_index: int = 0,
         update_interval_ms: int = 200,
+        control_config: Optional[dict] = None,
     ):
         self._arm = arm_device
         self._camera_index = camera_index
@@ -42,6 +43,44 @@ class FaceTrackingController:
         # 공용 PID 구현 사용(face_follow.py와 일관)
         self._pid_x = PID.PositionalPID(0.25, 0.1, 0.05)
         self._pid_y = PID.PositionalPID(0.25, 0.1, 0.05)
+
+        mount_cfg = {}
+        if isinstance(control_config, dict):
+            ft_cfg = control_config.get("face_tracking")
+            if isinstance(ft_cfg, dict):
+                mount_cfg = ft_cfg.get("mount") or ft_cfg
+
+        self._mount_mode = str(mount_cfg.get("mode", "tabletop")).lower()
+        self._mount_alpha = float(mount_cfg.get("filter_alpha", 0.25))
+        self._mount_s1_base = float(mount_cfg.get("s1_base", 110.0))
+        self._mount_s1_gain = float(mount_cfg.get("s1_gain", 35.0))
+        self._mount_s1_min = float(mount_cfg.get("s1_min", 30.0))
+        self._mount_s1_max = float(mount_cfg.get("s1_max", 160.0))
+        self._mount_s2_base = float(mount_cfg.get("s2_base", 140.0))
+        self._mount_s2_gain = float(mount_cfg.get("s2_gain", 45.0))
+        self._mount_s2_min = float(mount_cfg.get("s2_min", 40.0))
+        self._mount_s2_max = float(mount_cfg.get("s2_max", 170.0))
+        self._mount_s3_base = float(mount_cfg.get("s3_base", 70.0))
+        self._mount_s3_gain = float(mount_cfg.get("s3_gain", 0.4))
+        self._mount_s3_min = float(mount_cfg.get("s3_min", 40.0))
+        self._mount_s3_max = float(mount_cfg.get("s3_max", 110.0))
+        self._mount_s4_base = float(mount_cfg.get("s4_base", 70.0))
+        self._mount_s4_gain = float(mount_cfg.get("s4_gain", 0.4))
+        self._mount_s4_min = float(mount_cfg.get("s4_min", 40.0))
+        self._mount_s4_max = float(mount_cfg.get("s4_max", 110.0))
+        self._mount_s5_base = float(mount_cfg.get("s5_base", 180.0))
+        self._mount_s6_base = float(mount_cfg.get("s6_base", 180.0))
+        start_pose_cfg = mount_cfg.get("start_pose")
+        if (
+            isinstance(start_pose_cfg, (list, tuple))
+            and len(start_pose_cfg) == 6
+            and all(isinstance(v, (int, float)) for v in start_pose_cfg)
+        ):
+            self._start_pose = [int(v) for v in start_pose_cfg]
+        else:
+            self._start_pose = [90, 115, 25, 25, 180, 180]
+        self._start_pose_time = int(mount_cfg.get("start_pose_time", 800))
+        self._mapped_angles = [None] * 6
 
         # 이 컨트롤러와 같은 폴더의 캐스케이드를 우선 로드하고, 없으면 cv2 기본 경로 사용
         local_dir = os.path.dirname(os.path.abspath(__file__))
@@ -68,6 +107,7 @@ class FaceTrackingController:
             self._thread = threading.Thread(
                 target=self._run, name="FaceTrackingThread", daemon=True
             )
+            self._apply_start_pose()
             self._thread.start()
             return True
 
@@ -93,6 +133,107 @@ class FaceTrackingController:
             except Exception:
                 pass
 
+    def _apply_start_pose(self):
+        if self._arm is None or not self._start_pose:
+            return
+        try:
+            if self._arm_lock is not None:
+                with self._arm_lock:
+                    self._arm.Arm_serial_servo_write6_array(
+                        self._start_pose, self._start_pose_time
+                    )
+            else:
+                self._arm.Arm_serial_servo_write6_array(
+                    self._start_pose, self._start_pose_time
+                )
+            for idx, val in enumerate(self._start_pose):
+                if idx < len(self._mapped_angles):
+                    self._mapped_angles[idx] = float(val)
+        except Exception:
+            pass
+
+    @staticmethod
+    def _clamp(value: float, lower: float, upper: float) -> float:
+        return max(lower, min(upper, value))
+
+    def _smooth_angle(self, idx: int, target: float) -> float:
+        alpha = max(0.0, min(1.0, self._mount_alpha))
+        prev = self._mapped_angles[idx]
+        if prev is None or alpha == 0.0:
+            self._mapped_angles[idx] = target
+            return target
+        value = prev + alpha * (target - prev)
+        self._mapped_angles[idx] = value
+        return value
+
+    def _map_joints(
+        self,
+        point_x: float,
+        point_y: float,
+        fallback: Optional[list],
+    ) -> Optional[list]:
+        if fallback is None:
+            return None
+
+        # 추적 중 S5/S6는 항상 180도로 유지
+        if len(fallback) >= 6:
+            fallback[4] = 180
+            fallback[5] = 180
+
+        if self._mount_mode not in {"arm_left", "arm_right"}:
+            return fallback
+
+        offset_x = (320.0 - point_x) / 320.0
+        offset_y = (240.0 - point_y) / 240.0
+        offset_x = max(-1.5, min(1.5, offset_x))
+        offset_y = max(-1.5, min(1.5, offset_y))
+
+        s2 = self._clamp(
+            self._mount_s2_base + offset_x * self._mount_s2_gain,
+            self._mount_s2_min,
+            self._mount_s2_max,
+        )
+
+        if self._mount_mode == "arm_left":
+            s1_offset = -offset_y
+        else:  # arm_right
+            s1_offset = offset_y
+
+        s1 = self._clamp(
+            self._mount_s1_base + s1_offset * self._mount_s1_gain,
+            self._mount_s1_min,
+            self._mount_s1_max,
+        )
+
+        delta = s1 - self._mount_s1_base
+        s3 = self._clamp(
+            self._mount_s3_base + delta * self._mount_s3_gain,
+            self._mount_s3_min,
+            self._mount_s3_max,
+        )
+        s4 = self._clamp(
+            self._mount_s4_base + delta * self._mount_s4_gain,
+            self._mount_s4_min,
+            self._mount_s4_max,
+        )
+
+        mapped = [
+            int(round(self._smooth_angle(0, s1))),
+            int(round(self._smooth_angle(1, s2))),
+            int(round(self._smooth_angle(2, s3))),
+            int(round(self._smooth_angle(3, s4))),
+            int(round(self._mount_s5_base)),
+            int(round(self._mount_s6_base)),
+        ]
+        return mapped
+
+    def _rate_limit_pair(self, joints: Optional[list]) -> Optional[Tuple[int, int]]:
+        if joints is None:
+            return None
+        if self._mount_mode in {"arm_left", "arm_right"}:
+            return int(joints[0]), int(joints[1])
+        return int(joints[0]), int(joints[2]) * 2
+
     def _run(self):
         cap = cv.VideoCapture(self._camera_index)
         try:
@@ -107,8 +248,7 @@ class FaceTrackingController:
                 return
             last_emit = 0.0
             last_cmd = 0.0
-            last_servox: Optional[int] = None
-            last_servoy: Optional[int] = None
+            last_pair: Optional[Tuple[int, int]] = None
             min_cmd_interval = 0.15  # 초 단위. 서보 명령 빈도를 제한
             min_angle_delta = 1  # 도(degree) 단위. 미세 조정은 무시
             interval_s = self._update_interval_ms / 1000.0
@@ -129,21 +269,28 @@ class FaceTrackingController:
                     x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
                     if w >= 10 and h >= 10:
                         bbox = (int(x), int(y), int(w), int(h))
-                        # 얼굴 중심 좌표
-                        cx = x + w / 2.0
-                        cy = y + h / 2.0
+                        point_x = x + w / 2.0
+                        point_y = y + h / 2.0
 
-                        # 중심 주변 데드존(dead zone)
-                        dead_x = (260, 380)
-                        dead_y = (180, 300)
+                        dead_zone_hit = 260 < x < 380 and 180 < y < 300
+                        move_block_x = 1 if dead_zone_hit else 0
+                        move_block_y = 1 if dead_zone_hit else 0
 
                         # X축(팬) 갱신
                         if not (
-                            (self._target_servox >= 180 and cx <= 320)
-                            or (self._target_servox <= 0 and cx >= 320)
+                            (
+                                self._target_servox >= 180
+                                and point_x <= 320
+                                and move_block_x == 1
+                            )
+                            or (
+                                self._target_servox <= 0
+                                and point_x >= 320
+                                and move_block_x == 1
+                            )
                         ):
-                            if not (dead_x[0] <= cx <= dead_x[1]):
-                                self._pid_x.SystemOutput = cx
+                            if move_block_x == 0:
+                                self._pid_x.SystemOutput = point_x
                                 self._pid_x.SetStepSignal(320)
                                 self._pid_x.SetInertiaTime(0.01, 0.1)
                                 target_valuex = int(1500 + self._pid_x.SystemOutput)
@@ -155,11 +302,19 @@ class FaceTrackingController:
 
                         # Y축(틸트) 갱신
                         if not (
-                            (self._target_servoy >= 180 and cy <= 240)
-                            or (self._target_servoy <= 0 and cy >= 240)
+                            (
+                                self._target_servoy >= 180
+                                and point_y <= 240
+                                and move_block_y == 1
+                            )
+                            or (
+                                self._target_servoy <= 0
+                                and point_y >= 240
+                                and move_block_y == 1
+                            )
                         ):
-                            if not (dead_y[0] <= cy <= dead_y[1]):
-                                self._pid_y.SystemOutput = cy
+                            if move_block_y == 0:
+                                self._pid_y.SystemOutput = point_y
                                 self._pid_y.SetStepSignal(240)
                                 self._pid_y.SetInertiaTime(0.01, 0.1)
                                 target_valuey = int(1500 + self._pid_y.SystemOutput)
@@ -179,33 +334,36 @@ class FaceTrackingController:
                             90,
                             30,
                         ]
-                        # 서보 명령에 레이트 리밋을 적용하고, 미세한 변경은 무시하여 떨림(jitter) 방지
-                        now_cmd = time.time()
-                        sx = int(joints[0])
-                        sy = int(joints[2]) * 2  # 절반 적용 전의 원래 servoy를 근사
-                        should_send = False
-                        if last_servox is None or last_servoy is None:
-                            should_send = True
-                        else:
-                            if (
-                                abs(sx - last_servox) >= min_angle_delta
-                                or abs(sy - last_servoy) >= min_angle_delta
-                            ):
+                        joints = self._map_joints(point_x, point_y, joints)
+                        rate_pair = self._rate_limit_pair(joints)
+                        if joints is not None and rate_pair is not None:
+                            # 서보 명령에 레이트 리밋을 적용하고, 미세한 변경은 무시하여 떨림(jitter) 방지
+                            now_cmd = time.time()
+                            should_send = False
+                            if last_pair is None:
                                 should_send = True
-                        if should_send and (now_cmd - last_cmd) >= min_cmd_interval:
-                            try:
-                                if self._arm_lock is not None:
-                                    with self._arm_lock:
+                            else:
+                                if (
+                                    abs(rate_pair[0] - last_pair[0]) >= min_angle_delta
+                                    or abs(rate_pair[1] - last_pair[1])
+                                    >= min_angle_delta
+                                ):
+                                    should_send = True
+                            if should_send and (now_cmd - last_cmd) >= min_cmd_interval:
+                                try:
+                                    if self._arm_lock is not None:
+                                        with self._arm_lock:
+                                            self._arm.Arm_serial_servo_write6_array(
+                                                joints, 500
+                                            )
+                                    else:
                                         self._arm.Arm_serial_servo_write6_array(
                                             joints, 500
                                         )
-                                else:
-                                    self._arm.Arm_serial_servo_write6_array(joints, 500)
-                            except Exception:
-                                pass
-                            last_cmd = now_cmd
-                            last_servox = sx
-                            last_servoy = sy
+                                except Exception:
+                                    pass
+                                last_cmd = now_cmd
+                                last_pair = rate_pair
                 else:
                     joints = None
 
